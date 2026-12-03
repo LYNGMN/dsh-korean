@@ -1,4 +1,4 @@
-import { DEFAULT_OVERLAY, DEFAULT_ROOTS, discover, hintsFor, loadOverlay } from './skills.js'
+import { DEFAULT_OVERLAY, DEFAULT_ROOTS, aiAlsoFor, discover, hintsFor, labelsFor, loadOverlay } from './skills.js'
 import { createSync, DEFAULT_SCRIPT } from './sync.js'
 import { createText, registerLocalized, resolveLocale, watchLocale } from './host-locale.js'
 
@@ -21,7 +21,7 @@ const TEXT = {
   en: {
     commandDescription: 'Check the skill menu descriptions and match them to your DSH language',
     commandHint: '[sync]',
-    title: 'Skill hints',
+    title: 'Skill Hints',
     language: 'Language: {name}',
     skills: 'Skills you can call with /: {total} (user-only {userOnly}, with input hints {hinted})',
     missing: 'User-only skills without a Korean summary: {count}',
@@ -89,37 +89,86 @@ export function apply(ctx, config = {}) {
   const t = createText(ctx, TEXT)
   const logger = typeof ctx?.logger === 'function' ? ctx.logger('dsh-skill-hints') : undefined
   const state = { restart: false }
-  const skills = () => discover(roots, loadOverlay(overlayPath))
+  const CACHE_TTL_MS = 2000
+  let cachedSkills = null
+  let cachedAt = 0
+  const invalidateSkills = () => {
+    cachedSkills = null
+    cachedAt = 0
+  }
+  const skills = () => {
+    const now = Date.now()
+    if (cachedSkills !== null && now - cachedAt < CACHE_TTL_MS) return cachedSkills
+    const discovered = discover(roots, loadOverlay(overlayPath))
+    cachedSkills = discovered
+    cachedAt = now
+    return discovered
+  }
+  let settled = false
+  let disposed = false
+  let lastLocale
+  let matchQueue = Promise.resolve()
+  if (typeof ctx?.effect === 'function') {
+    ctx.effect(() => () => {
+      disposed = true
+      invalidateSkills()
+    })
+  }
 
   /** 감싸개 설명을 지금 언어로 다시 쓴다. 바뀐 것이 있으면 재시작 알림을 켠다. */
-  const match = async () => {
-    const locale = resolveLocale(ctx)
-    const result = await sync.apply(locale)
-    if (result.ok && result.changed > 0) {
-      state.restart = true
-      logger?.info?.(`rewrote ${result.changed} skill descriptions for ${locale}; restart DSH to see them`)
-    } else if (result.available && !result.ok) {
-      logger?.warn?.('dsh-sync-skills failed')
-    }
-    return result
+  const match = ({ force = false } = {}) => {
+    // 여러 호출이 겹치지 않도록 직렬로 실행한다(lastLocale 갱신 경쟁 방지).
+    const job = matchQueue.then(async () => {
+      if (disposed) return { available: true, ok: true, changed: 0 }
+      const locale = resolveLocale(ctx)
+      if (!force && locale === lastLocale) return { available: true, ok: true, changed: 0 }
+      const prevLocale = lastLocale
+      lastLocale = locale
+      const result = await sync.apply(locale)
+      if (!result.ok && result.available && lastLocale === locale) lastLocale = prevLocale
+      if (result.ok && result.changed > 0) {
+        invalidateSkills()
+        state.restart = true
+        logger?.info?.(`rewrote ${result.changed} skill descriptions for ${locale}; restart DSH to see them`)
+      } else if (result.available && !result.ok) {
+        logger?.warn?.('dsh-sync-skills failed')
+      }
+      return result
+    })
+    matchQueue = job.catch(() => { })
+    return job
   }
-  const ready = match()
-  watchLocale(ctx, () => { void match() })
+  // 부팅 중에는 settings와 locale 플러그인이 모두 활성화된 뒤에 한 번만 맞춘다.
+  const hasLoader = typeof ctx?.root?.loader?.await === 'function'
+  const ready = (async () => {
+    if (hasLoader) {
+      await ctx.root.loader.await().catch(() => { })
+      await Promise.resolve()
+    }
+    if (disposed) return
+    settled = true
+    return match({ force: true })
+  })()
+  watchLocale(ctx, () => { if (settled && !disposed) void match() })
 
   const json = (body) => Response.json(body, { headers: { 'cache-control': 'no-store' } })
   const route = async () => {
-    await ready.catch(() => {})
+    await ready.catch(() => { })
+    if (disposed) return new Response('gone', { status: 503 })
     const locale = resolveLocale(ctx)
-    return json({ locale, hints: hintsFor(skills(), locale), restart: state.restart })
+    const found = skills()
+    return json({ locale, hints: hintsFor(found, locale), labels: labelsFor(found, locale), aiAlso: aiAlsoFor(found), restart: state.restart })
   }
 
   const handler = async (invocation) => {
     const arg = String(invocation?.rawInput ?? '').trim().toLowerCase()
     if (arg !== '' && arg !== 'sync') return { kind: 'error', text: t('unknown', { arg }) }
-    await ready.catch(() => {})
+    await ready.catch(() => { })
+    if (disposed) return { kind: 'error', text: t('checkFailed') }
     const locale = resolveLocale(ctx)
     if (arg === 'sync') {
-      const applied = await match()
+      invalidateSkills()
+      const applied = await match({ force: true })
       return { kind: applied.available && !applied.ok ? 'error' : 'success', text: reportText(t, { locale, skills: skills(), applied, restart: state.restart, script }) }
     }
     const check = await sync.check(locale)

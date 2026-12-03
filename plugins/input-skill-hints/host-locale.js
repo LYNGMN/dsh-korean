@@ -11,9 +11,9 @@ import { execFileSync } from 'node:child_process'
  *
  * Language order:
  *   1. `locale.preference` in the Host settings (Settings → General).
- *   2. The process environment: when LC_ALL / LC_MESSAGES / LANG are all
- *      missing, the macOS preferred languages (what the desktop shell gives the
- *      GUI); otherwise `Intl` and then those variables.
+ *   2. The process environment: explicit `LC_ALL` / `LC_MESSAGES`, then on macOS
+ *      the macOS preferred languages (Electron's GUI host often passes
+ *      `LANG=en_US.UTF-8` even when macOS is Korean), then `LANG`, then `Intl`.
  *   3. English.
  *
  * Text meant for the model (tool descriptions, tool results, steering prompts)
@@ -95,17 +95,17 @@ function intlLocale() {
 }
 
 /** The language of the running system, used while DSH has no stored preference. */
-export function environmentLocale(env = process.env, platform = process.platform) {
-  const explicit = env?.LC_ALL || env?.LC_MESSAGES || env?.LANG || undefined
-  // A GUI-launched Host has no locale variables, so Intl only reports ICU's
-  // default (en-US). The desktop shell gives the GUI the macOS languages.
-  if (explicit === undefined && platform === 'darwin') {
-    const system = macLanguage()
+export function environmentLocale(env = process.env, platform = process.platform, systemLocale = macLanguage) {
+  const posix = env?.LC_ALL || env?.LC_MESSAGES || undefined
+  if (posix !== undefined) return posix
+  // Electron's GUI Host often carries LANG=en_US.UTF-8 even on a Korean Mac,
+  // and Intl reports ICU's default (en-US). Prefer macOS AppleLanguages first.
+  if (platform === 'darwin') {
+    const system = systemLocale()
     if (pickLocale(system) !== undefined) return system
   }
-  const intl = intlLocale()
-  if (explicit === undefined || pickLocale(intl) !== undefined) return intl ?? explicit
-  return explicit
+  if (pickLocale(env?.LANG) !== undefined) return env.LANG
+  return intlLocale()
 }
 
 /** The locale this plugin's Host text should use right now. */
@@ -170,9 +170,8 @@ export function watchLocale(ctx, listener) {
 export function registerLocalized(ctx, register) {
   let current
   let disposers = []
-  const refresh = () => {
-    const next = resolveLocale(ctx)
-    if (next === current) return
+  let offWatch = () => {}
+  const clear = () => {
     for (const dispose of disposers.splice(0)) {
       try {
         dispose()
@@ -180,15 +179,28 @@ export function registerLocalized(ctx, register) {
         // Already removed with the plugin scope.
       }
     }
+  }
+  const refresh = () => {
+    const next = resolveLocale(ctx)
+    if (next === current) return
+    clear()
     current = next
     disposers = [register(next)].flat().filter((dispose) => typeof dispose === 'function')
   }
   refresh()
-  watchLocale(ctx, refresh)
+  offWatch = watchLocale(ctx, refresh)
+  const dispose = () => {
+    offWatch()
+    clear()
+  }
+  if (typeof ctx?.effect === 'function') {
+    ctx.effect(() => dispose)
+  }
   return {
     get locale() {
       return current
     },
-    refresh
+    refresh,
+    dispose
   }
 }

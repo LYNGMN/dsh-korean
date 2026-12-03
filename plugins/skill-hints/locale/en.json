@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Skill Hints",
-    "description": "Shows a grey input hint after /skill in the composer, matches skill menu descriptions to your DSH language, and adds /skill-hints to check them. Not an official DeepSeek plugin."
-  }
-}

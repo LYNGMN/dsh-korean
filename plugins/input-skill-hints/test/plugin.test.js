@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
 import { COMMAND, ROUTE_PATH, apply, reportText } from '../index.js'
-import { discover, frontmatter, hintsFor } from '../skills.js'
+import { environmentLocale } from '../host-locale.js'
+import { aiAlsoFor, discover, frontmatter, hintsFor, labelsFor } from '../skills.js'
 import { changedCount, createSync } from '../sync.js'
 
 /** ~/.dsh/skills(감싸개 .md)와 ~/.agents/skills(폴더) 두 자리를 흉내 낸다. */
@@ -51,10 +52,44 @@ test('discover follows wrappers, lets the first folder win and drops hidden skil
   assert.equal(by.auto.userOnly, false)
 })
 
+test('discover marks a user-only name as aiAlso when AI can call the same SKILL.md by another name', () => {
+  const base = mkdtempSync(join(tmpdir(), 'skill-hints-twin-'))
+  const dsh = join(base, 'dsh')
+  const shelf = join(base, 'shelf')
+  for (const dir of ['pack/debug', 'pack/plan', 'pack/quiet', 'linked']) mkdirSync(join(shelf, dir), { recursive: true })
+  mkdirSync(dsh)
+  const real = (dir) => join(shelf, dir, 'SKILL.md')
+  for (const dir of ['pack/debug', 'pack/plan', 'pack/quiet']) writeFileSync(real(dir), `---\nname: ${dir.split('/')[1]}\ndescription: x\n---\n`)
+  writeFileSync(real('linked'), '---\nname: linked\ndescription: model reads this\n---\n')
+  const wrap = (name, extra, dir) => writeFileSync(join(dsh, `${name}.md`),
+    `---\nname: ${name}\ndescription: "w"\n${extra}---\n\n1. \`${real(dir)}\`를 끝까지 읽는다.\n`)
+  wrap('pack-debug', 'disable-model-invocation: true\n', 'pack/debug')
+  wrap('debug', 'user-invocable: false\n', 'pack/debug') // 모델 호출용 원래 이름
+  wrap('pack-plan', 'disable-model-invocation: true\n', 'pack/plan') // 짝 없음
+  wrap('pack-quiet', 'disable-model-invocation: true\n', 'pack/quiet')
+  wrap('quiet', 'user-invocable: false\ndisable-model-invocation: true\n', 'pack/quiet') // 아무도 못 부르는 이름은 짝이 아니다
+  symlinkSync(join(shelf, 'linked'), join(dsh, 'linked')) // 폴더 링크(AI 호출)
+  wrap('pack-linked', 'disable-model-invocation: true\n', 'linked') // 링크를 거치지 않은 경로로 같은 원본
+  const found = discover([dsh, shelf], {})
+  assert.deepEqual(aiAlsoFor(found).sort(), ['pack-debug', 'pack-linked'])
+  assert.equal(found.some((s) => s.name === 'debug'), false, 'the model-only name stays out of the menu')
+})
+
 test('hintsFor gives hints only in Korean', () => {
   const skills = [{ name: 'a', hint: '[x]' }, { name: 'b' }]
   assert.deepEqual(hintsFor(skills, 'ko'), { a: '[x]' })
   assert.deepEqual(hintsFor(skills, 'en'), {})
+})
+
+test('labelsFor gives Korean menu text only for AI-callable skills with a summary', () => {
+  const skills = [
+    { name: 'auto', userOnly: false, summary: '자동', hint: '[대상]' },
+    { name: 'plain-auto', userOnly: false, summary: '그냥 자동' },
+    { name: 'no-summary', userOnly: false },
+    { name: 'mine', userOnly: true, summary: '내 것' },
+  ]
+  assert.deepEqual(labelsFor(skills, 'ko'), { auto: '자동 · [대상]', 'plain-auto': '그냥 자동' })
+  assert.deepEqual(labelsFor(skills, 'en'), {})
 })
 
 test('changedCount reads the summary line of dsh-sync-skills', () => {
@@ -142,7 +177,7 @@ test('apply matches descriptions on start and on a language change, and turns on
   await h.setLocale('en')
   assert.deepEqual(sync.calls, [['apply', 'ko'], ['apply', 'en']])
   body = await (await h.routes[0].fetch()).json()
-  assert.deepEqual(body, { locale: 'en', hints: {}, restart: true })
+  assert.deepEqual(body, { locale: 'en', hints: {}, labels: {}, aiAlso: [], restart: true })
 })
 
 test('the command is registered in the DSH language and re-registered when it changes', async () => {
@@ -186,4 +221,129 @@ test('reportText names a missing script and lists skills without a Korean summar
   assert.match(text, /scriptMissing\{"path":"\/x\/s"\}/u)
   assert.doesNotMatch(text, /restart/u)
   assert.doesNotMatch(reportText(t, { locale: 'en', skills, restart: true }), /missing/u)
+})
+
+test('apply waits for loader.await before the first sync and ignores same-locale updates', async () => {
+  const listeners = []
+  let preference
+  let resolveLoader
+  const loaderReady = new Promise((resolve) => { resolveLoader = resolve })
+  const ctx = {
+    root: { loader: { await: () => loaderReady } },
+    get: (name) => (name === 'settings' && preference !== undefined
+      ? { describe: () => [{ ns: 'locale', value: { preference } }] }
+      : undefined),
+    on: (event, listener) => { if (event === 'settings/document-updated') listeners.push(listener); return () => {} },
+  }
+  const sync = {
+    calls: [],
+    check: async (locale) => ({ available: true, ok: true, changed: 0 }),
+    apply: async (locale) => { sync.calls.push(['apply', locale]); return { available: true, ok: true, changed: 5 } },
+  }
+  const plugin = apply(ctx, { roots: fixture(), overlay: '/nonexistent.json', sync })
+  // 부팅 중에는 settings가 아직 비어 있어도 바로 sync.apply를 돌리지 않는다.
+  assert.deepEqual(sync.calls, [])
+  preference = 'ko'
+  for (const listener of listeners) listener('locale', 0)
+  await Promise.resolve()
+  assert.deepEqual(sync.calls, [])
+
+  resolveLoader()
+  await plugin.ready
+  assert.deepEqual(sync.calls, [['apply', 'ko']])
+  // 같은 언어로 설정 갱신 이벤트가 다시 와도 불필요하게 다시 쓰지 않는다.
+  for (const listener of listeners) listener('locale', 1)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.deepEqual(sync.calls, [['apply', 'ko']])
+
+  // 수동 /skill-hints sync는 같은 언어여도 강제로 실행한다.
+  await plugin.handler({ rawInput: 'sync' })
+  assert.deepEqual(sync.calls, [['apply', 'ko'], ['apply', 'ko']])
+})
+
+test('environmentLocale prefers macOS language over Electron LANG=en_US.UTF-8', () => {
+  assert.equal(environmentLocale({ LANG: 'en_US.UTF-8' }, 'darwin', () => 'ko-KR'), 'ko-KR')
+  assert.equal(environmentLocale({ LC_ALL: 'en_US.UTF-8', LANG: 'ko_KR.UTF-8' }, 'darwin', () => 'ko-KR'), 'en_US.UTF-8')
+  assert.equal(environmentLocale({ LC_MESSAGES: 'en_US.UTF-8' }, 'darwin', () => 'ko-KR'), 'en_US.UTF-8')
+  assert.equal(environmentLocale({ LANG: 'ko_KR.UTF-8' }, 'linux'), 'ko_KR.UTF-8')
+})
+
+test('discover ignores placeholder paths in pack notes and blocks paths outside allowed roots', () => {
+  const base = mkdtempSync(join(tmpdir(), 'skill-hints-pack-'))
+  const outside = mkdtempSync(join(tmpdir(), 'skill-hints-outside-'))
+  const dsh = join(base, 'dsh')
+  const shelf = join(base, 'shelf')
+  mkdirSync(join(shelf, 'gstack', 'gstack-cso'), { recursive: true })
+  mkdirSync(join(outside, 'secret'), { recursive: true })
+  mkdirSync(dsh)
+  writeFileSync(join(outside, 'secret', 'SKILL.md'), '---\nname: secret\ndescription: outside\nargument-hint: "[비밀]"\n---\n')
+  writeFileSync(join(shelf, 'gstack', 'gstack-cso', 'SKILL.md'),
+    '---\nname: cso\ndescription: Security audit\n---\nbody\n')
+  // pack_notes 예시(`<이름>`)가 1번 줄보다 먼저 나와도 실제 1번 줄 경로를 찾아야 한다.
+  writeFileSync(join(dsh, 'gstack-cso.md'), [
+    '---',
+    'name: gstack-cso',
+    'description: "보안 감사"',
+    'disable-model-invocation: true',
+    '---',
+    '',
+    `- 다른 스킬은 \`${join(shelf, 'gstack', 'gstack-<이름>', 'SKILL.md')}\`를 읽는다.`,
+    '',
+    `1. \`${join(shelf, 'gstack', 'gstack-cso', 'SKILL.md')}\`를 끝까지 읽는다.`,
+  ].join('\n'))
+  // 허용된 roots·HOME 밖을 가리키는 감싸개는 대상을 읽지 않는다.
+  writeFileSync(join(dsh, 'escape.md'), [
+    '---',
+    'name: escape',
+    'description: "w"',
+    'disable-model-invocation: true',
+    '---',
+    `1. \`${join(outside, 'secret', 'SKILL.md')}\`를 읽는다.`,
+  ].join('\n'))
+  // roots 밖을 가리키는 폴더 심볼릭 링크는 건너뛴다.
+  symlinkSync(join(outside, 'secret'), join(dsh, 'linked-outside'))
+
+  const found = discover([dsh, shelf], {
+    'gstack-cso': { summary: '전용 요약', hint: '[전용 힌트]' },
+    cso: { summary: '원본 요약', hint: '[원본 힌트]' },
+  })
+  const by = Object.fromEntries(found.map((s) => [s.name, s]))
+  assert.equal(by['gstack-cso'].hint, '[전용 힌트]', '감싸개 고유 이름이 원본 이름보다 우선한다')
+  assert.equal(by['gstack-cso'].summary, '전용 요약')
+  assert.equal(by.escape.hint, undefined, '허용 범위 밖 대상의 argument-hint는 읽지 않는다')
+  assert.equal(by['linked-outside'], undefined, '허용 범위 밖 심볼릭 링크는 무시한다')
+})
+
+test('route returns 503 after dispose and failed sync restores previous locale', async () => {
+  const listeners = []
+  let preference = 'ko'
+  let disposeHook
+  const ctx = {
+    get: (name) => (name === 'settings' ? { describe: () => [{ ns: 'locale', value: { preference } }] } : undefined),
+    on: (event, listener) => { if (event === 'settings/document-updated') listeners.push(listener); return () => {} },
+    effect: (fn) => { disposeHook = fn() },
+  }
+  let shouldFail = false
+  const calls = []
+  const sync = {
+    check: async () => ({ available: true, ok: true, changed: 0 }),
+    apply: async (locale) => {
+      calls.push(locale)
+      return shouldFail ? { available: true, ok: false, changed: 0 } : { available: true, ok: true, changed: 0 }
+    },
+  }
+  const plugin = apply(ctx, { roots: fixture(), overlay: '/nonexistent.json', sync })
+  await plugin.ready
+  shouldFail = true
+  preference = 'en'
+  for (const l of listeners) l('locale', 1)
+  await new Promise((r) => setTimeout(r, 10))
+  shouldFail = false
+  for (const l of listeners) l('locale', 2)
+  await new Promise((r) => setTimeout(r, 10))
+  assert.deepEqual(calls, ['ko', 'en', 'en'], '실패한 언어 전환은 되돌려져 다시 시도할 수 있다')
+
+  disposeHook()
+  const res = await plugin.route()
+  assert.equal(res.status, 503)
 })
