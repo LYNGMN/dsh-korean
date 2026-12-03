@@ -292,10 +292,12 @@ export function apply(ctx, config = {}) {
     return job
   }
   // 부팅 중에는 settings와 locale 플러그인이 모두 활성화된 뒤에 한 번만 맞춘다.
-  const hasLoader = typeof ctx?.root?.loader?.await === 'function'
+  // Cordis rc.12는 inject 없이 ctx.root를 읽으면 던지므로 로더는 ctx.get('loader')로 받는다.
+  const loader = ctx?.get?.('loader')
+  const hasLoader = typeof loader?.await === 'function'
   const ready = (async () => {
     if (hasLoader) {
-      await ctx.root.loader.await().catch(() => { })
+      await loader.await().catch(() => { })
       await Promise.resolve()
     }
     if (disposed) return

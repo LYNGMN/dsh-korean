@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Korean Writing",
+    "description": "Adds a skill that writes and polishes Korean prose for readers, such as blog posts, work documents, social posts and email. It keeps the meaning and tone and trims translationese, filler and repetitive sentence patterns.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

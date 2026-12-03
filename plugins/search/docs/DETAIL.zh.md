@@ -9,7 +9,7 @@
 1. 在 DSH 插件页面启用 **搜索**。
 2. 在插件详情页配置默认网页搜索引擎（默认为 `auto`）、**自动引擎顺序** 以及各引擎的 API 密钥和 **每次搜索结果数**（无需重启，下次搜索立即生效）。
 3. 直接在对话中提问即可使用已设引擎搜索；如需仅在本次请求指定引擎或数量，可在 `/` 菜单 **搜索** 分组中选择 `/search`、`/exa` 或 `/brave`。
-4. 点击输入框下方的 **搜索** 按钮，可仅为当前会话固定引擎或关闭网页搜索（重启 DSH 后恢复为 `auto`）。
+4. 点击输入框下方的 **搜索** 按钮，可仅为当前会话固定引擎或关闭网页搜索（重启 DSH 后恢复为 `auto`）。也可以在输入框输入 `/search off` 仅为当前会话移除搜索工具，用 `/search on` 重新开启，输入 `/search` 加一个空格后按 Enter 会显示当前状态。
 
 可用命令示例：
 
@@ -17,6 +17,7 @@
 - `/search naver 30 Seoul weather` — 仅本次搜索从 Naver 获取最多 30 条结果
 - `/search exa max Seoul weather` — 仅本次搜索使用 Exa 最大结果数（100 条）
 - `/exa Seoul weather` · `/brave 10 Seoul weather` — 单独使用 Exa 或 Brave 搜索
+- `/search off` · `/search on` — 仅为当前会话移除或恢复搜索工具（`/search` 加空格后按 Enter 显示当前状态）
 
 ## 支持功能
 
@@ -26,7 +27,7 @@
 | 12 个独立引擎 | 支持 6 个可免密钥引擎（`you`、`parallel`、`keenable`、`tavily`、`firecrawl`、`bing`）与 6 个需密钥引擎（`exa`、`brave`、`tinyfish`、`jina`、`naver`、`kakao`）。 | `engine_search`、`exa_search`、`brave_search` |
 | 韩国组合模式 | Naver + Kakao 并发检索：共同结果优先（`korea`/`ko`）、按引擎分组（`korea-group`/`ko-group`）或顺序回退（`korea-seq`/`ko-seq`）。 | `/search ko`、`/search ko-group`、`/search ko-seq` |
 | `/` 菜单单次搜索 | 在问题前指定引擎与结果数（`1`–`100` 或 `max`），发送后折叠为 `搜索 · 引擎` 标签。 | `/search`、`/exa`、`/brave` |
-| 按会话切换/关闭 | 仅为当前会话锁定 `web_search` 引擎，或关闭搜索工具并保留 `web_fetch` 网页读取。 | 输入框下方 **搜索** 按钮 |
+| 按会话切换/关闭 | 仅为当前会话锁定 `web_search` 引擎，或关闭搜索工具并保留 `web_fetch` 网页读取。 | 输入框下方 **搜索** 按钮，`/search off`、`/search on`、`/search`（状态） |
 
 插件会将搜索词发送至所选外部搜索引擎，并仅在 DSH 配置与凭据存储中保留顺序、数量与 API 密钥。
 
@@ -36,7 +37,7 @@
 - **调用限制**：各引擎限额如下：You.com（免密钥 100 次/天，有密钥 60 天约 2 万次）、Keenable（免密钥每 IP 每小时 1,000 次，有密钥 10 万次/月）、Naver（25,000 次/天）、Kakao（30,000 次/天）、TinyFish（12,000 次/天、30 次/分）、Tavily（免密钥每日少量，免费密钥 1,000 额度/月）、Firecrawl（免密钥每 IP 少量，密钥 1,000 额度/月约 500 次）、Exa（每月 $10 额度约 1,400 次）、Brave（每月 $5 额度约 1,000 次）、Jina（注册送 1,000 万 Token 约 1,000 次）、Parallel（免密钥轻量个人使用，绑卡每月 $5 约 5,000 次）、Bing（无固定配额，高频访问可能被拦截或弹出人机验证）。`auto` 遇 402/429（或免密钥 Firecrawl 403）会冷却该引擎 10 分钟（`QUOTA_COOLDOWN_MS`）；单引擎超时默认 20 秒（1–60 秒），`auto` 总预算 50 秒（`AUTO_BUDGET_MS`）。
 - **登录与权限**：Exa、Brave、TinyFish、Jina、Naver（`NAVER_CLIENT_ID` + `NAVER_CLIENT_SECRET`）与 Kakao（仅支持 `KAKAO_REST_API_KEY`）需要密钥，未配置时会在自动搜索中跳过。You.com、Parallel、Keenable、Tavily、Firecrawl 与 Bing 可免密钥运行。凭据存储为只读时无法通过界面保存密钥。
 - **数据时效**：返回各外部搜索引擎查询当下的实时网页索引结果；`/search` 指定的结果数量授权（`createCountGrants`）有效期为 30 分钟（`COUNT_GRANT_MS`）。
-- **不支持的功能**：搜索命令（`/search`、`/exa`、`/brave`）不可携带文件附件。按会话选择的 **搜索** 状态仅存内存，重启 DSH 后恢复为 `auto`；若 DSH 网页搜索选用其他插件的引擎，则会话锁定不生效。Bing 出现人机验证（CAPTCHA）时直接报错而不绕过。免密钥 Firecrawl 在部分 VPN 或代理下可能返回 403。
+- **不支持的功能**：搜索命令（`/search`、`/exa`、`/brave`）不可携带文件附件。按会话选择的 **搜索** 状态仅存内存，重启 DSH 后恢复为 `auto`；若 DSH 网页搜索选用其他插件的引擎，则会话锁定不生效。Bing 出现人机验证（CAPTCHA）时直接报错而不绕过。免密钥 Firecrawl 在部分 VPN 或代理下可能返回 403。`/search off`、`/search on` 不能附带问题；关闭状态也只存于内存，重启 DSH 后会重新开启。
 - **服务状态**：各服务商的免费额度与接口规则可能随时调整（Naver 自 2026-07-31 起优先请求 NAVER API HUB，旧控制台密钥遇 401/403 时自动回退）。
 - **费用**：插件本身免费；免密钥与免费额度内无需付费，超出后的额外计费（如 Exa 超过 10 条、Parallel 有密钥超过 10 条、Firecrawl 每 10 条消耗 2 额度、Jina Token 消耗）由对应服务商账号承担。
 - **隐私与存储**：搜索词会发送给所选外部引擎。API 密钥保存在 DSH 凭据存储中（Exa 与 Brave 亦支持 `~/.dsh/exa-api-key`、`~/.dsh/brave-api-key` 及环境变量），报错时自动掩码为 `***`，`/api/dsh-search/*` 路由绝不返回密钥。`autoOrder` 与 `counts` 保存在 DSH 配置中；会话模式与冷却状态仅存内存。

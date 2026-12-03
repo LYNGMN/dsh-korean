@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Analytics Off",
+    "description": "Turns off DSH Desktop's product analytics, which sends usage events such as clicks and page views plus device details to DeepSeek's collector. Your chats and the feedback you send yourself stay as they are.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

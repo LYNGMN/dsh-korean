@@ -4,7 +4,7 @@
 
 # 한국어 DeepSeek Harness 키트
 
-**DeepSeek Harness를 한국어로, 휴대폰에서도.**<br>한국어 언어팩을 비롯한 플러그인 20개를 명령 한 번으로 설치합니다.
+**DeepSeek Harness를 한국어로, 휴대폰에서도.**<br>한국어 언어팩을 비롯한 플러그인 22개를 명령 한 번으로 설치합니다.
 
 <p>
   <a href="https://github.com/dsh-korean/dsh-korean/actions/workflows/check.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/dsh-korean/dsh-korean/check.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=check"></a>
@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/dsh-korean/dsh-korean?style=flat-square&color=3D94EE"></a>
   <img alt="macOS" src="https://img.shields.io/badge/platform-macOS-000000?style=flat-square&logo=apple&logoColor=white">
   <a href="https://nodejs.org"><img alt="Node.js" src="https://img.shields.io/badge/node-%E2%89%A522.15-339933?style=flat-square&logo=nodedotjs&logoColor=white"></a>
-  <a href="CHANGELOG.md"><img alt="DeepSeek Harness" src="https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.3-3F77D8?style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="DeepSeek Harness" src="https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-3F77D8?style=flat-square"></a>
 </p>
 <p>
   <a href="https://github.com/dsh-korean/dsh-korean/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/dsh-korean/dsh-korean?style=flat-square&logo=github&color=f5c518"></a>
@@ -30,7 +30,7 @@
 
 </div>
 
-DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다. 한국어 언어팩을 비롯해 이영민이 만든 플러그인 20개가 들어 있고, 명령 한 번으로 모두 설치합니다. DeepSeek 공식 키트가 아닙니다.
+DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다. 한국어 언어팩을 비롯해 이영민이 만든 플러그인 22개가 들어 있고, 명령 한 번으로 모두 설치합니다. DeepSeek 공식 키트가 아닙니다.
 
 플러그인 이름은 모두 `@dsh-korean/<이름>`입니다. DSH 플러그인 화면에 플러그인마다 카드가 생기고, 하나씩 켜고 끌 수 있습니다.
 
@@ -43,6 +43,11 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <td align="center"><img src="plugins/korean/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>한국어 언어팩</strong></td>
 <td>화면을 한국어로 바꾸고, 본문·코드·터미널 글꼴을 고르게 해요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/korean-writing/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>한국어 글쓰기</strong></td>
+<td>블로그·업무 문서·메일 같은 한국어 글을 쓰거나 다듬는 스킬을 더해요. 뜻과 말투는 지키고 번역투·군더더기를 덜어 내요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/handheld/icon.svg" width="40" height="40" alt=""></td>
@@ -77,7 +82,7 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <tr>
 <td align="center"><img src="plugins/search/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>검색</strong></td>
-<td>Exa·Brave·네이버·카카오를 비롯한 여러 웹검색 엔진과, 정한 순서로 차례로 쓰는 자동 엔진(<code>auto</code>), <code>/</code> 메뉴의 검색 묶음(<code>/search</code>·<code>/exa</code>·<code>/brave</code>), 입력창 옆 대화별 검색 버튼(엔진 고르기·검색 끄기)을 더해요. 엔진별 키·순서·결과 수는 플러그인 페이지에서 정해요.<br>이번 검색만 바꾸려면 <code>/search naver 30 서울 날씨</code>나 <code>/search exa max 서울 날씨</code>처럼 써요.<br>키 없이: You.com·Parallel·Keenable·Tavily·Firecrawl·Bing<br>키 필요: Exa·Brave·네이버·카카오·TinyFish·Jina<br>묶음: 한국(네이버+카카오) <code>/search ko</code>·<code>ko-group</code>·<code>ko-seq</code><br>예전 Brave Search·Exa Search·검색 자동 전환을 합쳤어요. <code>/brave</code>·<code>/exa</code>와 <code>brave_search</code>·<code>exa_search</code>는 그대로 써요.</td>
+<td>Exa·Brave·네이버·카카오를 비롯한 여러 웹검색 엔진과, 정한 순서로 차례로 쓰는 자동 엔진(<code>auto</code>), <code>/</code> 메뉴의 검색 묶음(<code>/search</code>·<code>/exa</code>·<code>/brave</code>), 입력창 옆 대화별 검색 버튼(엔진 고르기·검색 끄기)을 더해요. <code>/search off</code>로 이 대화에서만 검색 도구를 빼고 <code>/search on</code>으로 되돌려요. 엔진별 키·순서·결과 수는 플러그인 페이지에서 정해요.<br>이번 검색만 바꾸려면 <code>/search naver 30 서울 날씨</code>나 <code>/search exa max 서울 날씨</code>처럼 써요.<br>키 없이: You.com·Parallel·Keenable·Tavily·Firecrawl·Bing<br>키 필요: Exa·Brave·네이버·카카오·TinyFish·Jina<br>묶음: 한국(네이버+카카오) <code>/search ko</code>·<code>ko-group</code>·<code>ko-seq</code><br>예전 Brave Search·Exa Search·검색 자동 전환을 합쳤어요. <code>/brave</code>·<code>/exa</code>와 <code>brave_search</code>·<code>exa_search</code>는 그대로 써요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/commands-agy/icon.svg" width="40" height="40" alt=""></td>
@@ -123,6 +128,11 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <td align="center"><img src="plugins/approval-rules/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>승인 규칙</strong></td>
 <td>한 번 승인한 명령을 계속 허용하고 읽기 전용 조회는 묻지 않고 통과시켜요. 삭제·병합·배포·비밀값은 항상 물어봐요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/analytics-off/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>분석 끄기</strong></td>
+<td>DSH Desktop이 클릭·화면 보기 같은 사용 기록과 기기 정보를 DeepSeek 수집 서버로 보내는 제품 분석을 꺼요. 화면에는 끄는 설정이 없어 DSH 설정 줄 두 개를 꺼요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/model-spare-keys/icon.svg" width="40" height="40" alt=""></td>
@@ -230,14 +240,14 @@ cd ~/dsh-korean && ./install.sh --dry-run
 
 ### 4. 확인
 
-DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 20개가 아이콘과 한국어 제목으로 보이면 설치된 것입니다. 화면이 한국어가 아니면 **설정 → 일반 → 언어**에서 한국어를 고릅니다.
+DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 22개가 아이콘과 한국어 제목으로 보이면 설치된 것입니다. 화면이 한국어가 아니면 **설정 → 일반 → 언어**에서 한국어를 고릅니다.
 
 ### 하나만 설치하기
 
 GitHub 주소로 하나만 넣습니다. `<폴더>`는 `plugins/` 아래 폴더 이름입니다.
 
 ```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.4.0&path:plugins/korean"
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.5.0&path:plugins/korean"
 ```
 
 ### 추천 글꼴
@@ -258,6 +268,14 @@ cd ~/dsh-korean && git pull && ./install.sh
 
 새 버전의 태그에서 플러그인을 다시 받습니다. 그다음 DSH를 다시 켭니다.
 
+DSH 자체를 새 버전으로 올리기 전에는 DSH를 끄고(⌘Q) 데이터 폴더를 통째로 복사해 두면 안심입니다. DSH는 새 버전에서 대화 기록 형식을 바꾸기도 하고, 바뀐 기록은 옛 버전에서 다시 열리지 않습니다.
+
+```bash
+cd ~/dsh-korean && ./install.sh --backup-home ~/Desktop
+```
+
+`cache`와 `node_modules`는 빼고 복사합니다. API 키 파일도 함께 들어가므로 만든 폴더는 나만 열 수 있게 두고 다른 곳에 올리지 않습니다.
+
 ## 빼기
 
 ```bash
@@ -266,11 +284,30 @@ cd ~/dsh-korean && ./install.sh --remove
 
 플러그인 하나만 끄려면 DSH 플러그인 화면에서 그 카드를 끕니다.
 
+## 되돌리기
+
+설치기는 넣기·빼기 전마다 프로필 설정 파일(`package.json`, 잠금 파일, `cordis.patch.yml` 등)을 `~/.dsh/backups/dsh-korean-kit/desktop/`에 스냅숏으로 남깁니다. 가장 새 것 5개를 두고, 대화 기록은 건드리지 않습니다. 설치한 뒤 DSH가 이상하면 DSH를 끄고(⌘Q) 되돌립니다.
+
+```bash
+cd ~/dsh-korean && ./install.sh --restore
+```
+
+| 하는 일 | 명령 |
+| --- | --- |
+| 스냅숏 목록 보기 | `./install.sh --restore list` |
+| 고른 스냅숏으로 되돌리기 | `./install.sh --restore <이름>` |
+| 키트 플러그인만 뺐다가 다시 넣기 | `./install.sh --repair` |
+| 점검만 하기(아무것도 바꾸지 않음) | `./install.sh --doctor` |
+
+되돌리기 전 상태도 스냅숏으로 남기므로, 되돌린 것을 다시 되돌릴 수 있습니다.
+
 ## 문제 해결
 
 | 증상 | 할 일 |
 | --- | --- |
-| 카드가 안 보인다 | 플러그인 화면에서 새로 고침을 누르거나 DSH를 완전히 껐다 켭니다. |
+| 카드가 안 보인다 | 플러그인 화면에서 새로 고침을 누르거나 DSH를 완전히 껐다 켭니다. 그래도 없으면 `./install.sh --doctor`로 빠진 플러그인을 봅니다. |
+| 설치한 뒤 DSH가 켜지지 않거나 화면이 깨진다 | DSH를 끄고 `./install.sh --restore`로 설치 전 설정으로 되돌립니다. |
+| "이 키트는 DSH …에서 확인했어요"가 나온다 | 키트를 확인한 DSH 버전과 지금 DSH 버전이 다릅니다. 계속해도 되지만, 화면이 깨지면 `--restore`로 되돌립니다. |
 | `npm을 찾지 못했어요` | `--local`로 설치할 때만 나옵니다. Node.js를 설치한 뒤 다시 실행합니다. |
 | 휴대폰 주소가 열리지 않는다 | [Cloudflare 안내서](plugins/handheld/docs/setup-cloudflare.md)의 "잘 됐는지 확인하기"를 봅니다. |
 | iPhone에서 알림 버튼이 없다 | Safari 탭이 아니라 홈 화면 아이콘으로 엽니다. |

@@ -9,7 +9,7 @@ Não é um plug-in oficial de Exa, Brave ou da DeepSeek.
 1. Ative **Busca** na página de plug-ins do DSH.
 2. Na página do plug-in, escolha o mecanismo padrão (`auto`), defina **Ordem automática dos mecanismos** e informe chaves de API e **Resultados por busca** (vale a partir da próxima busca sem reiniciar).
 3. Envie perguntas normalmente no chat ou escolha `/search`, `/exa` ou `/brave` no grupo Busca do menu `/` para definir motor e quantidade apenas naquela solicitação.
-4. Clique no botão **Busca** abaixo do campo de entrada para fixar um motor ou desativar a busca somente nessa conversa (volta para `auto` ao reiniciar).
+4. Clique no botão **Busca** abaixo do campo de entrada para fixar um motor ou desativar a busca somente nessa conversa (volta para `auto` ao reiniciar). Você também pode digitar `/search off` para tirar as ferramentas de busca dessa conversa, `/search on` para devolvê-las, e `/search` com um espaço e Enter para ver o estado.
 
 Exemplos de comandos:
 
@@ -17,6 +17,7 @@ Exemplos de comandos:
 - `/search naver 30 Seoul weather` — busca até 30 resultados no Naver só desta vez
 - `/search exa max Seoul weather` — busca no Exa com o máximo permitido (100)
 - `/exa Seoul weather` · `/brave 10 Seoul weather` — busca direta no Exa ou Brave
+- `/search off` · `/search on` — tirar ou devolver as ferramentas de busca nesta conversa (`/search`, um espaço e Enter mostram o estado)
 
 ## Recursos
 
@@ -26,7 +27,7 @@ Exemplos de comandos:
 | 12 motores individuais | Suporta 6 motores com uso sem chave (`you`, `parallel`, `keenable`, `tavily`, `firecrawl`, `bing`) e 6 com chave obrigatória (`exa`, `brave`, `tinyfish`, `jina`, `naver`, `kakao`). | `engine_search`, `exa_search`, `brave_search` |
 | Modos Coreia combinados | Naver + Kakao juntos priorizando páginas em comum (`korea`/`ko`), agrupados por motor (`korea-group`/`ko-group`) ou em sequência (`korea-seq`/`ko-seq`). | `/search ko`, `/search ko-group`, `/search ko-seq` |
 | Linhas `/` pontuais | Define motor e quantidade (`1`–`100` ou `max`) para um envio e recolhe em um chip `Busca · motor`. | `/search`, `/exa`, `/brave` |
-| Seletor por conversa | Fixa um motor para `web_search` ou desativa ferramentas de busca mantendo `web_fetch` ativo. | Botão **Busca** do editor |
+| Seletor por conversa | Fixa um motor para `web_search` ou desativa ferramentas de busca mantendo `web_fetch` ativo. | Botão **Busca** do editor, `/search off`, `/search on`, `/search` (estado) |
 
 Envia consultas apenas aos mecanismos externos selecionados e armazena ordem, quantidades e chaves localmente no DSH.
 
@@ -36,7 +37,7 @@ Envia consultas apenas aos mecanismos externos selecionados e armazena ordem, qu
 - **Limites de chamadas**: You.com (100/dia sem chave, ~20.000 em 60 dias com chave), Keenable (1.000/h por IP sem chave, 100.000/mês com chave), Naver (25.000/dia), Kakao (30.000/dia), TinyFish (12.000/dia, 30/min), Tavily (limite baixo sem chave, 1.000 créditos/mês com chave), Firecrawl (limite baixo por IP sem chave, 1.000 créditos/mês / até 500 buscas com chave), Exa ($10/mês ~1.400), Brave ($5/mês ~1.000), Jina (10M tokens iniciais ~1.000), Parallel (uso leve sem chave, $5/mês ~5.000 com chave), Bing (sem cota fixa; uso frequente pode sofrer bloqueio ou verificação humana). No modo `auto`, erros 402/429 (ou 403 do Firecrawl sem chave) pausam o motor por 10 minutos (`QUOTA_COOLDOWN_MS`); timeout de 20 s por motor (`timeoutMs`, 1–60 s) e orçamento total `auto` de 50 s (`AUTO_BUDGET_MS`).
 - **Login e permissões**: Exa, Brave, TinyFish, Jina, Naver (`NAVER_CLIENT_ID` + `NAVER_CLIENT_SECRET`) e Kakao (`KAKAO_REST_API_KEY`, apenas chave REST API) exigem chave e são pulados no `auto` sem ela. You.com, Parallel, Keenable, Tavily, Firecrawl e Bing funcionam sem chave. Cofres somente leitura não permitem salvar chaves pela interface.
 - **Atualidade dos dados**: Resultados web em tempo real obtidos na consulta. Permissões de quantidade por comando (`createCountGrants`) duram 30 minutos (`COUNT_GRANT_MS`).
-- **Recursos indisponíveis**: Linhas `/search`, `/exa` e `/brave` não aceitam anexos. O estado do botão **Busca** por conversa fica apenas em memória (volta a `auto` ao reiniciar) e não se aplica se `web_search` usar outro plug-in. Páginas CAPTCHA do Bing retornam erro sem contorno. Firecrawl sem chave pode receber 403 atrás de VPN ou proxy.
+- **Recursos indisponíveis**: Linhas `/search`, `/exa` e `/brave` não aceitam anexos. O estado do botão **Busca** por conversa fica apenas em memória (volta a `auto` ao reiniciar) e não se aplica se `web_search` usar outro plug-in. Páginas CAPTCHA do Bing retornam erro sem contorno. Firecrawl sem chave pode receber 403 atrás de VPN ou proxy. As linhas `/search off` e `/search on` não levam pergunta, e o estado desativado fica só em memória: ao reiniciar o DSH a busca volta a ficar ativa.
 - **Estado do serviço**: Cotas gratuitas e APIs dos provedores podem mudar sem aviso (Naver tenta NAVER API HUB primeiro e usa `openapi.naver.com` em 401/403 para chaves antigas).
 - **Custo**: Plug-in gratuito; camadas gratuitas não têm custo, mas cobranças extras (Exa >10 resultados, Parallel com chave >10, Firecrawl 2 créditos a cada 10 resultados, tokens Jina) aplicam-se às suas contas.
 - **Privacidade e armazenamento**: As buscas são enviadas aos motores escolhidos. Chaves ficam locais no cofre DSH (Exa e Brave também leem `~/.dsh/exa-api-key`, `~/.dsh/brave-api-key` e variáveis de ambiente), mascaradas como `***` em erros e nunca retornadas por `/api/dsh-search/*`. Ordem e limites ficam no perfil; modos por conversa e pausas ficam só em memória.

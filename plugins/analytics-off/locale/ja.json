@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "利用状況分析オフ",
+    "description": "DSH Desktop がクリックや画面表示などの利用記録と端末情報を DeepSeek の収集サーバーへ送る製品分析をオフにします。会話内容や自分で送るフィードバックには影響しません。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

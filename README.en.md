@@ -4,7 +4,7 @@
 
 # Korean DeepSeek Harness Kit
 
-**DeepSeek Harness in Korean, and on your phone.**<br>20 plugins, including a Korean language pack, installed with one command.
+**DeepSeek Harness in Korean, and on your phone.**<br>22 plugins, including a Korean language pack, installed with one command.
 
 <p>
   <a href="https://github.com/dsh-korean/dsh-korean/actions/workflows/check.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/dsh-korean/dsh-korean/check.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=check"></a>
@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/dsh-korean/dsh-korean?style=flat-square&color=3D94EE"></a>
   <img alt="macOS" src="https://img.shields.io/badge/platform-macOS-000000?style=flat-square&logo=apple&logoColor=white">
   <a href="https://nodejs.org"><img alt="Node.js" src="https://img.shields.io/badge/node-%E2%89%A522.15-339933?style=flat-square&logo=nodedotjs&logoColor=white"></a>
-  <a href="CHANGELOG.md"><img alt="DeepSeek Harness" src="https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.3-3F77D8?style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="DeepSeek Harness" src="https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-3F77D8?style=flat-square"></a>
 </p>
 <p>
   <a href="https://github.com/dsh-korean/dsh-korean/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/dsh-korean/dsh-korean?style=flat-square&logo=github&color=f5c518"></a>
@@ -30,7 +30,7 @@
 
 </div>
 
-A collection of plugins for using DeepSeek Harness (DSH) in Korean. It bundles 20 plugins by Youngmin Lee (이영민), including a Korean language pack, and installs them all with one command. This is not an official DeepSeek project.
+A collection of plugins for using DeepSeek Harness (DSH) in Korean. It bundles 22 plugins by Youngmin Lee (이영민), including a Korean language pack, and installs them all with one command. This is not an official DeepSeek project.
 
 Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plugins screen, where you can turn it on or off.
 
@@ -43,6 +43,11 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <td align="center"><img src="plugins/korean/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>Korean Language Pack</strong></td>
 <td>Translates DSH into Korean and adds font pickers for body text, code and the terminal.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/korean-writing/icon.svg" width="40" height="40" alt=""></td>
+<td><strong>Korean Writing</strong></td>
+<td>Adds a skill that writes and polishes Korean prose such as blog posts, work documents and email, keeping the meaning and tone while trimming translationese and filler.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/handheld/icon.svg" width="40" height="40" alt=""></td>
@@ -77,7 +82,7 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <tr>
 <td align="center"><img src="plugins/search/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>Search</strong></td>
-<td>Adds web search engines (Exa, Brave, Naver, Kakao and more), an automatic engine (<code>auto</code>) that tries them in the order you set, a Search group in the <code>/</code> menu (<code>/search</code>, <code>/exa</code>, <code>/brave</code>), and a Search button beside access mode to pick an engine per chat or turn web search off. Keys, order and result counts per engine are set on the plugin page.<br>To change a single search, write <code>/search naver 30 서울 날씨</code> or <code>/search exa max 서울 날씨</code>.<br>No key needed: You.com, Parallel, Keenable, Tavily, Firecrawl, Bing<br>Key required: Exa, Brave, Naver, Kakao, TinyFish, Jina<br>Group: Korea (Naver + Kakao) <code>/search ko</code>, <code>ko-group</code>, <code>ko-seq</code><br>It replaces the old Brave Search, Exa Search and search fallback plugins. <code>/brave</code>, <code>/exa</code>, <code>brave_search</code> and <code>exa_search</code> keep working.</td>
+<td>Adds web search engines (Exa, Brave, Naver, Kakao and more), an automatic engine (<code>auto</code>) that tries them in the order you set, a Search group in the <code>/</code> menu (<code>/search</code>, <code>/exa</code>, <code>/brave</code>), and a Search button beside access mode to pick an engine per chat or turn web search off. <code>/search off</code> takes the search tools away from one chat and <code>/search on</code> brings them back. Keys, order and result counts per engine are set on the plugin page.<br>To change a single search, write <code>/search naver 30 서울 날씨</code> or <code>/search exa max 서울 날씨</code>.<br>No key needed: You.com, Parallel, Keenable, Tavily, Firecrawl, Bing<br>Key required: Exa, Brave, Naver, Kakao, TinyFish, Jina<br>Group: Korea (Naver + Kakao) <code>/search ko</code>, <code>ko-group</code>, <code>ko-seq</code><br>It replaces the old Brave Search, Exa Search and search fallback plugins. <code>/brave</code>, <code>/exa</code>, <code>brave_search</code> and <code>exa_search</code> keep working.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/commands-agy/icon.svg" width="40" height="40" alt=""></td>
@@ -123,6 +128,11 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <td align="center"><img src="plugins/approval-rules/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>Approval Rules</strong></td>
 <td>Keeps allowing commands you approved and passes read-only checks without asking, while deletes, merges, deploys and secrets always ask.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/analytics-off/icon.svg" width="40" height="40" alt=""></td>
+<td><strong>Analytics Off</strong></td>
+<td>Turns off DSH Desktop's product analytics, which sends usage events such as clicks and page views plus device details to DeepSeek's collector. The app has no switch for it, so this turns off the two DSH configuration rows.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/model-spare-keys/icon.svg" width="40" height="40" alt=""></td>
@@ -234,14 +244,14 @@ Shows what the installer would do without changing anything: which plugins it wo
 
 ### 4. Check
 
-Quit DSH completely (⌘Q) and reopen it. If the plugins screen shows 20 cards with icons, the install worked. To switch DSH to Korean, choose Korean under **Settings → General → Language**.
+Quit DSH completely (⌘Q) and reopen it. If the plugins screen shows 22 cards with icons, the install worked. To switch DSH to Korean, choose Korean under **Settings → General → Language**.
 
 ### Installing a single plugin
 
 Add one plugin by its GitHub address. `<folder>` is the folder name under `plugins/`.
 
 ```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.4.0&path:plugins/korean"
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.5.0&path:plugins/korean"
 ```
 
 ### Recommended fonts
@@ -262,6 +272,14 @@ cd ~/dsh-korean && git pull && ./install.sh
 
 This fetches the plugins again from the new release's tag. Then restart DSH.
 
+Before upgrading DSH itself, quit DSH (⌘Q) and copy the whole data folder. New DSH versions sometimes change the chat history format, and changed history can't be opened by the older version again.
+
+```bash
+cd ~/dsh-korean && ./install.sh --backup-home ~/Desktop
+```
+
+It skips `cache` and `node_modules`. The copy includes your API key file, so it is readable only by you; don't upload it anywhere.
+
 ## Uninstalling
 
 ```bash
@@ -270,11 +288,30 @@ cd ~/dsh-korean && ./install.sh --remove
 
 To turn off just one plugin, switch off its card on the DSH plugins screen.
 
+## Rolling back
+
+Before every install or removal, the installer saves the profile settings files (`package.json`, the lockfile, `cordis.patch.yml` and so on) as a snapshot in `~/.dsh/backups/dsh-korean-kit/desktop/`. It keeps the five newest and never touches your chat history. If DSH misbehaves after an install, quit DSH (⌘Q) and roll back.
+
+```bash
+cd ~/dsh-korean && ./install.sh --restore
+```
+
+| What | Command |
+| --- | --- |
+| List snapshots | `./install.sh --restore list` |
+| Roll back to a chosen snapshot | `./install.sh --restore <name>` |
+| Remove and re-add only the kit plugins | `./install.sh --repair` |
+| Check without changing anything | `./install.sh --doctor` |
+
+The state before a rollback is saved as a snapshot too, so you can undo the rollback.
+
 ## Troubleshooting
 
 | Symptom | What to do |
 | --- | --- |
-| The cards don't appear | Click refresh on the plugins screen, or quit DSH completely and reopen it. |
+| The cards don't appear | Click refresh on the plugins screen, or quit DSH completely and reopen it. If they're still missing, run `./install.sh --doctor` to see which plugins are missing. |
+| DSH won't start or the screen breaks after installing | Quit DSH and run `./install.sh --restore` to go back to the settings from before the install. |
+| `이 키트는 DSH …에서 확인했어요` (checked on another DSH version) | The kit was checked on a different DSH version. You can continue; if the screen breaks, roll back with `--restore`. |
 | `npm을 찾지 못했어요` (npm not found) | Only with `--local`. Install Node.js, then run it again. |
 | The phone address won't open | See "Check that it works" in the [Cloudflare guide](plugins/handheld/docs/setup-cloudflare.en.md). |
 | No notification option on iPhone | Open the app from its Home Screen icon, not from a Safari tab. |

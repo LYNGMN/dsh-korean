@@ -14,6 +14,9 @@
 #   /search <engine> [max|count] <question>, /exa [max|count] <question>, /brave [max|count] <question>
 #                         lines of the composer's "Search" group in the / menu
 #                         (not Host commands) that use that engine for one request
+#   /search off, /search on, /search
+#                         the same line turns this chat's search off (its search
+#                         tools leave the model's list), back on, or tells its state
 #   search button         beside the access mode: picks how one chat searches:
 #                         auto (the default), one engine for its web_search, or
 #                         web search off (web_fetch stays); a restart puts every

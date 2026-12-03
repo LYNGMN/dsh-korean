@@ -1,0 +1,5 @@
+# 한국어 글쓰기. 서버 쪽에서 korean-natural-writing 스킬 하나를 DSH 스킬 목록에 올린다.
+# 사용자가 같은 이름의 스킬을 ~/.dsh/skills나 ~/.agents/skills에 두었으면 그것을 그대로 쓴다.
+- insert:
+    - id: dsh-korean-writing
+      name: '@dsh-korean/korean-writing'

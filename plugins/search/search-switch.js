@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 /**
- * Search per chat: the composer's search button (client.js) picks, for one
- * session, how its web searches run.
+ * Search per chat: the composer's search button (client.js), `/search off` and
+ * `/search on` pick, for one session, how its web searches run.
  *
  *   auto      the default: web_search uses the engine set for DSH (this
  *             bundle's automatic engine unless the profile picked another)
@@ -34,6 +34,8 @@ export const pinnedEngine = new AsyncLocalStorage()
 export function createSearchModes({ getAgent, getWebSearch, tools = SEARCH_TOOLS, log } = {}) {
   /** sessionId → { mode, disposers } for every chat not on auto. */
   const chats = new Map()
+  /** sessionId → the mode a chat had when search was turned off, for `/search on`. */
+  const beforeOff = new Map()
 
   const lift = (disposers) => {
     for (const dispose of disposers ?? []) {
@@ -98,19 +100,29 @@ export function createSearchModes({ getAgent, getWebSearch, tools = SEARCH_TOOLS
     }
   }
 
+  const set = (sessionId, mode) => {
+    const current = chats.get(sessionId)
+    const previous = current?.mode ?? AUTO_MODE
+    if (previous === mode) return mode
+    if (mode === OFF_MODE) beforeOff.set(sessionId, previous)
+    else beforeOff.delete(sessionId)
+    lift(current?.disposers)
+    chats.delete(sessionId)
+    if (mode === AUTO_MODE) return mode
+    // A chat with no live agent yet gets its state when the agent is created.
+    chats.set(sessionId, { mode, disposers: applyTo(agentOf(sessionId), mode) })
+    return mode
+  }
+
   return {
     modeOf: (sessionId) => chats.get(sessionId)?.mode ?? AUTO_MODE,
     isOn: (sessionId) => chats.get(sessionId)?.mode !== OFF_MODE,
     /** Set one chat to auto, off or an engine id (already checked by the caller); returns the new mode. */
-    set(sessionId, mode) {
-      const current = chats.get(sessionId)
-      if ((current?.mode ?? AUTO_MODE) === mode) return mode
-      lift(current?.disposers)
-      chats.delete(sessionId)
-      if (mode === AUTO_MODE) return mode
-      // A chat with no live agent yet gets its state when the agent is created.
-      chats.set(sessionId, { mode, disposers: applyTo(agentOf(sessionId), mode) })
-      return mode
+    set,
+    /** Turn an off chat back on to the mode it had before (auto when unknown); an on chat stays as it is. */
+    turnOn(sessionId) {
+      const mode = chats.get(sessionId)?.mode ?? AUTO_MODE
+      return mode === OFF_MODE ? set(sessionId, beforeOff.get(sessionId) ?? AUTO_MODE) : mode
     },
     /** Re-apply a chat's state to its new agent (the `agent/created` event). */
     attach(agent) {

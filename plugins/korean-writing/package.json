@@ -1,0 +1,43 @@
+{
+  "name": "@dsh-korean/korean-writing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Adds a skill that writes and polishes Korean prose for readers, such as blog posts, work documents, social posts and email. It keeps the meaning and tone and trims translationese, filler and repetitive sentence patterns. Not an official DeepSeek plugin.",
+  "author": "이영민 (https://github.com/LYNGMN)",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "cordis.patch.yml",
+    "docs/DETAIL*.md",
+    "README.md",
+    "LICENSE",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/korean-writing"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

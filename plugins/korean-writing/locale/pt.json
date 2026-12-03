@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Escrita em coreano",
+    "description": "Adiciona uma habilidade que escreve e revisa textos em coreano para leitores, como posts de blog, documentos de trabalho, publicações em redes sociais e e-mails. Mantém o sentido e o tom e corta traduções literais, enfeites e estruturas repetitivas.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

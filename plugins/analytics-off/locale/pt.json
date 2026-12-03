@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Análise desativada",
+    "description": "Desativa a análise de produto do DSH Desktop, que envia ao coletor da DeepSeek eventos de uso como cliques e visualizações de tela, além de dados do dispositivo. Suas conversas e o feedback que você mesmo envia continuam como estão.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

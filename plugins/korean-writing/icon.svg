@@ -1,0 +1,13 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Lucide "pen-line" (ISC License, https://lucide.dev/icons/pen-line). -->
+  <g transform="translate(17.6 17.2) scale(0.948) translate(-12 -12)" stroke="url(#dsh-korean-writing-icon)" stroke-width="2.110" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 21h8" />
+    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  </g>
+  <defs>
+    <linearGradient id="dsh-korean-writing-icon" x1="6" y1="2" x2="18" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3D94EE" />
+      <stop offset="1" stop-color="#3F77D8" />
+    </linearGradient>
+  </defs>
+</svg>

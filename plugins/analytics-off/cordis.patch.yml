@@ -1,0 +1,16 @@
+# 분석 끄기 번들.
+# DSH Desktop의 제품 분석 두 줄(DSH 기본 web-app 번들이 desktop 프로필에서만 켜는 줄)을 끈다.
+#   product-analytics: 클릭·화면 보기 같은 이벤트에 기기 id·계정 id·앱 버전·OS·CPU·메모리를 붙여 모은다.
+#   desktop-product-telemetry: 모은 이벤트를 DeepSeek 수집 서버(dsh-otel-collector.deepseeksvc.com)로 보낸다.
+# 두 줄을 쓰는 다른 줄은 모두 ctx.get('productAnalytics')?.로 없을 때를 견디므로 꺼도 화면은 그대로다.
+# 이 플러그인을 플러그인 화면에서 끄면 이 번들이 빠져 DSH 원래대로 돌아간다.
+- insert:
+    # 카드와 구성 요소 줄을 보이게 하는 줄. 하는 일은 아래 두 덮어쓰기가 한다.
+    - id: dsh-analytics-off
+      name: '@dsh-korean/analytics-off'
+
+- id: product-analytics
+  disabled: true
+
+- id: desktop-product-telemetry
+  disabled: true

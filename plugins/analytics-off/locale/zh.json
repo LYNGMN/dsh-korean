@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "关闭使用分析",
+    "description": "关闭 DSH Desktop 的产品分析：它会把点击、页面浏览等使用记录和设备信息发送到 DeepSeek 的收集服务器。不影响对话内容和你主动发送的反馈。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

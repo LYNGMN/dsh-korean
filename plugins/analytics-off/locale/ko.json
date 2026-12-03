@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "분석 끄기",
+    "description": "DSH Desktop이 클릭·화면 보기 같은 사용 기록과 기기 정보를 DeepSeek 수집 서버로 보내는 제품 분석을 꺼요. 대화 내용과 직접 보내는 피드백은 그대로예요.\n\nDeepSeek 공식 플러그인이 아니에요.",
+    "detail": "docs/DETAIL.md"
+  }
+}

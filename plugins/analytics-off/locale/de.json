@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Analyse aus",
+    "description": "Schaltet die Produktanalyse von DSH Desktop aus, die Nutzungsereignisse wie Klicks und Seitenaufrufe sowie Geräteangaben an den Sammelserver von DeepSeek sendet. Unterhaltungen und selbst gesendetes Feedback bleiben unverändert.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

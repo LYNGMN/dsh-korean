@@ -220,6 +220,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': 'A search line cannot carry attachments. Remove them, or send the message without the search line.',
       'menu.failed': 'Could not prepare the search. Try again.',
       'menu.sendFailed': 'Could not send the search: {message}',
+      'menu.turnOff': 'Search off',
+      'menu.turnOffDetail': 'This chat only · the model stops seeing the search tools',
+      'menu.turnOn': 'Search on',
+      'menu.turnOnDetail': 'This chat only · back to the engine it had',
+      'menu.switchHint': 'Press Enter to switch',
+      'menu.switchNoQuestion': 'On and off take no question.',
+      'notice.close': 'Close notice',
       'chip.label': 'Search · {title}',
       'chip.count': '{n} results',
       'chip.max': 'max',
@@ -403,6 +410,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': '搜索命令不能携带附件。请移除附件，或不带搜索命令直接发送。',
       'menu.failed': '无法准备搜索请求，请重试。',
       'menu.sendFailed': '无法发送搜索：{message}',
+      'menu.turnOff': '关闭搜索',
+      'menu.turnOffDetail': '仅限此对话 · 模型将看不到搜索工具',
+      'menu.turnOn': '开启搜索',
+      'menu.turnOnDetail': '仅限此对话 · 恢复之前使用的引擎',
+      'menu.switchHint': '按 Enter 切换',
+      'menu.switchNoQuestion': '开关搜索时不能附带问题。',
+      'notice.close': '关闭提示',
       'chip.label': '搜索 · {title}',
       'chip.count': '{n} 条',
       'chip.max': '最大',
@@ -586,6 +600,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': '検索コマンドにファイルは添付できません。添付を外すか検索コマンドなしで送信してください。',
       'menu.failed': '検索を準備できませんでした。やり直してください。',
       'menu.sendFailed': '検索を送信できませんでした：{message}',
+      'menu.turnOff': '検索をオフ',
+      'menu.turnOffDetail': 'このチャットのみ · モデルから検索ツールが見えなくなります',
+      'menu.turnOn': '検索をオン',
+      'menu.turnOnDetail': 'このチャットのみ · 前に使っていたエンジンに戻ります',
+      'menu.switchHint': 'Enter で切り替え',
+      'menu.switchNoQuestion': 'オン・オフには質問を付けられません。',
+      'notice.close': 'お知らせを閉じる',
       'chip.label': '検索 · {title}',
       'chip.count': '{n} 件',
       'chip.max': '最大',
@@ -769,6 +790,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': 'Una búsqueda no admite adjuntos. Quítalos o envía sin el comando.',
       'menu.failed': 'No se pudo preparar la búsqueda.',
       'menu.sendFailed': 'No se pudo enviar la búsqueda: {message}',
+      'menu.turnOff': 'Desactivar búsqueda',
+      'menu.turnOffDetail': 'Solo este chat · el modelo deja de ver las herramientas de búsqueda',
+      'menu.turnOn': 'Activar búsqueda',
+      'menu.turnOnDetail': 'Solo este chat · vuelve al motor que tenía',
+      'menu.switchHint': 'Pulsa Enter para cambiar',
+      'menu.switchNoQuestion': 'Activar o desactivar no lleva pregunta.',
+      'notice.close': 'Cerrar aviso',
       'chip.label': 'Búsqueda · {title}',
       'chip.count': '{n} resultados',
       'chip.max': 'máx',
@@ -952,6 +980,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': 'Pas de pièces jointes avec une commande de recherche.',
       'menu.failed': 'Impossible de préparer la recherche.',
       'menu.sendFailed': 'Échec d’envoi : {message}',
+      'menu.turnOff': 'Couper la recherche',
+      'menu.turnOffDetail': 'Cette discussion seulement · le modèle ne voit plus les outils de recherche',
+      'menu.turnOn': 'Activer la recherche',
+      'menu.turnOnDetail': 'Cette discussion seulement · retour au moteur d’avant',
+      'menu.switchHint': 'Entrée pour basculer',
+      'menu.switchNoQuestion': 'Activer ou couper ne prend pas de question.',
+      'notice.close': 'Fermer l’avis',
       'chip.label': 'Recherche · {title}',
       'chip.count': '{n} résultats',
       'chip.max': 'max',
@@ -1135,6 +1170,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': 'Suche unterstützt keine Anhänge.',
       'menu.failed': 'Suche konnte nicht vorbereitet werden.',
       'menu.sendFailed': 'Senden fehlgeschlagen: {message}',
+      'menu.turnOff': 'Suche aus',
+      'menu.turnOffDetail': 'Nur dieser Chat · das Modell sieht die Suchwerkzeuge nicht mehr',
+      'menu.turnOn': 'Suche an',
+      'menu.turnOnDetail': 'Nur dieser Chat · zurück zur vorherigen Engine',
+      'menu.switchHint': 'Enter zum Umschalten',
+      'menu.switchNoQuestion': 'Ein- und Ausschalten nimmt keine Frage.',
+      'notice.close': 'Hinweis schließen',
       'chip.label': 'Suche · {title}',
       'chip.count': '{n} Treffer',
       'chip.max': 'Max',
@@ -1318,6 +1360,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': 'Поиск не принимает вложения.',
       'menu.failed': 'Не удалось подготовить поиск.',
       'menu.sendFailed': 'Не удалось отправить: {message}',
+      'menu.turnOff': 'Выключить поиск',
+      'menu.turnOffDetail': 'Только этот чат · модель перестаёт видеть инструменты поиска',
+      'menu.turnOn': 'Включить поиск',
+      'menu.turnOnDetail': 'Только этот чат · вернётся прежний движок',
+      'menu.switchHint': 'Enter — переключить',
+      'menu.switchNoQuestion': 'Включение и выключение не принимает вопрос.',
+      'notice.close': 'Закрыть уведомление',
       'chip.label': 'Поиск · {title}',
       'chip.count': '{n} рез.',
       'chip.max': 'макс',
@@ -1501,6 +1550,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': 'Busca não aceita anexos.',
       'menu.failed': 'Não foi possível preparar a busca.',
       'menu.sendFailed': 'Falha ao enviar: {message}',
+      'menu.turnOff': 'Desativar busca',
+      'menu.turnOffDetail': 'Só este chat · o modelo deixa de ver as ferramentas de busca',
+      'menu.turnOn': 'Ativar busca',
+      'menu.turnOnDetail': 'Só este chat · volta ao motor que tinha',
+      'menu.switchHint': 'Enter para alternar',
+      'menu.switchNoQuestion': 'Ativar ou desativar não leva pergunta.',
+      'notice.close': 'Fechar aviso',
       'chip.label': 'Busca · {title}',
       'chip.count': '{n} resultados',
       'chip.max': 'máx',
@@ -1684,6 +1740,13 @@ window.__ModuleLoader__.load({
       'menu.attachments': '검색 줄에는 첨부를 붙일 수 없어요. 첨부를 빼거나 검색 줄 없이 보내 주세요.',
       'menu.failed': '검색을 준비하지 못했어요. 다시 해 주세요.',
       'menu.sendFailed': '검색을 보내지 못했어요: {message}',
+      'menu.turnOff': '검색 끄기',
+      'menu.turnOffDetail': '이 대화만 · 모델이 검색 도구를 보지 않아요',
+      'menu.turnOn': '검색 켜기',
+      'menu.turnOnDetail': '이 대화만 · 전에 쓰던 엔진으로 돌아가요',
+      'menu.switchHint': 'Enter로 바꿔요',
+      'menu.switchNoQuestion': '켜기·끄기에는 질문을 붙일 수 없어요.',
+      'notice.close': '안내 닫기',
       'chip.label': '검색 · {title}',
       'chip.count': '{n}개',
       'chip.max': '최대',
@@ -2666,6 +2729,8 @@ window.__ModuleLoader__.load({
     const SINGLE_COMMANDS = ['exa', 'brave']
     /** `/search:<engine>` is the engine-picked spelling of `/search`. */
     const ENGINE_PREFIX = `${COMMAND}:`
+    /** `/search:off` and `/search:on` (typed `/search off`, `/search on`) switch the chat instead of searching. */
+    const SWITCH_WORDS = ['off', 'on']
     const TOKEN = /^\/(search|exa|brave)(?::([a-z][a-z0-9-]*))?$/u
     const BLOCK = /<dsh-search command="([a-z]+)" engine="([^"\n]*)" title="([^"\n]*)"(?: count="([^"\n]*)")?>[\s\S]*?<\/dsh-search>\n?/gu
     const PLUGIN = 'dsh-search'
@@ -2816,17 +2881,23 @@ window.__ModuleLoader__.load({
      * The `/` menu's Search group.
      * @param {{ t: Function, menu: ReturnType<typeof createMenuStore>, options: () => Promise<any[]>, send: (sessionId: string, text: string) => Promise<void> }} deps
      */
-    function createSearchSource({ t, menu, options, send }) {
+    function createSearchSource({ t, menu, options, send, stateNotice, announce }) {
       const rowOf = (command) => (command === COMMAND
         ? { name: COMMAND, label: t('menu.search'), description: t('menu.searchDetail'), hint: t('menu.searchHint'), icon: MenuSearchIcon, drill: true }
         : { name: command, label: command === 'exa' ? 'Exa' : 'Brave', description: t('menu.single', { title: command === 'exa' ? 'Exa' : 'Brave' }), hint: t('menu.singleHint'), icon: command === 'exa' ? MenuExaIcon : MenuBraveIcon })
+      /** The row after the search line: turn this chat's search off, or back on while it is off. */
+      const switchRow = (session) => (menu.isOn(session.sessionId)
+        ? { name: `${ENGINE_PREFIX}off`, label: t('menu.turnOff'), description: t('menu.turnOffDetail'), hint: t('menu.switchHint'), icon: MenuSearchOffIcon }
+        : { name: `${ENGINE_PREFIX}on`, label: t('menu.turnOn'), description: t('menu.turnOnDetail'), hint: t('menu.switchHint'), icon: MenuSearchIcon })
+      const rowsOf = (session) => menu.commands().flatMap((command) => (command === COMMAND ? [rowOf(command), switchRow(session)] : [rowOf(command)]))
 
       const claimFor = (session, command, engine) => ({
         name: command,
         token: `/${engine === undefined ? command : `${command}:${engine}`} `,
-        hint: t(engine === undefined && command === COMMAND ? 'menu.searchHint' : 'menu.singleHint'),
+        hint: t(SWITCH_WORDS.includes(engine) ? 'menu.switchHint' : engine === undefined && command === COMMAND ? 'menu.searchHint' : 'menu.singleHint'),
         async submit(args, _actx, attachments) {
           if (Array.isArray(attachments) && attachments.length > 0) return { kind: 'error', text: t('menu.attachments') }
+          if (SWITCH_WORDS.includes(engine) && String(args ?? '').trim() !== '') return { kind: 'error', text: t('menu.switchNoQuestion') }
           let prepared
           try {
             prepared = await postJson('prepare', {
@@ -2836,6 +2907,20 @@ window.__ModuleLoader__.load({
             })
           } catch {
             return { kind: 'error', text: t('menu.failed') }
+          }
+          // `/search on`, `/search off` and a bare `/search`: the Host switched or read the chat; nothing to send.
+          if (prepared.ok === true && prepared.state !== null && typeof prepared.state === 'object' && typeof prepared.state.mode === 'string') {
+            menu.setState(session.sessionId, prepared.state)
+            if (typeof prepared.text !== 'string') return { kind: 'success' }
+            // A switch shows itself on the search chip, so it leaves no notice above the composer;
+            // a screen reader still hears the new state. Asking for the state is what the notice is for.
+            const word = engine ?? String(args ?? '').trim().toLowerCase()
+            if (SWITCH_WORDS.includes(word)) {
+              announce?.(prepared.text)
+              return { kind: 'success' }
+            }
+            stateNotice?.shown(session.sessionId, prepared.text)
+            return { kind: 'success', text: prepared.text }
           }
           if (prepared.off === true) menu.setOn(session.sessionId, false)
           if (prepared.ok !== true) return { kind: 'error', text: typeof prepared.text === 'string' ? prepared.text : t('menu.failed') }
@@ -2872,7 +2957,7 @@ window.__ModuleLoader__.load({
           }
           await menu.ready(session.sessionId)
           if (signal?.aborted) return []
-          return menu.commands().map(rowOf).filter((row) => matches(text, row.name, row.label, t('menu.group')))
+          return rowsOf(session).filter((row) => matches(text, row.name, row.label, t('menu.group')))
         },
         warm(session) {
           void menu.load(session.sessionId)
@@ -2922,6 +3007,14 @@ window.__ModuleLoader__.load({
       return h('svg', { viewBox: '0 0 16 16', width: size, height: size, className, 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1 },
         h('circle', { cx: 6.59, cy: 6.49, r: 5.37 }),
         h('path', { d: 'M10.3 10.39l4.48 4.48' }))
+    }
+
+    /** The switch row's slashed magnifier (Lucide search-slash on the same grid): the slash stays inside the lens, so the ink is the magnifier's. */
+    function MenuSearchOffIcon({ size = 16, className }) {
+      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, className, 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1 },
+        h('circle', { cx: 6.59, cy: 6.49, r: 5.37 }),
+        h('path', { d: 'M10.3 10.39l4.48 4.48' }),
+        h('path', { d: 'M8.27 4.81 4.91 8.17' }))
     }
 
     // The `/exa` and `/brave` rows carry the marks kept in icons/exa.svg and icons/brave.svg, placed on the
@@ -3000,7 +3093,111 @@ window.__ModuleLoader__.load({
      * (auto unless picked), or search off. The menu is a popover in the top
      * layer, so the docked composer does not clip it.
      */
-    function createSearchToggle({ t, menu, options }) {
+    /**
+     * The composer notice the `/search` state line leaves stays until another
+     * notice replaces it (DSH never clears it), so a later switch with the
+     * button would leave it saying the old state. The button replaces it with
+     * the new state line, but only while that notice is still the one this
+     * group left: a newer notice (a /plan result, say) is not ours to cover.
+     * @param {(sessionId: string) => any} inputOf - the session's composer facade (conversation.input.for)
+     */
+    function createStateNotice(inputOf) {
+      /** sessionId → the state line last left in that chat's composer. */
+      const left = new Map()
+      const showing = (input) => {
+        const store = input?.notices
+        const value = typeof store?.getSnapshot === 'function' ? store.getSnapshot() : typeof store?.get === 'function' ? store.get() : undefined
+        return value === undefined ? undefined : typeof value?.text === 'string' ? value.text : null
+      }
+      return {
+        shown(sessionId, text) {
+          if (typeof text === 'string') left.set(sessionId, text)
+        },
+        refresh(sessionId, text) {
+          const last = left.get(sessionId)
+          if (last === undefined || typeof text !== 'string') return
+          let input
+          try {
+            input = inputOf(sessionId)
+          } catch {
+            input = undefined
+          }
+          if (typeof input?.notify !== 'function') return
+          // A composer that cannot be read is trusted to still show ours.
+          const now = showing(input)
+          if (now !== undefined && now !== last) {
+            left.delete(sessionId)
+            return
+          }
+          input.notify('info', text)
+          left.set(sessionId, text)
+        }
+      }
+    }
+
+    /**
+     * A polite live region outside the composer, for news that needs no visible line.
+     * @param {Document} doc
+     */
+    function createAnnouncer(doc) {
+      let region = null
+      return {
+        say(text) {
+          if (region === null) return
+          // Emptied first, so the same words twice are read twice.
+          region.textContent = ''
+          setTimeout(() => { if (region !== null) region.textContent = text }, 50)
+        },
+        mount() {
+          region = doc.createElement('div')
+          region.setAttribute('aria-live', 'polite')
+          region.setAttribute('role', 'status')
+          region.className = `${PLUGIN}-announce`
+          doc.body.appendChild(region)
+          return () => { region?.remove(); region = null }
+        }
+      }
+    }
+
+    const NOTICE = '[role="status"][class$="_notice"]'
+    const CLOSE_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+
+    /**
+     * An X on the composer notice. DSH keeps a notice until the next one replaces it; the X clears it
+     * through the composer's own notice store, as a new empty notice would, and hands the keyboard back.
+     * @param {{ t: Function, inputOf: (sessionId: string) => any, doc: Document }} deps
+     */
+    function createNoticeClose({ t, inputOf, doc }) {
+      const close = (notice) => {
+        const sessionId = notice.closest('[data-conversation-session]')?.getAttribute('data-conversation-session')
+        let input
+        try {
+          input = typeof sessionId === 'string' && sessionId !== '' ? inputOf(sessionId) : undefined
+        } catch {
+          input = undefined
+        }
+        if (typeof input?.notices?.set !== 'function') {
+          notice.hidden = true
+          return
+        }
+        input.notices.set(null)
+        input.focus?.()
+      }
+      return {
+        attach(notice) {
+          if (notice.querySelector('[data-dsh-notice-close]') !== null) return
+          const button = doc.createElement('button')
+          button.setAttribute('type', 'button')
+          button.setAttribute('data-dsh-notice-close', '')
+          button.setAttribute('aria-label', t('notice.close'))
+          button.innerHTML = CLOSE_ICON
+          button.addEventListener('click', () => close(notice))
+          notice.appendChild(button)
+        }
+      }
+    }
+
+    function createSearchToggle({ t, menu, options, stateNotice }) {
       return function SearchToggle({ sessionId }) {
         const [, setRevision] = React.useState(0)
         const [busy, setBusy] = React.useState(false)
@@ -3057,7 +3254,9 @@ window.__ModuleLoader__.load({
           setBusy(true)
           setFailed(false)
           try {
-            menu.setState(sessionId, await postJson('switch', { sessionId, mode: id }))
+            const body = await postJson('switch', { sessionId, mode: id })
+            menu.setState(sessionId, body)
+            stateNotice?.refresh(sessionId, body.text)
           } catch {
             setFailed(true)
           } finally {
@@ -3141,19 +3340,30 @@ window.__ModuleLoader__.load({
     }
 
     // Geometry follows the command-keys plan chip beside it (28px tall, 7px sides,
-    // 13px/500, 14px glyph), and on looks and moves like it:
-    // tinted fill, a dot at the top right, a pop when turned on; off is plain.
-    // The label stays "검색" either way; the slashed glyph and the fill tell them apart.
+    // 13px/500, 14px glyph), and on looks and moves like it: tinted fill and a
+    // pop when turned on; off is plain. The label stays "검색" either way; the
+    // slashed glyph and the fill tell them apart, so it has no dot like the plan
+    // chip's (whose glyph does not change).
     // Text on that fill mixes the accent with the label colour: the accent
     // alone reads about 4:1 there, under the 4.5:1 WCAG asks of small text.
+    // The composer notice (where a bare /search answers) has the card's width and max-width
+    // but no border-box, so its side padding put it 8px past each side of the card.
+    // The X sits at the end of the notice's first line; its 44px target reaches past the bar.
     const CSS = `
+[role="status"][class$="_notice"]{box-sizing:border-box;display:flex;align-items:flex-start;gap:8px;padding-right:4px;word-break:keep-all;overflow-wrap:break-word}
+[data-dsh-notice-close]{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 0 0 auto;padding:0;border:none;border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+[data-dsh-notice-close]::before{content:'';position:absolute;inset:-13px}
+[data-dsh-notice-close] svg{display:block}
+@media (hover:hover){[data-dsh-notice-close]:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.06));color:var(--dsw-alias-label-primary,#1f1f1f)}}
+[data-dsh-notice-close]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#3d7be0))}
+.${PLUGIN}-announce{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .${PLUGIN}-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0 6px;margin:0 2px;border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-state-business-tertiary,rgba(61,123,224,.12));color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3d7be0) 75%,var(--dsw-alias-label-primary,#1f1f1f));font-size:inherit;line-height:inherit;vertical-align:baseline;white-space:nowrap}
 .${PLUGIN}-chip .${PLUGIN}-glyph{flex:none;display:block}
 .${PLUGIN}-chip-label{overflow:hidden;text-overflow:ellipsis}
 .${PLUGIN}-toggle-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}
 /* One pill like the plan chip beside it, the arrow inside it next to the label as on the access-mode
    trigger: the icon and the label are one on/off button, the arrow alone opens the engine menu. The
-   whole pill fills, dots and pops together. */
+   whole pill fills and pops together. */
 .${PLUGIN}-toggle{position:relative;display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:240px;height:28px;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-secondary,#374151);font-size:13px;line-height:20px;font-weight:500;transition:background-color .18s ease,color .18s ease}
 .${PLUGIN}-toggle-flip,.${PLUGIN}-toggle-open{display:inline-flex;align-items:center;height:28px;margin:0;border:none;outline:none;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .${PLUGIN}-toggle-flip{position:relative;flex:0 1 auto;min-width:0;gap:4px;padding:0 0 0 7px}
@@ -3162,16 +3372,13 @@ window.__ModuleLoader__.load({
 /* 24px wide for the pointer, the arrow at its left so it sits by the label. */
 .${PLUGIN}-toggle-open{flex:none;justify-content:center;width:24px;padding:0}
 .${PLUGIN}-toggle:not([data-state="off"]){background:var(--dsw-alias-state-business-tertiary,rgba(61,123,224,.12));color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3d7be0) 75%,var(--dsw-alias-label-primary,#1f1f1f))}
-.${PLUGIN}-toggle:not([data-state="off"])::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:currentColor;pointer-events:none}
 .${PLUGIN}-toggle[data-motion]:not([data-state="off"]){animation:${PLUGIN}-pop .26s ease-out}
-.${PLUGIN}-toggle[data-motion]:not([data-state="off"])::after{animation:${PLUGIN}-dot .22s ease-out .12s both}
 .${PLUGIN}-toggle[data-motion]:not([data-state="off"]) .${PLUGIN}-handle{stroke-dasharray:5;animation:${PLUGIN}-draw-handle .3s ease-out .06s both}
 .${PLUGIN}-toggle[data-motion][data-state="off"] .${PLUGIN}-slash{stroke-dasharray:26;animation:${PLUGIN}-draw-slash .3s ease-out both}
 @keyframes ${PLUGIN}-pop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
-@keyframes ${PLUGIN}-dot{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes ${PLUGIN}-draw-handle{from{stroke-dashoffset:5}to{stroke-dashoffset:0}}
 @keyframes ${PLUGIN}-draw-slash{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.${PLUGIN}-toggle,.${PLUGIN}-toggle::after,.${PLUGIN}-toggle *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.${PLUGIN}-toggle,.${PLUGIN}-toggle *{animation:none!important;transition:none!important}}
 @media (hover:hover){.${PLUGIN}-toggle-flip:hover,.${PLUGIN}-toggle-open:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05))}.${PLUGIN}-toggle:not([data-state="off"]) .${PLUGIN}-toggle-flip:hover,.${PLUGIN}-toggle:not([data-state="off"]) .${PLUGIN}-toggle-open:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-tertiary,rgba(61,123,224,.12)),var(--dsw-alias-state-business-primary,#3d7be0) 6%)}}
 .${PLUGIN}-toggle-flip:focus-visible,.${PLUGIN}-toggle-open:focus-visible{z-index:1;box-shadow:0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#3d7be0))}
 .${PLUGIN}-toggle-open:focus-visible{position:relative}
@@ -3237,7 +3444,25 @@ window.__ModuleLoader__.load({
         const result = await session.prompt([{ type: 'text', text }], 'queue')
         if (result?.ok === false) throw new Error(result.error?.message ?? 'refused')
       }
-      const source = createSearchSource({ t, menu, options: () => pickerOptions(ctx.remote.credentials, ctx.remote.settings, t), send })
+      const inputOf = (sessionId) => {
+        const actx = ctx.sessions.scope?.(sessionId)
+        return actx?.get?.('conversation')?.input?.for?.(actx)
+      }
+      const stateNotice = createStateNotice(inputOf)
+      const announcer = createAnnouncer(document)
+      ctx.effect(() => announcer.mount(), 'search: screen reader line')
+      const source = createSearchSource({ t, menu, options: () => pickerOptions(ctx.remote.credentials, ctx.remote.settings, t), send, stateNotice, announce: (text) => announcer.say(text) })
+      const closer = createNoticeClose({ t, inputOf, doc: document })
+      ctx.effect(() => {
+        const attachAll = () => { for (const notice of document.querySelectorAll(NOTICE)) closer.attach(notice) }
+        attachAll()
+        const watcher = new MutationObserver(attachAll)
+        watcher.observe(document.body, { childList: true, subtree: true })
+        return () => {
+          watcher.disconnect()
+          for (const button of document.querySelectorAll('[data-dsh-notice-close]')) button.remove()
+        }
+      }, 'search: notice close button')
       ctx.effect(() => {
         const tag = document.createElement('style')
         tag.dataset.plugin = PLUGIN
@@ -3257,10 +3482,10 @@ window.__ModuleLoader__.load({
       // 모델 선택 바로 앞(아래 줄 오른쪽). 왼쪽 줄은 계획·목표 칩이 아이콘을 보일 자리로 둔다.
       ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
         name: 'conversation.input.right', id: PLUGIN, order: 10, label: () => t('toggle.on')
-      }, createSearchToggle({ t, menu, options: () => pickerOptions(ctx.remote.credentials, ctx.remote.settings, t) })))
+      }, createSearchToggle({ t, menu, options: () => pickerOptions(ctx.remote.credentials, ctx.remote.settings, t), stateNotice })))
     }
     // For the tests: the pure parts of the composer's search group.
-    apply.testing = { parseToken, matches, userTextRule, chipText, chipSource, createMenuStore, createSearchSource, pickerOptions, menuSections, rowIdOf }
+    apply.testing = { parseToken, matches, userTextRule, chipText, chipSource, createMenuStore, createSearchSource, createStateNotice, createNoticeClose, createAnnouncer, pickerOptions, menuSections, rowIdOf }
 
     return { inject: ['slots', 'locale', 'remote', 'remote.credentials', 'remote.settings', 'sessions', 'inputTriggers', 'uiConversation'], apply }
   }

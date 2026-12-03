@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Analítica desactivada",
+    "description": "Desactiva la analítica de producto de DSH Desktop, que envía al recopilador de DeepSeek eventos de uso como clics y vistas de página junto con datos del equipo. Tus conversaciones y los comentarios que envías tú mismo no cambian.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

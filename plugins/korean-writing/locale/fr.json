@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Rédaction en coréen",
+    "description": "Ajoute une compétence qui rédige et peaufine des textes en coréen destinés à des lecteurs : billets de blog, documents de travail, publications sur les réseaux, e-mails. Elle garde le sens et le ton, et allège les tournures traduites, le remplissage et les structures répétitives.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}
