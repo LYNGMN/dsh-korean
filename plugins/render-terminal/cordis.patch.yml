@@ -1,0 +1,6 @@
+# 터미널 블록 묶음.
+# 화면 쪽(client.js)이 채팅 답의 셸 코드 블록을 터미널 창 모양으로 그리고,
+# 버튼으로 오른쪽 터미널을 열어 그 명령을 넣는다.
+- insert:
+    - id: terminal-run
+      name: '@dsh-korean/render-terminal'
