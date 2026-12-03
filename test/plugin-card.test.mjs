@@ -8,6 +8,22 @@ const ROOT = new URL('..', import.meta.url).pathname
 const PLUGINS = readdirSync(join(ROOT, 'plugins'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(join(ROOT, 'plugins', entry.name, 'package.json')))
   .map((entry) => entry.name)
+// 카드(제목·설명·아이콘)에 이름이나 로고가 드러나는 다른 플랫폼. 공식 아님 문장에 DeepSeek 앞으로 붙인다.
+const PLATFORMS = {
+  'commands-agy': ['Antigravity'],
+  'view-stages': ['Git'],
+  search: ['Exa', 'Brave'],
+}
+// 공식 아님 문장은 본문과 빈 줄 하나를 두고 따로 쓴다(상세 화면에서 한 줄 띄워 보인다).
+const notOfficialKo = (names) => `\n\n${[...names, 'DeepSeek'].join('·')} 공식 플러그인이 아니에요.`
+const notOfficialEn = (names) => {
+  const all = [...names, 'DeepSeek']
+  const list = all.length === 1 ? all[0] : `${all.slice(0, -1).join(', ')} or ${all.at(-1)}`
+  return `\n\nNot an official ${list} plugin.`
+}
+// docs/plugin-detail-template.md의 필수 구간 순서와 제한 사항 점검표 열 가지.
+const DETAIL_SECTIONS = ['## 어떻게 쓰나요', '## 할 수 있는 것', '## 제한 사항']
+const LIMITS = ['수량·크기', '호출 제한', '로그인·권한', '데이터 시점', '안 되는 기능', '서비스 상태', '비용', '개인정보·저장', '지역·언어', '네트워크']
 const read = (folder, path) => readFileSync(join(ROOT, 'plugins', folder, path), 'utf8')
 const pkg = (folder) => JSON.parse(read(folder, 'package.json'))
 
@@ -16,10 +32,10 @@ test('키트에 플러그인이 들어 있다', () => {
 })
 
 for (const folder of PLUGINS) {
-  test(`${folder}: 이름 앞에 @lyngmn/dsh- 핸들을 붙이고 만든이와 저장소 위치를 밝힌다`, () => {
+  test(`${folder}: 이름 앞에 @dsh-korean/ 단체 이름을 붙이고 만든이와 저장소 위치를 밝힌다`, () => {
     const manifest = pkg(folder)
-    assert.equal(manifest.name, `@lyngmn/dsh-${folder}`)
-    assert.equal(manifest.author, 'LYNGMN')
+    assert.equal(manifest.name, `@dsh-korean/${folder}`)
+    assert.equal(manifest.author, '이영민 (https://github.com/LYNGMN)')
     assert.equal(manifest.repository?.directory, `plugins/${folder}`)
     assert.equal(manifest.license, 'MIT')
     assert.ok(manifest.scripts?.test, '루트 npm test가 이 플러그인 시험도 돌리게 test 명령을 둔다')
@@ -51,12 +67,50 @@ for (const folder of PLUGINS) {
     assert.ok(en.title && en.description)
   })
 
-  test(`${folder}: 카드 설명은 같은 문장으로 DeepSeek 공식 플러그인이 아님을 밝히고, 패키지 설명은 영어 카드 설명과 같다`, () => {
+  test(`${folder}: 카드 설명은 빈 줄 뒤 같은 꼴의 한 문장으로 DeepSeek·함께 쓰는 플랫폼의 공식 플러그인이 아님을 밝히고, 패키지 설명은 영어 카드 설명을 한 줄로 만든 것과 같다`, () => {
     const ko = JSON.parse(read(folder, 'locale/ko.json')).meta.description
     const en = JSON.parse(read(folder, 'locale/en.json')).meta.description
-    assert.ok(ko.endsWith(' DeepSeek 공식 플러그인이 아니에요.'), ko)
-    assert.ok(en.endsWith(' Not an official DeepSeek plugin.'), en)
+    const names = PLATFORMS[folder] ?? []
+    assert.ok(ko.endsWith(notOfficialKo(names)), ko)
+    assert.ok(en.endsWith(notOfficialEn(names)), en)
     assert.equal(ko.match(/공식/g).length, 1, '공식 아님 문장은 한 번만 쓴다')
-    assert.equal(pkg(folder).description, en)
+    assert.equal(ko.split('\n\n').length, 2, '빈 줄은 공식 아님 문장 앞 한 곳에만 둔다')
+    assert.equal(pkg(folder).description, en.replace('\n\n', ' '), 'npm 설명은 한 줄로 둔다')
+  })
+
+  const ko = JSON.parse(read(folder, 'locale/ko.json')).meta
+  if (ko.detail) {
+    test(`${folder}: 상세 설명은 docs/plugin-detail-template.md 양식을 따르고 제한 사항 열 가지를 빼지 않는다`, () => {
+      const lines = read(folder, ko.detail).split('\n')
+      assert.equal(lines[0], `# ${ko.title}`, '첫 줄은 카드 제목과 같은 # 제목')
+      const at = DETAIL_SECTIONS.map((heading) => lines.indexOf(heading))
+      for (const [index, heading] of DETAIL_SECTIONS.entries()) assert.ok(at[index] > 0, `${heading} 구간이 없다`)
+      assert.deepEqual([...at].sort((a, b) => a - b), at, `구간 순서: ${DETAIL_SECTIONS.join(' → ')}`)
+      const after = lines.slice(at[2] + 1)
+      const end = after.findIndex((line) => line.startsWith('## '))
+      const limits = (end === -1 ? after : after.slice(0, end)).join('\n')
+      for (const name of LIMITS) assert.match(limits, new RegExp(`^- \\*\\*${name}\\*\\*: \\S`, 'm'), `제한 사항 "${name}"이 없거나 비었다`)
+      const last = lines.filter((line) => line.trim() !== '').at(-1)
+      assert.equal(last, notOfficialKo(PLATFORMS[folder] ?? []).trim(), '맺음말은 카드 설명 끝 문장과 같다')
+    })
+  }
+}
+
+// 같은 플러그인을 곳마다 다른 이름으로 부르지 않는다: README 표 이름·플러그인 README 제목은 카드 제목(meta.title)과 같다.
+const readmeNames = (file) => {
+  const text = readFileSync(join(ROOT, file), 'utf8')
+  const rows = [...text.matchAll(/plugins\/([\w-]+)\/icon\.svg[\s\S]*?<strong>([^<]+)<\/strong>/g)]
+  return new Map(rows.map(([, folder, name]) => [folder, name]))
+}
+const README_NAMES = { ko: readmeNames('README.md'), en: readmeNames('README.en.md') }
+
+for (const folder of PLUGINS) {
+  test(`${folder}: README 표·플러그인 README가 카드 제목과 같은 이름으로 부른다`, () => {
+    for (const lang of ['ko', 'en']) {
+      const title = JSON.parse(read(folder, `locale/${lang}.json`)).meta.title
+      assert.equal(README_NAMES[lang].get(folder), title, `README${lang === 'en' ? '.en' : ''}.md 표`)
+    }
+    const heading = existsSync(join(ROOT, 'plugins', folder, 'README.md')) && read(folder, 'README.md').match(/^# (.+)$/m)?.[1]
+    if (heading) assert.equal(heading, JSON.parse(read(folder, 'locale/ko.json')).meta.title, 'plugins/<폴더>/README.md 첫 제목')
   })
 }

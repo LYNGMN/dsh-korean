@@ -12,7 +12,7 @@ DSH 플러그인 여러 개를 저장소 하나에 모은 키트입니다. 플�
 ├─ docs/install-with-ai.md AI 도구가 따르는 설치·휴대폰 설정 절차
 ├─ docs/logo.svg           README 머리의 키트 로고(태극 물결을 얹은 고래)
 ├─ README.md, README.en.md 사용자 안내(한국어·영어)
-└─ plugins/<폴더>/          플러그인 하나 = npm 패키지 @lyngmn/dsh-<폴더>
+└─ plugins/<폴더>/          플러그인 하나 = npm 패키지 @dsh-korean/<폴더>
    ├─ package.json         name·author·repository.directory·exports(./icon, ./locale/*.json)
    ├─ cordis.patch.yml     DSH 묶음 설정. name은 패키지 이름, id는 처음 정한 그대로
    ├─ icon.svg, locale/    플러그인 카드 아이콘과 제목·설명
@@ -23,7 +23,7 @@ DSH 플러그인 여러 개를 저장소 하나에 모은 키트입니다. 플�
 
 | 무엇 | 규칙 | 바꾸면 |
 |---|---|---|
-| 패키지 이름 | `@lyngmn/dsh-<폴더>` | 프로필 설치 목록, `cordis.patch.yml`의 `name`, 화면 번들 `id`, 설정 칸 `key`를 같이 바꾼다 |
+| 패키지 이름 | `@dsh-korean/<폴더>` | 프로필 설치 목록, `cordis.patch.yml`의 `name`, 화면 번들 `id`, 설정 칸 `key`를 같이 바꾼다 |
 | 플러그인 id(`cordis.patch.yml`의 `id`) | 처음 정한 그대로(예: `search`, `dsh-korean`) | 사용자 프로필에 저장된 설정 덮어쓰기가 끊긴다. 바꾸지 않는다 |
 | 데이터 폴더·로그 접두사 | 처음 정한 그대로 | 저장된 데이터를 못 찾는다 |
 
