@@ -1,12 +1,14 @@
 // DSH 대화 보기 "계획" 탭과 채팅 머리 진행 칩의 화면 쪽 번들.
 // 이 파일(lib/client.js)은 scripts/build.mjs가 src/client.template.js·src/*.js·src/style.css로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-plan-view',
+  id: '@dsh-korean/view-plan',
   factory(require) {
     const React = require('react')
     const ReactDOM = require('react-dom')
     const h = React.createElement
     const { useState, useEffect, useRef, useId } = React
+    const memo = typeof React.memo === 'function' ? React.memo : (fn) => fn
+    const useMemo = typeof React.useMemo === 'function' ? React.useMemo : (fn) => fn()
     const VERSION = __VERSION__
     const STYLE_TEXT = __CSS__
 
@@ -90,6 +92,29 @@ window.__ModuleLoader__.load({
     function PlayIcon() {
       return svg({ className: 'dpv-play', stroke: 'currentColor', strokeWidth: 1.5, strokeLinejoin: 'round' },
         h('path', { d: 'M5 3.25v9.5L12.75 8z' }))
+    }
+
+    function CopyIcon() {
+      return svg({ className: 'dpv-doc-icon', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('rect', { x: 6, y: 6, width: 8, height: 8, rx: 1.5 }),
+        h('path', { d: 'M4 10H3.5A1.5 1.5 0 0 1 2 8.5v-5A1.5 1.5 0 0 1 3.5 2h5A1.5 1.5 0 0 1 10 3.5V4' }))
+    }
+
+    function DownloadIcon() {
+      return svg({ className: 'dpv-doc-icon', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: 'M8 2.25v7.5' }),
+        h('path', { d: 'M5 7l3 3 3-3' }),
+        h('path', { d: 'M2.5 11v1.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V11' }))
+    }
+
+    function CheckIcon() {
+      return svg({ className: 'dpv-doc-icon', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: 'M3.25 8.25l3 3 6.5-6.5' }))
+    }
+
+    function ChatJumpIcon() {
+      return svg({ className: 'dpv-doc-icon', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: 'M14 10a1.5 1.5 0 0 1-1.5 1.5H5.5L2.5 14V4A1.5 1.5 0 0 1 4 2.5h8.5A1.5 1.5 0 0 1 14 4z' }))
     }
 
     function ProgressBar({ done, total }) {
@@ -231,7 +256,7 @@ window.__ModuleLoader__.load({
       const pending = useSession(s => s?.pendingSubmissions?.length ?? 0)
       const subagent = useSession(s => s?.subagent != null)
       const lastError = useSession(s => s?.lastAgentError ?? null)
-      // useInput은 DSH 세션 자리의 표준 속성이다. 없는 틀(미리보기·시험)에서는 빈 입력창으로 본다.
+      // useInput은 DSH 세션 자리의 표준 속성이다. 없는 틀(미리 보기·시험)에서는 빈 입력창으로 본다.
       const phase = typeof useInput === 'function' ? useInput(s => s?.phase) : undefined
       const hasDraft = typeof useInput === 'function'
         ? useInput(s => String(s?.draft ?? '').trim() !== '' || (s?.attachmentIds?.length ?? 0) > 0)
@@ -331,11 +356,41 @@ window.__ModuleLoader__.load({
       return list.filter(write => write.turn === plan.turn || write.turn === plan.turn + 1)
     }
 
-    function PlanItem({ plan, writes, latest, until }) {
-      const todos = todosAfter(planWritesOf(plan, writes), plan.seq, until)
-      const checked = checkPlanMarkdown(plan.markdown, todos)
-      const done = todos.filter(todo => todo.status === 'completed').length
-      const allDone = todos.length > 0 && done === todos.length
+    const FEEDBACK_MS = 1800
+
+    const PlanItem = memo(function PlanItem({ plan, writes, latest, until, openView, inspectCall }) {
+      const { todos, checked, done, allDone } = useMemo(() => {
+        const list = todosAfter(planWritesOf(plan, writes), plan.seq, until)
+        const nextChecked = checkPlanMarkdown(plan.markdown, list)
+        const completed = list.filter(todo => todo.status === 'completed').length
+        return { todos: list, checked: nextChecked, done: completed, allDone: list.length > 0 && completed === list.length }
+      }, [plan, writes, until])
+      const [copyState, setCopyState] = useState('idle')
+      const [saveState, setSaveState] = useState('idle')
+      const [statusText, setStatusText] = useState('')
+      const copyTimer = useRef(undefined)
+      const saveTimer = useRef(undefined)
+      useEffect(() => () => { clearTimeout(copyTimer.current); clearTimeout(saveTimer.current) }, [])
+      const filename = useMemo(() => planFilenameOf(plan.title), [plan.title])
+      const canJump = (typeof openView === 'function' || typeof inspectCall === 'function') && Boolean(plan.callId)
+      const onJump = () => {
+        const res = dpvJumpToPlanOrigin({ callId: plan.callId, turn: plan.turn, openView, inspectCall })
+        if (!res.ok) setStatusText('대화 속 위치를 찾지 못했어요.')
+      }
+      const onCopy = async () => {
+        const ok = await copyPlanMarkdown(plan.markdown)
+        setCopyState(ok ? 'done' : 'error')
+        setStatusText(ok ? '계획 문서 전체를 복사했어요.' : '계획 문서를 복사하지 못했어요.')
+        clearTimeout(copyTimer.current)
+        copyTimer.current = setTimeout(() => setCopyState('idle'), FEEDBACK_MS)
+      }
+      const onDownload = () => {
+        const result = downloadPlanMarkdown(plan.markdown, plan.title)
+        setSaveState(result.ok ? 'done' : 'error')
+        setStatusText(result.ok ? `${result.filename} 파일을 저장했어요.` : '계획 문서를 저장하지 못했어요.')
+        clearTimeout(saveTimer.current)
+        saveTimer.current = setTimeout(() => setSaveState('idle'), FEEDBACK_MS)
+      }
       return h('details', { className: 'dpv-card dpv-fold dpv-plan', open: latest },
         h('summary', null,
           h(Chevron),
@@ -346,11 +401,34 @@ window.__ModuleLoader__.load({
           allDone ? h('span', { className: 'dpv-badge', 'data-done': '' }, '모두 완료') : null,
           latest ? h('span', { className: 'dpv-badge' }, '최신') : null),
         h('div', { className: 'dpv-doc' },
-          h('p', { className: 'dpv-note' }, planNote(todos, done)),
+          h('div', { className: 'dpv-doc-bar' },
+            h('p', { className: 'dpv-note' }, planNote(todos, done)),
+            h('div', { className: 'dpv-doc-actions' },
+              canJump ? h('button', {
+                type: 'button', className: 'dpv-doc-btn', 'data-action': 'jump-chat',
+                'aria-label': '대화에서 처음 제공한 곳으로 이동',
+                title: '채팅 탭에서 이 계획이 처음 나온 위치로 이동해요.',
+                onClick: onJump,
+              }, h(ChatJumpIcon), h('span', null, '대화에서 보기')) : null,
+              h('button', {
+                type: 'button', className: 'dpv-doc-btn', 'data-action': 'copy',
+                'data-state': copyState !== 'idle' ? copyState : undefined,
+                'aria-label': '계획 문서 전체 복사',
+                title: '계획 문서 전체를 마크다운 원문으로 복사해요.',
+                onClick: onCopy,
+              }, h(copyState === 'done' ? CheckIcon : CopyIcon), h('span', null, copyState === 'done' ? '복사됨' : copyState === 'error' ? '복사 실패' : '전체 복사')),
+              h('button', {
+                type: 'button', className: 'dpv-doc-btn', 'data-action': 'download',
+                'data-state': saveState !== 'idle' ? saveState : undefined,
+                'aria-label': '계획 문서 다운로드',
+                title: `${filename} 파일로 저장해요.`,
+                onClick: onDownload,
+              }, h(saveState === 'done' ? CheckIcon : DownloadIcon), h('span', null, saveState === 'done' ? '저장됨' : saveState === 'error' ? '저장 실패' : '다운로드')))),
+          h('span', { className: 'dpv-sr', role: 'status', 'aria-live': 'polite' }, statusText),
           h(Markdown, { text: checked.markdown, title: plan.title })))
-    }
+    })
 
-    function PlanSection({ plans, writes }) {
+    function PlanSection({ plans, writes, openView, inspectCall }) {
       return h('section', { className: 'dpv-section', 'aria-labelledby': 'dpv-plan-title' },
         h('div', { className: 'dpv-head' },
           h('h2', { className: 'dpv-title', id: 'dpv-plan-title' }, '제출된 계획'),
@@ -360,21 +438,27 @@ window.__ModuleLoader__.load({
           : h('div', { className: 'dpv-plans' }, plans.map((plan, i) =>
             h(PlanItem, {
               key: plan.callId, plan, writes, latest: i === 0,
+              openView, inspectCall,
               // 최신순이라 바로 앞 항목이 이 계획 다음에 제출된 계획이다. 그 앞까지만 실행 기록으로 본다.
               until: i === 0 ? undefined : plans[i - 1].seq,
             }))))
     }
 
-    function PlanView({ useProjection, usePlanState, useSession, useInput, inputActions, inspectCall }) {
+    function PlanView({ useProjection, usePlanState, useSession, useInput, inputActions, inspectCall, openView }) {
       const state = usePlanState(s => s)
       const projection = useProjection('todos')
       const running = useSession(s => s?.running === true)
       const list = currentTodos(state.history, projection)
       const resume = useResume({ list, running, useSession, useInput, inputActions })
-      return h('div', { className: 'dpv-root', 'data-plugin': 'dsh-plan-view' },
+      const rootRef = useRef(null)
+      useEffect(() => {
+        if (!rootRef.current || typeof window === 'undefined') return undefined
+        return dpvMountScrollNav(rootRef.current, window)
+      }, [])
+      return h('div', { ref: rootRef, className: 'dpv-root', 'data-plugin': 'dsh-plan-view' },
         h(TodoSection, { list, running, inspectCall, resume }),
         h(PastSection, { past: state.history.past }),
-        h(PlanSection, { plans: state.plans, writes: state.writes }))
+        h(PlanSection, { plans: state.plans, writes: state.writes, openView, inspectCall }))
     }
 
     // ── 채팅 머리 진행 칩과 창 ─────────────────────────────────
@@ -443,6 +527,10 @@ window.__ModuleLoader__.load({
         }
       }, [open])
 
+      useEffect(() => {
+        if (open && place !== null) panel.current?.focus()
+      }, [open && place !== null])
+
       if (list === null || list.total === 0) return null
       const live = running && hasActive
       const stopped = resume.state !== null
@@ -485,7 +573,7 @@ window.__ModuleLoader__.load({
     // ── 등록 ──────────────────────────────────────────────────
 
     return {
-      // 미리보기 틀(test/preview.html)이 같은 함수로 가짜 스냅샷을 만들 때 쓴다. DSH는 읽지 않는다.
+      // 미리 보기 틀(test/preview.html)이 같은 함수로 가짜 스냅샷을 만들 때 쓴다. DSH는 읽지 않는다.
       internals: { foldTodoEvent, createViewBuilder, historyNodeOf, planNodeOf },
       inject: ['slots', 'uiConversation'],
       apply(ctx) {

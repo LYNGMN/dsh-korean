@@ -10,6 +10,18 @@ const LIST_ITEM = /^( *)([-*+]|\d{1,9}[.)])( +|$)(.*)$/
 const TASK = /^\[([ xX])\](?:\s+|$)/
 const TABLE_DIVIDER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
 const SAFE_LINK = /^(https?:\/\/|mailto:)/i
+const AUTO_LINK = /^<(https?:\/\/[^\s<>]+)>/i
+const FENCE_CLOSE_CACHE = new Map()
+
+function fenceClose(char, length) {
+  const key = `${char}:${length}`
+  let re = FENCE_CLOSE_CACHE.get(key)
+  if (re === undefined) {
+    re = new RegExp(`^ {0,3}${char === '`' ? '`' : '~'}{${length},}\\s*$`)
+    FENCE_CLOSE_CACHE.set(key, re)
+  }
+  return re
+}
 
 const isBlank = line => line.trim() === ''
 
@@ -110,9 +122,10 @@ export function parseBlocks(input) {
     const fence = FENCE_OPEN.exec(line)
     if (fence !== null) {
       const mark = fence[1]
+      const closeRe = fenceClose(mark[0], mark.length)
       const body = []
       i++
-      while (i < lines.length && !new RegExp(`^ {0,3}${mark[0] === '`' ? '`' : '~'}{${mark.length},}\\s*$`).test(lines[i])) body.push(lines[i++])
+      while (i < lines.length && !closeRe.test(lines[i])) body.push(lines[i++])
       i++
       blocks.push({ type: 'code', lang: fence[2] || '', text: body.join('\n') })
       continue
@@ -262,7 +275,7 @@ export function parseInline(text) {
     }
 
     if (ch === '<') {
-      const auto = /^<(https?:\/\/[^\s<>]+)>/i.exec(text.slice(i))
+      const auto = AUTO_LINK.exec(text.slice(i))
       if (auto !== null) {
         flush()
         out.push({ type: 'link', href: auto[1], children: [{ type: 'text', value: auto[1] }] })

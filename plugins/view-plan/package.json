@@ -1,9 +1,9 @@
 {
-  "name": "@lyngmn/dsh-plan-view",
+  "name": "@dsh-korean/view-plan",
   "version": "1.2.0",
   "private": true,
   "description": "Adds a Plan tab to the conversation views that keeps the agent's todo list and submitted plans on one screen. Not an official DeepSeek plugin.",
-  "author": "LYNGMN",
+  "author": "이영민 (https://github.com/LYNGMN)",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -28,8 +28,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LYNGMN/dsh-korean.git",
-    "directory": "plugins/plan-view"
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/view-plan"
   },
   "engines": {
     "node": ">=22.15"

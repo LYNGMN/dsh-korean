@@ -19,7 +19,7 @@ const React = {
 }
 const ReactDOM = { createPortal: (node) => ({ portal: node }) }
 
-function loadBundle() {
+function loadBundle(extra = {}) {
   let registered
   const warnings = []
   const sandbox = {
@@ -27,6 +27,7 @@ function loadBundle() {
     console: { warn: message => warnings.push(message) },
     document: { createElement: () => ({ dataset: {} }), head: { appendChild: () => {} } },
     setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, Intl,
+    ...extra,
   }
   vm.runInNewContext(build(), sandbox)
   const mod = registered.factory(name => {
@@ -90,13 +91,14 @@ function planCardText(tree, title) {
   return cards.find(card => card.includes(title)) ?? ''
 }
 
-function render(slot, { projection, running = true, inspectCall } = {}) {
+function render(slot, { projection, running = true, inspectCall, openView } = {}) {
   const injected = slot.opts.inject('s1')
   return slot.Component({
     useProjection: key => (key === 'todos' ? projection : undefined),
     usePlanState: select => select(injected.hooks.planState.getSnapshot()),
     useSession: select => select({ running }),
     inspectCall,
+    openView,
   })
 }
 
@@ -110,7 +112,7 @@ const MATCHES = [
 
 test('번들은 플러그인 이름으로 등록되고 자리·대화 서비스를 받는다', () => {
   const { id, mod } = loadBundle()
-  assert.equal(id, '@lyngmn/dsh-plan-view')
+  assert.equal(id, '@dsh-korean/view-plan')
   assert.deepEqual([...mod.inject], ['slots', 'uiConversation'])
 })
 
@@ -414,4 +416,51 @@ test('칩은 멈춤을 이름과 점으로 알린다', () => {
   assert.equal(findAll(button, hasClass('dpv-chip-dot')).length, 1)
   const live = findAll(renderWith(chip, { running: true, inputActions: fakeInputActions() }), hasClass('dpv-chip'))[0]
   assert.equal(findAll(live, hasClass('dpv-chip-dot')).length, 0)
+})
+
+test('계획 문서 우측 상단에 전체 복사와 다운로드 단추가 있고, 원문 마크다운 전체를 복사·저장한다', async () => {
+  const copied = []
+  const downloads = []
+  const blobs = []
+  class FakeBlob {
+    constructor(parts, opts) { this.parts = parts; this.opts = opts; blobs.push(this) }
+  }
+  const { mod } = loadBundle({
+    navigator: { clipboard: { writeText: async value => { copied.push(value) } } },
+    Blob: FakeBlob,
+    URL: { createObjectURL: () => 'blob:plan', revokeObjectURL: () => {} },
+    document: {
+      head: { appendChild: () => {} },
+      body: { appendChild: () => {} },
+      createElement: tag => {
+        if (tag === 'a') {
+          const a = { href: '', download: '', click() { downloads.push({ href: this.href, download: this.download }) }, remove() {} }
+          return a
+        }
+        return { dataset: {} }
+      },
+    },
+  })
+  const f = fakeCtx(snapshotOf({ plans: [PLAN], matches: MATCHES }))
+  mod.apply(f.ctx)
+  const opened = []
+  const tree = render(f.slots['conversation.view'], {
+    projection: null,
+    openView: (view, focus) => opened.push([view, focus]),
+  })
+  const buttons = findAll(tree, hasClass('dpv-doc-btn'))
+  assert.equal(buttons.length, 3)
+  const jumpBtn = buttons.find(b => b.props['data-action'] === 'jump-chat')
+  const copyBtn = buttons.find(b => b.props['data-action'] === 'copy')
+  const downloadBtn = buttons.find(b => b.props['data-action'] === 'download')
+  assert.match(text(jumpBtn), /대화에서 보기/)
+  assert.match(text(copyBtn), /전체 복사/)
+  assert.match(text(downloadBtn), /다운로드/)
+  jumpBtn.props.onClick()
+  assert.deepEqual(opened, [['chat', '']])
+  await copyBtn.props.onClick()
+  assert.deepEqual(copied, [PLAN.markdown])
+  downloadBtn.props.onClick()
+  assert.deepEqual(downloads, [{ href: 'blob:plan', download: '로그인-고치기.md' }])
+  assert.deepEqual([...blobs[0].parts], [PLAN.markdown])
 })

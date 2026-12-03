@@ -1,4 +1,4 @@
-# dsh-plan-view 작업 지침
+# dsh-view-plan 작업 지침
 
 DeepSeek Harness(DSH) Desktop 대화 머리의 보기 탭(`채팅 · 실행 흐름 · …`)에 **계획** 보기를, 채팅 머리 오른쪽에 **진행 칩**을 더하는 플러그인입니다(DeepSeek 공식 플러그인이 아님). 에이전트의 할 일을 실시간으로 체크하며 턴이 넘어가도 기록하고, `/plan`으로 제출된 계획 문서를 단계 체크와 함께 보여 줍니다. 서버 쪽 일은 없고 화면 쪽 번들(`lib/client.js`) 하나뿐입니다.
 
@@ -7,7 +7,7 @@ DeepSeek Harness(DSH) Desktop 대화 머리의 보기 탭(`채팅 · 실행 흐�
 ## 지킬 것
 
 - `/Applications/DeepSeek Harness.app` 안의 파일은 읽기만 합니다. DSH 코드·CSS를 복사하지 않습니다.
-- DSH가 열어 둔 공식 경로만 씁니다: 자리 `conversation.view`·`conversation.session.header.utilities`, 서비스 `uiConversation.events.register`·`uiConversation.views.register`·`uiConversation.binding(...).target(...)`, 투영 `todos`, 세션 `running`·`pendingSubmissions`·`subagent`·`lastAgentError`, 세션 자리 표준 속성 `useInput`·`inputActions`, 보기 칸의 `inspectCall`.
+- DSH가 열어 둔 공식 경로만 씁니다: 자리 `conversation.view`·`conversation.session.header.utilities`, 서비스 `uiConversation.events.register`·`uiConversation.views.register`·`uiConversation.binding(...).target(...)`, 투영 `todos`, 세션 `running`·`pendingSubmissions`·`subagent`·`lastAgentError`, 세션 자리 표준 속성 `useInput`·`inputActions`, 보기 칸의 `inspectCall`·`openView`.
 - `@deepseek-ai/dsh-client-ui-primitives` 같은 Harness Client 패키지를 `require`하지 않습니다(DSH 플러그인 안내가 금지, 예고 없이 바뀜). 마크다운·아이콘·창은 직접 그립니다. 공용 모듈로 받는 것은 `react`·`react-dom`뿐입니다.
 - 할 일은 에이전트 것입니다. 탭과 칩은 할 일을 고치지 않습니다. DSH에 쓰는 일은 하나뿐입니다: 남은 할 일이 있는데 세션이 멈췄을 때 사람이 "이어서 진행"을 누르면 요청 한 줄을 보냅니다. 입력창이 비었을 때만 `setDraft`+`submit`으로 보내고, 쓰던 글·붙인 파일이 있으면 `insertText`로 덧붙이기만 합니다. 자동으로 다시 보내거나 시간이 지나면 보내는 코드는 넣지 않습니다. — 2026-11-16 사용자 — 지키는 방법: `src/resume.js`, `test/resume.test.mjs`
 - 계획 문서는 `src/markdown.js`로 해석합니다. HTML은 글자로 남기고, 링크는 http·https·mailto만 열며, 그림은 불러오지 않고 대체 글만 보입니다.

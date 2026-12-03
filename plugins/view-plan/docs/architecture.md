@@ -1,4 +1,4 @@
-# dsh-plan-view 구조
+# dsh-view-plan 구조
 
 ## 1. 연결 구조
 
@@ -37,6 +37,9 @@ flowchart LR
 | `src/plan-check.js` | 계획 문서 목록 줄과 할 일 문구 맞추기(2-gram 유사도), `- [x]`로 고쳐 쓰기 | 화면 |
 | `src/view-builder.js` | 계획 노드·기록 노드 → 탭과 칩이 읽는 스냅샷 하나 | 데이터 해석 |
 | `src/resume.js` | 멈춘 할 일 판단(`resumeStateOf`), 보낼 요청 문장, 빈 입력창이면 채워 보내고 쓰던 글이 있으면 덧붙이기(`sendResume`) | 화면, 자동 보내기 |
+| `src/plan-export.js` | 제출된 계획 문서 전체 복사 및 `.md` 파일 다운로드 헬퍼 | 화면 |
+| `src/plan-jump.js` | `openView('chat', '')`로 채팅 탭을 열고 해당 계획 카드(`[data-plan-card]` / `[data-turn-tail]`)로 스크롤·강조 이동 | 채팅 미로드 턴 자동 페이징 |
+| `src/scroll-nav.js` | 계획 탭 스크롤 컨테이너에서 맨 위로/맨 아래로 플로팅 버튼 표시·자동 숨김·옵션(`dsh-markdown:options`) 연동 | DSH DOM 구조 변경 |
 | `src/client.template.js` `apply` | 스타일 넣기, 이벤트 정의 둘·보기 대상·자리 둘 등록 | 데이터 해석 |
 | `PlanView`·`TodoSection`·`PastSection`·`PlanSection`·`Markdown` | 탭 그리기, 실시간 변화 표시, 마크다운 노드 그리기 | 데이터 모으기 |
 | `ProgressChip` | 칩과 할 일 창(포털), 창 열고 닫기·초점, 멈춤 점 | 탭 이동(머리 자리에는 보기를 바꾸는 함수가 없음) |
