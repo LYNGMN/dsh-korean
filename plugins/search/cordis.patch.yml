@@ -1,4 +1,4 @@
-# Search bundle for DSH (@lyngmn/dsh-search).
+# Search bundle for DSH (@dsh-korean/search).
 # It registers:
 #   web_search providers  exa, brave, you, parallel, keenable, tavily, tinyfish,
 #                         jina, firecrawl, naver, kakao, bing
@@ -12,7 +12,13 @@
 #   exa_search, brave_search
 #                         tools that search Exa or Brave only
 #   /search <engine> [max|count] <question>, /exa [max|count] <question>, /brave [max|count] <question>
-#                         commands that use that engine for one request
+#                         lines of the composer's "Search" group in the / menu
+#                         (not Host commands) that use that engine for one request
+#   search button         beside the access mode: picks how one chat searches:
+#                         auto (the default), one engine for its web_search, or
+#                         web search off (web_fetch stays); a restart puts every
+#                         chat back on auto; its icon alone turns search off
+#                         and back on to the engine picked before
 # It picks "auto" for web_search (Exa, then Brave, then the rest by default).
 # A profile that picks another provider keeps its choice.
 # Keys are entered on this plugin's page and kept in the DSH credential store;
@@ -21,7 +27,7 @@
 # their keyless tier; Exa, Brave, TinyFish, Jina, Naver and Kakao are skipped.
 - insert:
     - id: search
-      name: '@lyngmn/dsh-search'
+      name: '@dsh-korean/search'
       config:
         providers: [exa, brave, you, parallel, keenable, tavily, tinyfish, jina, firecrawl, naver, kakao, bing]
         # Engines the automatic "auto" provider uses, in order. The plugin page

@@ -3,11 +3,15 @@ import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import z from '@deepseek-ai/schemastery'
 import { DEFAULT_AUTO_ORDER, PROVIDER_IDS, REQUIRES_KEY, RESULT_LIMITS, ProviderResponseError, buildRequest, normalizeSettings, parseResponse, resultCount } from './search-core.js'
-import { DEFAULT_ENGINE, createCountGrants, createEngineSearchTool, createSingleEngineTool, registerSearchCommand, registerSingleEngineCommand } from './search-tool.js'
+import { COMMAND_TEXT, DEFAULT_ENGINE, createCountGrants, createEngineSearchTool, createSingleEngineTool } from './search-tool.js'
+import { createText } from './host-locale.js'
+import { ROUTES, createSearchRoutes } from './search-routes.js'
+import { createSearchModes, pinnedEngine } from './search-switch.js'
 
 /**
- * Search for DSH (@lyngmn/dsh-search): web_search providers with and without keys, the automatic `auto`
- * provider, the `engine_search` tool and the `/search <engine> <question>` command.
+ * Search for DSH (@dsh-korean/search): web_search providers with and without keys, the automatic `auto`
+ * provider, the `engine_search` tool, the composer's search group (`/search`,
+ * `/exa`, `/brave`) and the per-chat search switch.
  *
  *   exa        Exa (EXA_API_KEY required; also read from ~/.dsh/exa-api-key)
  *   brave      Brave (BRAVE_API_KEY required; also read from ~/.dsh/brave-api-key)
@@ -25,8 +29,8 @@ import { DEFAULT_ENGINE, createCountGrants, createEngineSearchTool, createSingle
  *   korea      Naver and Kakao together
  *
  * Exa and Brave were separate bundles before 2026-11-18, and so was Search
- * Fallback. Their tools (`exa_search`, `brave_search`), commands (`/exa`,
- * `/brave`) and the fallback order ids (`exa-brave`, `brave-exa`,
+ * Fallback. Their tools (`exa_search`, `brave_search`), the `/exa` and
+ * `/brave` lines and the fallback order ids (`exa-brave`, `brave-exa`,
  * `exa-brave-auto`) are kept under the same names, so profiles that name them
  * keep working. The order ids are automatic engines with a fixed order.
  * Keys are entered on the bundle's plugin page (client.js) and stored in the
@@ -41,7 +45,7 @@ export class SearchError extends Error {
   }
 }
 
-export const inject = ['web', 'tools', 'commands']
+export const inject = ['web', 'tools']
 
 /**
  * The bundle's settings. DSH reads this schema to give the entry a settings
@@ -78,7 +82,7 @@ export const Config = z.object({
   keys: z.dict(z.union([z.string(), z.array(z.string())])).default({}).description('Credential names each engine looks up.')
 })
 
-const USER_AGENT = 'dsh-search/1.2.0'
+const USER_AGENT = 'dsh-search/1.3.0'
 /** How long the automatic order skips a provider that hit its quota or rate limit. */
 export const QUOTA_COOLDOWN_MS = 10 * 60 * 1000
 /** Overall time the automatic order may spend before it stops trying more providers. */
@@ -610,13 +614,27 @@ export function apply(ctx, config = {}) {
   // Fallback bundle) would make the Host refuse this whole bundle; skip that
   // one name instead and keep the rest.
   const taken = (id) => ctx.web?.searchProviders instanceof Map && ctx.web.searchProviders.has(id)
+  // A chat that picked an engine with the composer's search button runs
+  // web_search inside `pinnedEngine` (search-switch.js); whichever of this
+  // bundle's providers DSH selected then hands the search to that engine.
+  const ours = new Set()
+  const pinned = (provider) => {
+    const routed = Object.create(provider)
+    routed.search = (request, signal) => {
+      const engine = pinnedEngine.getStore()
+      const target = engine === undefined || engine === provider.id ? provider : lookup(engine) ?? provider
+      return pinnedEngine.exit(() => target.search(request, signal))
+    }
+    return routed
+  }
   const registerProvider = (provider) => {
     if (taken(provider.id)) {
       log?.warn?.(`search: web_search provider "${provider.id}" is already registered by another plugin; remove that plugin to use this one`)
       return
     }
     try {
-      ctx.web.registerSearchProvider(provider)
+      ctx.web.registerSearchProvider(pinned(provider))
+      ours.add(provider.id)
     } catch (error) {
       log?.warn?.(`search: could not register "${provider.id}": ${error?.message ?? error}`)
     }
@@ -624,8 +642,10 @@ export function apply(ctx, config = {}) {
   const registerTool = (tool) => {
     try {
       ctx.tools?.register?.(tool)
+      return true
     } catch (error) {
       log?.warn?.(`search: could not register the ${tool.name} tool: ${error?.message ?? error}`)
+      return false
     }
   }
 
@@ -673,31 +693,59 @@ export function apply(ctx, config = {}) {
 
   const engines = [DEFAULT_ENGINE, ...Object.keys(koreaEngines), ...settings.providers]
   const lookup = (engine) => (engine === DEFAULT_ENGINE ? auto : koreaEngines[engine] ?? providers.get(engine))
-  // The count a /search, /exa or /brave command sets for one search; the tools follow only this.
+  // The count a /search, /exa or /brave line sets for one search; the tools follow only this.
   const grants = createCountGrants()
   registerTool(createEngineSearchTool({ engines, lookup, grants }))
-  if (ctx.commands !== undefined) {
-    const titles = Object.fromEntries(engines.map((engine) => [engine, PROVIDER_TEXT[engine].title]))
-    registerSearchCommand(ctx, { engines, titles, grants, maxFor: (engine) => RESULT_LIMITS[engine]?.max })
-  }
   // `exa_search`, `brave_search`, `/exa` and `/brave` keep the names of the earlier bundles.
+  const singles = {}
   for (const engine of SINGLE_ENGINE_TOOLS) {
     const provider = providers.get(engine)
     if (provider === undefined) continue
     const toolName = `${engine}_search`
     const title = PROVIDER_TEXT[engine].title
-    registerTool(createSingleEngineTool({ toolName, engine, title, provider, grants }))
-    if (ctx.commands !== undefined) {
-      registerSingleEngineCommand(ctx, {
-        commandName: engine,
-        toolName,
-        engine,
-        title,
-        description: { en: `Search the web with ${title} for this request only`, ko: `이번 요청만 ${title}로 웹검색해요` },
-        grants,
-        max: RESULT_LIMITS[engine]?.max,
-        onError: (error) => log?.warn?.(`search: could not register /${engine}: ${error?.message ?? error}`)
-      })
+    // The `/exa` or `/brave` line only when its tool is there to follow it.
+    if (registerTool(createSingleEngineTool({ toolName, engine, title, provider, grants }))) {
+      singles[engine] = { toolName, engine, title, max: RESULT_LIMITS[engine]?.max }
     }
   }
+
+  // The composer's search group and search button (client.js) talk to these
+  // routes. The lines are no longer Host commands, so they sit in their own
+  // group of the `/` menu instead of the command group.
+  let agents
+  const searchSwitch = createSearchModes({
+    getAgent: (sessionId) => agents?.get?.(sessionId),
+    getWebSearch: () => ctx.tools?.get?.('web_search'),
+    log
+  })
+  const routes = createSearchRoutes({
+    searchSwitch,
+    engines,
+    titles: Object.fromEntries(engines.map((engine) => [engine, PROVIDER_TEXT[engine].title])),
+    singles,
+    maxFor: (engine) => RESULT_LIMITS[engine]?.max,
+    grants,
+    t: createText(ctx, COMMAND_TEXT),
+    // A chat engine applies only while DSH's web search engine is one of this bundle's.
+    // (null: the setting cannot be read, so the button does not warn.)
+    pinnable: () => {
+      const selected = readWebSearchProvider(ctx)
+      return selected === null || ours.has(selected)
+    }
+  })
+  if (typeof ctx.inject === 'function') {
+    ctx.inject(['agents'], (scope) => {
+      scope.effect(() => {
+        agents = scope.agents
+        return () => { agents = undefined }
+      }, 'search: agents')
+      scope.on('agent/created', ({ agent }) => { searchSwitch.attach(agent) })
+    })
+    ctx.inject(['connection'], (scope) => {
+      scope.effect(() => scope.connection.fetch.register({ path: ROUTES.menu, methods: ['GET'], requestBody: 'buffered', fetch: routes.menu }), 'search: menu route')
+      scope.effect(() => scope.connection.fetch.register({ path: ROUTES.prepare, methods: ['POST'], requestBody: 'buffered', fetch: routes.prepare }), 'search: prepare route')
+      scope.effect(() => scope.connection.fetch.register({ path: ROUTES.switch, methods: ['POST'], requestBody: 'buffered', fetch: routes.switch }), 'search: switch route')
+    })
+  }
+  return { routes, searchSwitch }
 }

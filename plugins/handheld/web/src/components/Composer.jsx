@@ -1,23 +1,17 @@
-// Message input. Enter follows the user's setting (send by default, including the Enter that
-// commits a Korean syllable); Shift+Enter breaks the line. Drafts survive reloads per session.
+// Multi-line message input. Drafts survive reloads per session.
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { api, sessionPath } from '../api.js'
-import { toast } from '../store.js'
+import { feedOf, toast, update } from '../store.js'
 import { storageGet, storageSet } from '../lib/util.js'
-import { DEFAULT_ENTER_KEY, enterAction, lineBreakAction } from '../lib/enter-keys.js'
+import { sendsOnEnter } from '../lib/enter-keys.js'
 import { radioProps } from '../lib/radio.js'
 import { Icon } from './Icon.jsx'
-import { imeConfirmsWithEnter, speechLang, t } from '../lib/i18n.js'
+import { speechLang, t } from '../lib/i18n.js'
 import { commandNameOf, matchingCommands } from '../lib/commands.js'
 import { Sheet } from './Sheet.jsx'
 
-export const ENTER_KEY_STORAGE = 'enter-key'
 export const BUSY_ENTER_STORAGE = 'busy-enter'
 const MODES = ['queue', 'steer']
-const otherMode = (mode) => (mode === 'queue' ? 'steer' : 'queue')
-// A line break this soon after an Enter keydown belongs to that keydown.
-const KEY_LINE_BREAK_MS = 100
-
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition ?? window.webkitSpeechRecognition : undefined
 export const voiceSupported = () => Boolean(Recognition)
 
@@ -84,12 +78,9 @@ export function Composer({ sessionId, running, fill = null }) {
   const draftKey = `draft:${sessionId}`
   const [text, setText] = useState(() => storageGet(draftKey, ''))
   const [mode, setMode] = useState(() => storageGet(BUSY_ENTER_STORAGE, 'queue'))
-  const [enterKey] = useState(() => storageGet(ENTER_KEY_STORAGE, DEFAULT_ENTER_KEY))
   const [sending, setSending] = useState(false)
   const inFlight = useRef(false)
   const composing = useRef(false)
-  const compositionEndAt = useRef(-Infinity)
-  const lastEnterKey = useRef({ action: null, at: -Infinity })
   const sendAfterCompose = useRef(null)
   const area = useRef(null)
   const voice = useVoice((value) => setText(value))
@@ -130,7 +121,7 @@ export function Composer({ sessionId, running, fill = null }) {
       return
     }
     const value = (area.current?.value ?? text).trim()
-    // Some IMEs deliver the committing Enter twice; the ref stops a second send of the same text.
+    // Prevent a duplicate submission before the button's disabled state renders.
     if (!value || inFlight.current) return
     inFlight.current = true
     setSending(true)
@@ -139,7 +130,15 @@ export function Composer({ sessionId, running, fill = null }) {
       const command = commandNameOf(value, commands)
       const ran = command ? await api(`${sessionPath(sessionId)}/command`, { method: 'POST', body: { line: value } }) : null
       if (ran?.ran) toast(ran.text ? ran.text.slice(0, 200) : t(ran.ok ? 'cmd.ran' : 'cmd.failed', { line: `/${command}` }), ran.ok ? {} : { tone: 'error' })
-      else await api(`${sessionPath(sessionId)}/prompt`, { method: 'POST', body: { text: value, mode: running ? chosen : 'queue' } })
+      else {
+        const feed = feedOf(sessionId)
+        const previous = feed.activity
+        const { activity } = await api(sessionPath(sessionId) + '/prompt', {
+          method: 'POST',
+          body: { text: value, mode: running ? chosen : 'queue', requestId: crypto.randomUUID() },
+        })
+        if (activity && feed.activity === previous) update(() => { feed.activity = activity })
+      }
       // Keep anything typed while the request was in flight.
       if ((area.current?.value ?? '').trim() === value) {
         setText('')
@@ -153,31 +152,10 @@ export function Composer({ sessionId, running, fill = null }) {
     }
   }
 
-  const onKeyDown = (e) => {
-    const decided = enterAction({
-      key: e.key, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey,
-      keyCode: e.keyCode, isComposing: e.isComposing, composing: composing.current,
-      msSinceCompositionEnd: performance.now() - compositionEndAt.current, enterKey, imeConfirms: imeConfirmsWithEnter(),
-    })
-    if (decided.action === 'none') return
-    lastEnterKey.current = { action: decided.action, at: performance.now() }
-    if (decided.action === 'newline') return
-    const chosen = decided.other ? otherMode(mode) : mode
-    // Let the IME commit the syllable; compositionend sends it.
-    if (decided.afterCompose) {
-      sendAfterCompose.current = chosen
-      return
-    }
-    e.preventDefault()
-    void send(chosen)
-  }
-
-  const onBeforeInput = (e) => {
-    const recent = performance.now() - lastEnterKey.current.at < KEY_LINE_BREAK_MS
-    const decided = lineBreakAction({ inputType: e.inputType, enterKey, keyAction: recent ? lastEnterKey.current.action : null })
-    if (decided === 'allow') return
-    e.preventDefault()
-    if (decided === 'send') void send(mode)
+  const onKeyDown = (event) => {
+    if (!sendsOnEnter(event, composing.current)) return
+    event.preventDefault()
+    void send(mode)
   }
 
   return (
@@ -186,7 +164,7 @@ export function Composer({ sessionId, running, fill = null }) {
         <div class="mode" style={{ '--i': MODES.indexOf(mode) }} role="radiogroup" aria-label={t('mode.label')}>
           <span class="seg-thumb" aria-hidden="true" />
           {MODES.map((value) => (
-            <button key={value} type="button" {...radioProps(MODES, mode, setMode, value)} class={`mode-btn${mode === value ? ' on' : ''}`}>
+            <button key={value} type="button" data-qa-multiline {...radioProps(MODES, mode, setMode, value)} class={`mode-btn${mode === value ? ' on' : ''}`}>
               <span class="mode-name">{t(`mode.${value}`)}</span>
               <span class="mode-hint">{t(`mode.${value}Hint`)}</span>
             </button>
@@ -211,15 +189,13 @@ export function Composer({ sessionId, running, fill = null }) {
           rows={1}
           value={text}
           placeholder={t('composer.placeholder')}
-          enterKeyHint={enterKey === 'send' ? 'send' : 'enter'}
+          enterKeyHint="enter"
           autocomplete="off"
           onInput={(e) => setText(e.currentTarget.value)}
           onKeyDown={onKeyDown}
-          onbeforeinput={onBeforeInput}
           oncompositionstart={() => { composing.current = true }}
           oncompositionend={(e) => {
             composing.current = false
-            compositionEndAt.current = performance.now()
             setText(e.currentTarget.value)
             const chosen = sendAfterCompose.current
             if (chosen) {

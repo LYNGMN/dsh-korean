@@ -1,5 +1,5 @@
-@lyngmn/dsh-korean is a Korean language pack for DeepSeek Harness made by
-LYNGMN. It is not an official DeepSeek language pack and is not affiliated
+@dsh-korean/korean is a Korean language pack for DeepSeek Harness made by
+이영민 (LYNGMN). It is not an official DeepSeek language pack and is not affiliated
 with or endorsed by DeepSeek.
 
 The files under source/ are English user-interface strings extracted from

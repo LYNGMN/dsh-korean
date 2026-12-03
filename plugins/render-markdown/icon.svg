@@ -1,0 +1,14 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Markdown Mark (CC0 1.0 Public Domain, https://github.com/dcurtis/markdown-mark). -->
+  <!-- 광학 보정(2026-12-03): 보이는 크기를 빈틈을 메운 넓이·잉크 폭·높이·가장 멀리 뻗은 길이를 함께 본 값(√(√(넓이×폭·높이)×가장 긴 쪽))으로 재어 키트 기준(19.96px)에 맞추고, 어느 방향이든 22px 키라인 안에 두었다(48px 칸 여백 13px 이상). 0.102배로 놓고 선 굵기는 보정 전과 같게 보이도록 되돌렸다. 보정 전 1.06 → 0.98, 잉크 22.10×13.90px, 눈에 보이는 중심 어긋남 0.01·0.02px. -->
+  <g transform="translate(18.14 18.02) scale(0.102) translate(-104 -64)">
+    <path fill="none" stroke="url(#dsh-render-markdown-icon)" stroke-width="17.678" d="M15 5h178a10 10 0 0 1 10 10v98a10 10 0 0 1-10 10H15a10 10 0 0 1-10-10V15A10 10 0 0 1 15 5z" />
+    <path fill="url(#dsh-render-markdown-icon)" d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39H30zm125 0-30-33h20V30h20v35h20l-30 33z" />
+  </g>
+  <defs>
+    <linearGradient id="dsh-render-markdown-icon" x1="5" y1="5" x2="203" y2="123" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3D94EE" />
+      <stop offset="1" stop-color="#3F77D8" />
+    </linearGradient>
+  </defs>
+</svg>

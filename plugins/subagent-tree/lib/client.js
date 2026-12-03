@@ -1,13 +1,13 @@
 // DSH 사이드바 하위 에이전트 나무 보기의 화면 쪽 번들.
 // 이 파일(lib/client.js)은 scripts/build.mjs가 src/client.template.js·src/tree.js·src/style.css로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-subagent-tree',
+  id: '@dsh-korean/subagent-tree',
   factory(require) {
     const React = require('react')
     const ReactDOM = require('react-dom')
     const h = React.createElement
     const VERSION = "1.0.0"
-    const STYLE_TEXT = ".dst-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  white-space: nowrap;\n}\n.dst-count[data-running] .dst-icon { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-icon { flex: none; display: block; }\n.dst-spin { animation: dst-spin 1s linear infinite; }\n@keyframes dst-spin { to { transform: rotate(360deg); } }\n@media (prefers-reduced-motion: reduce) { .dst-spin { animation: none; } }\n\n.dst-toggle {\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: var(--dsw-radius-sm, 6px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n.dst-toggle:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06)); }\n.dst-toggle:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: 1px; }\n.dst-toggle .dst-icon { transition: transform .12s; }\n.dst-toggle[aria-expanded='false'] .dst-icon { transform: rotate(-90deg); }\n\n.dst-kids { display: flex; flex-direction: column; }\n.dst-kid {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  width: calc(100% - 2 * var(--dst-inset, 4px));\n  margin-inline: var(--dst-inset, 4px);\n  box-sizing: border-box;\n  padding: 0 8px 0 calc(var(--dst-title-left, 30px) - var(--dst-inset, 4px) + 3px);\n  border: 0;\n  border-radius: var(--dsw-radius-md, 8px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  text-align: start;\n  cursor: pointer;\n}\n.dst-kid:hover, .dst-kid[aria-current='page'] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary, #1f1f1f);\n}\n.dst-kid:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: -2px; }\n/* 부모 제목 첫 글자 밑에서 내려오는 연결선. 마지막 자식은 └, 나머지는 ├ */\n.dst-line { position: relative; flex: none; align-self: stretch; width: 12px; margin-inline-end: -2px; }\n.dst-line::before, .dst-line::after { content: ''; position: absolute; left: 0; border-color: var(--dsw-alias-border-l4, rgba(0, 0, 0, .18)); border-style: solid; border-width: 0; }\n.dst-line::before { top: -6px; bottom: 0; border-inline-start-width: 1px; }\n.dst-line::after { top: calc(50% - 1px); width: 100%; border-block-end-width: 1px; }\n.dst-line[data-last]::before { bottom: auto; height: calc(50% + 6px); width: 100%; border-block-end-width: 1px; border-end-start-radius: 6px; }\n.dst-line[data-last]::after { display: none; }\n.dst-state { flex: none; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }\n.dst-state[data-state='running'] { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-state[data-state='done'],\n.dst-state[data-state='stopped'] { color: var(--dsw-alias-label-secondary, #5f5f5f); }\n.dst-state[data-state='idle'] { color: var(--dsw-alias-label-tertiary, #8a8a8a); }\n.dst-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n.dst-hover { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, .08)); }\n.dst-hover-head { font-size: 12px; line-height: 16px; color: var(--dsw-alias-hovercard-label-secondary, #5f5f5f); }\n.dst-hover .dst-kid { padding: 0 4px; min-height: 26px; color: var(--dsw-alias-hovercard-label-primary, #1f1f1f); }\n.dst-hover-state { flex: none; font-size: 12px; color: var(--dsw-alias-hovercard-label-secondary, #5f5f5f); white-space: nowrap; }"
+    const STYLE_TEXT = ".dst-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  white-space: nowrap;\n}\n.dst-count[data-running] .dst-icon { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-icon { flex: none; display: block; }\n.dst-spin { animation: dst-spin 1s linear infinite; }\n@keyframes dst-spin { to { transform: rotate(360deg); } }\n@media (prefers-reduced-motion: reduce) { .dst-spin { animation: none; } }\n\n.dst-toggle {\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: var(--dsw-radius-sm, 6px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n.dst-toggle:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06)); }\n.dst-toggle:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: 1px; }\n.dst-toggle .dst-icon { transition: transform .12s; }\n.dst-toggle[aria-expanded='false'] .dst-icon { transform: rotate(-90deg); }\n\n.dst-kids { display: flex; flex-direction: column; }\n.dst-kid {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  width: calc(100% - 2 * var(--dst-inset, 4px));\n  margin-inline: var(--dst-inset, 4px);\n  box-sizing: border-box;\n  padding: 0 8px 0 calc(var(--dst-title-left, 30px) - var(--dst-inset, 4px) + 3px);\n  border: 0;\n  border-radius: var(--dsw-radius-md, 8px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  text-align: start;\n  cursor: pointer;\n}\n.dst-kid:hover, .dst-kid[aria-current='page'] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary, #1f1f1f);\n}\n.dst-kid:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: -2px; }\n/* 부모 제목 첫 글자 밑에서 내려오는 연결선. 마지막 자식은 └, 나머지는 ├.\n   첫 자식만 부모 줄로 6px 올라간다. 모든 줄이 올라가면 반투명 선이 앞줄과 겹쳐 그 구간만 진해진다. */\n.dst-line { --dst-reach: 0px; position: relative; flex: none; align-self: stretch; width: 12px; margin-inline-end: -2px; }\n.dst-line::before, .dst-line::after { content: ''; position: absolute; left: 0; border-color: var(--dsw-alias-border-l4, rgba(0, 0, 0, .18)); border-style: solid; border-width: 0; }\n.dst-kid:first-child .dst-line { --dst-reach: 6px; }\n.dst-line::before { top: calc(-1 * var(--dst-reach)); bottom: 0; border-inline-start-width: 1px; }\n.dst-line::after { top: calc(50% - 1px); width: 100%; border-block-end-width: 1px; }\n.dst-line[data-last]::before { bottom: auto; height: calc(50% + var(--dst-reach)); width: 100%; border-block-end-width: 1px; border-end-start-radius: 6px; }\n.dst-line[data-last]::after { display: none; }\n.dst-state { flex: none; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }\n.dst-state[data-state='running'] { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-state[data-state='done'],\n.dst-state[data-state='stopped'] { color: var(--dsw-alias-label-secondary, #5f5f5f); }\n.dst-state[data-state='idle'] { color: var(--dsw-alias-label-tertiary, #8a8a8a); }\n.dst-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n.dst-hover { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, .08)); }\n.dst-hover-head { font-size: 12px; line-height: 16px; color: var(--dsw-alias-hovercard-label-secondary, #5f5f5f); }\n.dst-hover .dst-kid { padding: 0 4px; min-height: 26px; color: var(--dsw-alias-hovercard-label-primary, #1f1f1f); }\n.dst-hover-state { flex: none; font-size: 12px; color: var(--dsw-alias-hovercard-label-secondary, #5f5f5f); white-space: nowrap; }"
 
     const FALLBACK_TITLE = '하위 에이전트'
     
@@ -80,16 +80,22 @@ window.__ModuleLoader__.load({
 
     function sameRows(a, b) {
       if (a.length !== b.length) return false
-      return a.every((row, i) => row.id === b[i].id && row.title === b[i].title && row.state === b[i].state && row.current === b[i].current)
+      return a.every((row, i) => row.id === b[i].id && row.title === b[i].title && row.state === b[i].state && row.current === b[i].current && row.address?.mode === b[i].address?.mode)
     }
 
+    const MAX_TRACKED_SESSIONS = 200
     function createModel(ctx) {
       const lastRefresh = new Map()
       const cache = new Map()
+      function remember(map, key, value) {
+        map.delete(key)
+        map.set(key, value)
+        if (map.size > MAX_TRACKED_SESSIONS) map.delete(map.keys().next().value)
+      }
       function refresh(sessionId, force) {
         const now = Date.now()
         if (!force && now - (lastRefresh.get(sessionId) ?? 0) < REFRESH_GAP_MS) return
-        lastRefresh.set(sessionId, now)
+        remember(lastRefresh, sessionId, now)
         Promise.resolve(ctx.sessions.refreshProjections(sessionId)).catch(() => {})
       }
       function rowsOf(sessionId) {
@@ -99,7 +105,7 @@ window.__ModuleLoader__.load({
         }))
         const prev = cache.get(sessionId)
         if (prev !== undefined && sameRows(prev, next)) return prev
-        cache.set(sessionId, next)
+        remember(cache, sessionId, next)
         return next
       }
       function useRows(sessionId) {
@@ -133,6 +139,28 @@ window.__ModuleLoader__.load({
     // 세션 줄(DSH 화면의 div[data-row-key="session:<id>"]) 바로 뒤에 자식 줄 상자를 붙인다.
     // 공식 자리가 아니므로 줄을 못 찾으면 아무것도 그리지 않는다.
     let warned = false
+    const parentWatchers = new WeakMap()
+    function watchParent(parent, fn) {
+      let entry = parentWatchers.get(parent)
+      if (!entry) {
+        const listeners = new Set()
+        const obs = new MutationObserver(() => {
+          for (const listener of listeners) listener()
+        })
+        obs.observe(parent, { childList: true })
+        entry = { obs, listeners }
+        parentWatchers.set(parent, entry)
+      }
+      entry.listeners.add(fn)
+      return () => {
+        entry.listeners.delete(fn)
+        if (entry.listeners.size === 0) {
+          entry.obs.disconnect()
+          parentWatchers.delete(parent)
+        }
+      }
+    }
+
     function useRowSibling(anchorRef, sessionId, enabled) {
       const [box, setBox] = React.useState(null)
       React.useLayoutEffect(() => {
@@ -156,10 +184,9 @@ window.__ModuleLoader__.load({
           el.style.setProperty('--dst-title-left', `${Math.round(titleLeft)}px`)
         }
         place()
-        const watch = new MutationObserver(() => { if (row.nextSibling !== el) place() })
-        watch.observe(parent, { childList: true })
+        const stopWatch = watchParent(parent, () => { if (row.nextSibling !== el) place() })
         setBox(el)
-        return () => { watch.disconnect(); el.remove(); setBox(null) }
+        return () => { stopWatch(); el.remove(); setBox(null) }
       }, [sessionId, enabled])
       return box
     }

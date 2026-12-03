@@ -3,7 +3,7 @@
 # Cloudflare named tunnel protected by Cloudflare Access (docs/setup-cloudflare.md).
 - insert:
     - id: dsh-handheld
-      name: '@lyngmn/dsh-handheld'
+      name: '@dsh-korean/handheld'
       config:
         # Fixed loopback port the tunnel points at.
         port: 3090

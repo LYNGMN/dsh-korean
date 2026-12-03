@@ -205,6 +205,7 @@ function fontPicker(require) {
     const BASES = ['monospace', 'sans-serif', 'serif']
     const cache = new Map()
     let context
+    let baseWidths = null
     const width = (font) => {
       context.font = `72px ${font}`
       return context.measureText(SAMPLE).width
@@ -214,7 +215,8 @@ function fontPicker(require) {
       let found = false
       try {
         context ??= createCanvas().getContext('2d')
-        found = BASES.some((base) => width(`"${family}", ${base}`) !== width(base))
+        baseWidths ??= BASES.map((base) => [base, width(base)])
+        found = baseWidths.some(([base, baseWidth]) => width(`"${family}", ${base}`) !== baseWidth)
       } catch (error) {
         found = false
       }
@@ -321,7 +323,7 @@ function fontPicker(require) {
       }, 'font-picker: styles')
       // 화면이 다시 그려질 때마다 구독을 새로 걸지 않도록 같은 함수를 계속 넘긴다.
       const face = {
-        getFamilies: () => theme.getTheme().fontFamilies,
+        getFamilies: () => theme.getTheme()?.fontFamilies ?? {},
         subscribe: (listener) => {
           listeners.add(listener)
           return () => listeners.delete(listener)
@@ -330,9 +332,11 @@ function fontPicker(require) {
         platform: platformOf(globalThis.navigator)
       }
       ctx.effect(() => {
-        const memory = createMemory(globalThis.localStorage)
+        let storage
+        try { storage = globalThis.localStorage } catch { storage = undefined }
+        const memory = createMemory(storage)
         const handled = applyRecommended({
-          families: theme.getTheme().fontFamilies ?? {},
+          families: face.getFamilies(),
           installed: createDetector(() => document.createElement('canvas')),
           setFontFamily: face.setFontFamily,
           done: memory.read()

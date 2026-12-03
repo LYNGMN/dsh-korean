@@ -1,4 +1,4 @@
-/* 작업공간 대화 옮기기. 색은 DSH 테마 토큰만 쓰고, 어두운 테마도 그대로 따라간다. */
+/* 작업 공간 옮기기. 색은 DSH 테마 토큰만 쓰고, 어두운 테마도 그대로 따라간다. */
 .dwm-backdrop {
   position: fixed;
   inset: 0;
@@ -221,7 +221,7 @@
   font-size: 11px;
 }
 
-/* 다른 작업공간 줄 위로 끌고 왔을 때의 표시. React가 className을 다시 그려도 남도록 data 속성을 쓴다. */
+/* 다른 작업 공간 줄 위로 끌고 왔을 때의 표시. React가 className을 다시 그려도 남도록 data 속성을 쓴다. */
 [data-dwm-drop="1"] {
   outline: 2px solid var(--dsw-alias-brand-primary);
   outline-offset: -2px;

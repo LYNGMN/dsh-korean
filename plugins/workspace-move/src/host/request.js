@@ -4,8 +4,8 @@ import { ERROR, moveError } from './errors.js'
 const MAX_ID_LENGTH = 200
 
 function text(value, field) {
-  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_ID_LENGTH) {
-    throw moveError(ERROR.badRequest, `"${field}" must be a non-empty string of at most ${MAX_ID_LENGTH} characters`)
+  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_ID_LENGTH || /[/\\\0]/.test(value) || value === '.' || value === '..' || value.includes('..')) {
+    throw moveError(ERROR.badRequest, `"${field}" must be a safe identifier of at most ${MAX_ID_LENGTH} characters`)
   }
   return value
 }

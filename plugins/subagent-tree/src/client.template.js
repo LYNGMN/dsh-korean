@@ -1,7 +1,7 @@
 // DSH 사이드바 하위 에이전트 나무 보기의 화면 쪽 번들.
 // 이 파일(lib/client.js)은 scripts/build.mjs가 src/client.template.js·src/tree.js·src/style.css로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-subagent-tree',
+  id: '@dsh-korean/subagent-tree',
   factory(require) {
     const React = require('react')
     const ReactDOM = require('react-dom')
@@ -48,16 +48,22 @@ window.__ModuleLoader__.load({
 
     function sameRows(a, b) {
       if (a.length !== b.length) return false
-      return a.every((row, i) => row.id === b[i].id && row.title === b[i].title && row.state === b[i].state && row.current === b[i].current)
+      return a.every((row, i) => row.id === b[i].id && row.title === b[i].title && row.state === b[i].state && row.current === b[i].current && row.address?.mode === b[i].address?.mode)
     }
 
+    const MAX_TRACKED_SESSIONS = 200
     function createModel(ctx) {
       const lastRefresh = new Map()
       const cache = new Map()
+      function remember(map, key, value) {
+        map.delete(key)
+        map.set(key, value)
+        if (map.size > MAX_TRACKED_SESSIONS) map.delete(map.keys().next().value)
+      }
       function refresh(sessionId, force) {
         const now = Date.now()
         if (!force && now - (lastRefresh.get(sessionId) ?? 0) < REFRESH_GAP_MS) return
-        lastRefresh.set(sessionId, now)
+        remember(lastRefresh, sessionId, now)
         Promise.resolve(ctx.sessions.refreshProjections(sessionId)).catch(() => {})
       }
       function rowsOf(sessionId) {
@@ -67,7 +73,7 @@ window.__ModuleLoader__.load({
         }))
         const prev = cache.get(sessionId)
         if (prev !== undefined && sameRows(prev, next)) return prev
-        cache.set(sessionId, next)
+        remember(cache, sessionId, next)
         return next
       }
       function useRows(sessionId) {
@@ -101,6 +107,28 @@ window.__ModuleLoader__.load({
     // 세션 줄(DSH 화면의 div[data-row-key="session:<id>"]) 바로 뒤에 자식 줄 상자를 붙인다.
     // 공식 자리가 아니므로 줄을 못 찾으면 아무것도 그리지 않는다.
     let warned = false
+    const parentWatchers = new WeakMap()
+    function watchParent(parent, fn) {
+      let entry = parentWatchers.get(parent)
+      if (!entry) {
+        const listeners = new Set()
+        const obs = new MutationObserver(() => {
+          for (const listener of listeners) listener()
+        })
+        obs.observe(parent, { childList: true })
+        entry = { obs, listeners }
+        parentWatchers.set(parent, entry)
+      }
+      entry.listeners.add(fn)
+      return () => {
+        entry.listeners.delete(fn)
+        if (entry.listeners.size === 0) {
+          entry.obs.disconnect()
+          parentWatchers.delete(parent)
+        }
+      }
+    }
+
     function useRowSibling(anchorRef, sessionId, enabled) {
       const [box, setBox] = React.useState(null)
       React.useLayoutEffect(() => {
@@ -124,10 +152,9 @@ window.__ModuleLoader__.load({
           el.style.setProperty('--dst-title-left', `${Math.round(titleLeft)}px`)
         }
         place()
-        const watch = new MutationObserver(() => { if (row.nextSibling !== el) place() })
-        watch.observe(parent, { childList: true })
+        const stopWatch = watchParent(parent, () => { if (row.nextSibling !== el) place() })
         setBox(el)
-        return () => { watch.disconnect(); el.remove(); setBox(null) }
+        return () => { stopWatch(); el.remove(); setBox(null) }
       }, [sessionId, enabled])
       return box
     }

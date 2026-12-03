@@ -1,4 +1,4 @@
-# dsh-subagent-tree
+# 하위 에이전트 트리
 
 DeepSeek Harness(DSH) Desktop 왼쪽 사이드바에서 하위 에이전트를 부모 세션 아래에 보여 주는 플러그인입니다. DeepSeek 공식 플러그인이 아닙니다.
 
@@ -31,6 +31,6 @@ DeepSeek Harness(DSH) Desktop 왼쪽 사이드바에서 하위 에이전트를 �
 |---|---|
 | 화면용 번들 만들기 | `node scripts/build.mjs` |
 | 테스트 | `node --test test/*.test.mjs` |
-| 미리보기 | 저장소 폴더에서 `python3 -m http.server 8765` 뒤 `http://127.0.0.1:8765/test/preview.html` (`?theme=dark`) |
+| 미리 보기 | 저장소 폴더에서 `python3 -m http.server 8765` 뒤 `http://127.0.0.1:8765/test/preview.html` (`?theme=dark`) |
 
 MIT 라이선스.

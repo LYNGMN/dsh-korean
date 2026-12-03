@@ -69,7 +69,7 @@ const text = node => (node == null || node === false ? '' : typeof node === 'str
 
 test('번들은 플러그인 이름으로 등록되고 세 서비스를 받는다', () => {
   const { id, mod } = loadBundle()
-  assert.equal(id, '@lyngmn/dsh-subagent-tree')
+  assert.equal(id, '@dsh-korean/subagent-tree')
   assert.deepEqual([...mod.inject], ['sessions', 'uiWorkspace', 'slots'])
 })
 
@@ -117,4 +117,12 @@ test('접기 버튼은 펼침 상태를 알리고, 자식 줄을 끄면 나오�
   const off = fakeCtx(LIST)
   loadBundle().mod.apply(off.ctx, { nestedRows: false })
   assert.equal(off.slots['sidebar.workspaces.session.row.action'].Component({ sessionId: 'p1' }), null)
+})
+
+test('연결선 세로줄은 첫 자식만 부모 줄로 올라가 반투명 선이 겹쳐 진해지지 않는다', () => {
+  const css = build()
+  assert.match(css, /\.dst-kid:first-child \.dst-line\s*\{\s*--dst-reach:\s*6px;?\s*\}/)
+  assert.match(css, /\.dst-line::before\s*\{[^}]*top:\s*calc\(-1 \* var\(--dst-reach\)\)/)
+  assert.match(css, /\.dst-line\[data-last\]::before\s*\{[^}]*height:\s*calc\(50% \+ var\(--dst-reach\)\)/)
+  assert.doesNotMatch(css, /top:\s*-6px/)
 })

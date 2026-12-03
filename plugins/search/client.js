@@ -1,5 +1,5 @@
 /**
- * Browser half of the Search bundle (@lyngmn/dsh-search).
+ * Browser half of the Search bundle (@dsh-korean/search).
  *
  * It adds a card to the bundle's Plugins page:
  * - the automatic engine's order: which engines it uses and in what order,
@@ -10,10 +10,14 @@
  *   the key is issued and to the pricing page.
  * Keys go through the Host credential service and are read on every search, so
  * no restart is needed. Key values are never shown again or logged.
- * A bare `/search` opens an engine picker with each engine's short quota.
+ * In the composer it adds the `/` menu's Search group (`/search`, `/exa`,
+ * `/brave`; picking `/search` lists the engines with their short quota), folds a
+ * sent search line into a chip, and puts a search button beside the access
+ * mode that picks the chat's engine (auto unless one is picked) or turns its
+ * web search off; its icon alone turns search off and back on.
  */
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-search',
+  id: '@dsh-korean/search',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -207,6 +211,30 @@ window.__ModuleLoader__.load({
       'group.used': 'Used by auto, in order',
       'group.unused': 'Not used by auto',
       'group.engines': 'Engines',
+      'menu.group': 'Search',
+      'menu.search': 'Search',
+      'menu.searchDetail': 'This request only, with auto or the engine you pick next',
+      'menu.searchHint': '[engine] [max|count] <question>',
+      'menu.single': 'This request only, with {title} only',
+      'menu.singleHint': '[max|count] <question>',
+      'menu.attachments': 'A search line cannot carry attachments. Remove them, or send the message without the search line.',
+      'menu.failed': 'Could not prepare the search. Try again.',
+      'menu.sendFailed': 'Could not send the search: {message}',
+      'chip.label': 'Search · {title}',
+      'chip.count': '{n} results',
+      'chip.max': 'max',
+      'toggle.on': 'Search',
+      'toggle.off': 'Search',
+      'toggle.label': 'Search · {engine}',
+      'toggle.title': 'Web search engine for this chat',
+      'toggle.menu': 'Web search for this chat',
+      'toggle.offItem': 'Search off',
+      'toggle.turnOff': 'Turn search off for this chat',
+      'toggle.turnOn': 'Turn search back on for this chat',
+      'toggle.offDetail': 'This chat only · reading a page you name still works',
+      'toggle.loading': 'Reading the engines',
+      'toggle.notPinnable': 'DSH web search uses another plugin\'s engine, so a pick here does not apply. Set the web search engine on this plugin\'s page.',
+      'toggle.failed': 'Could not change search',
       orderTitle: 'Automatic engine order',
       orderHint: 'The automatic engine (`/search auto`) tries the checked engines from the top. An unchecked engine is left out of auto but can still be picked by name.',
       orderReset: 'Default order',
@@ -370,6 +398,30 @@ window.__ModuleLoader__.load({
       'group.used': '자동에 쓰는 순서',
       'group.unused': '자동에서 뺀 엔진',
       'group.engines': '엔진',
+      'menu.group': '검색',
+      'menu.search': '검색',
+      'menu.searchDetail': '이번 요청만 자동이나 다음에 고르는 엔진으로 검색해요',
+      'menu.searchHint': '[엔진] [max|개수] <질문>',
+      'menu.single': '이번 요청만 {title}로 검색해요',
+      'menu.singleHint': '[max|개수] <질문>',
+      'menu.attachments': '검색 줄에는 첨부를 붙일 수 없어요. 첨부를 빼거나 검색 줄 없이 보내 주세요.',
+      'menu.failed': '검색을 준비하지 못했어요. 다시 해 주세요.',
+      'menu.sendFailed': '검색을 보내지 못했어요: {message}',
+      'chip.label': '검색 · {title}',
+      'chip.count': '{n}개',
+      'chip.max': '최대',
+      'toggle.on': '검색',
+      'toggle.off': '검색',
+      'toggle.label': '검색 · {engine}',
+      'toggle.title': '이 대화의 웹 검색 엔진',
+      'toggle.menu': '이 대화의 웹 검색',
+      'toggle.offItem': '검색 끄기',
+      'toggle.turnOff': '이 대화의 검색 끄기',
+      'toggle.turnOn': '이 대화의 검색 다시 켜기',
+      'toggle.offDetail': '이 대화만 · 주소를 준 페이지 읽기는 그대로 돼요',
+      'toggle.loading': '엔진을 읽는 중이에요',
+      'toggle.notPinnable': 'DSH 웹 검색이 다른 플러그인의 엔진을 쓰고 있어 여기서 고른 엔진이 적용되지 않아요. 이 플러그인 페이지에서 웹 검색 엔진을 바꿔 주세요.',
+      'toggle.failed': '검색을 바꾸지 못했어요',
       orderTitle: '자동 엔진 순서',
       orderHint: '자동 엔진(`/search auto`)은 체크한 엔진을 위에서부터 차례로 써요. 체크를 끈 엔진은 자동에서 빠지지만, 이름으로 고르면 쓸 수 있어요.',
       orderReset: '기본 순서로',
@@ -1264,7 +1316,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** The host command this bundle registers; a bare `/search` opens the engine picker. */
+    /** The search line that takes an engine (`/search <engine> <question>`, or `/search:<engine>` from the menu). */
     const COMMAND = 'search'
     const AUTO = 'auto'
     /** The short names `/search` takes for the Korean modes (ko is korea). */
@@ -1275,7 +1327,7 @@ window.__ModuleLoader__.load({
     ]
 
     /**
-     * Options of the bare `/search` picker: the automatic engine, then the
+     * Engine rows of the `/search:` menu (picking the search row): the automatic engine, then the
      * engines auto uses in the user's order, then the ones left out of auto.
      * Each shows its flag, country and short quota.
      */
@@ -1322,67 +1374,599 @@ window.__ModuleLoader__.load({
       ]
     }
 
-    /**
-     * Put `/search <engine> ` in the composer of the session that opened the
-     * picker, so the user only types the question. The composer then submits it
-     * as an ordinary `/search` line.
-     */
-    function fillDraft(ctx, sessionId, engineId) {
-      if (typeof ctx.get !== 'function') return
-      const actx = ctx.get('sessions')?.scope?.(sessionId)
-      const input = actx === undefined ? undefined : ctx.get('conversation')?.input?.for?.(actx)
-      if (input === undefined || typeof input.setDraft !== 'function') return
-      input.setDraft(`/${COMMAND} ${engineId} `)
-      input.focus?.()
+    // ── The composer's search group ─────────────────────────────
+    // `/search`, `/exa` and `/brave` are rows of their own "Search" group in
+    // the `/` menu, not Host commands. A pick (or a typed line) becomes a
+    // command chip; on send the Host turns the line into the message
+    // (instruction in a <dsh-search> tag, then the question) and this side
+    // sends it into the chat. The chat folds the tag into a "Search · engine"
+    // chip. The Host also refuses the line while search is off in the chat.
+    const ROUTE = 'api/dsh-search'
+    /** Right after the menu's command group (1), above GPS (1.5) and the skills (2). */
+    const SOURCE_ORDER = 1.4
+    const SINGLE_COMMANDS = ['exa', 'brave']
+    /** `/search:<engine>` is the engine-picked spelling of `/search`. */
+    const ENGINE_PREFIX = `${COMMAND}:`
+    const TOKEN = /^\/(search|exa|brave)(?::([a-z][a-z0-9-]*))?$/u
+    const BLOCK = /<dsh-search command="([a-z]+)" engine="([^"\n]*)" title="([^"\n]*)"(?: count="([^"\n]*)")?>[\s\S]*?<\/dsh-search>\n?/gu
+    const PLUGIN = 'dsh-search'
+
+    // Hangul is compared letter by letter, so a syllable still being typed matches ("검ㅅ" → 검색).
+    const INITIAL = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
+    const MEDIAL = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅗㅏ', 'ㅗㅐ', 'ㅗㅣ', 'ㅛ', 'ㅜ', 'ㅜㅓ', 'ㅜㅔ', 'ㅜㅣ', 'ㅠ', 'ㅡ', 'ㅡㅣ', 'ㅣ']
+    const FINAL = ['', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']
+    function fold(value) {
+      let out = ''
+      for (const ch of String(value ?? '').normalize('NFC').toLowerCase()) {
+        const code = ch.codePointAt(0) - 0xac00
+        out += code >= 0 && code < 11172 ? INITIAL[Math.floor(code / 588)] + MEDIAL[Math.floor((code % 588) / 28)] + FINAL[code % 28] : ch
+      }
+      return out
+    }
+    /** Whether a row's name or any word of its label starts with, or holds, the query. */
+    function matches(query, ...keys) {
+      const q = fold(query).trim()
+      if (q === '') return true
+      return keys.flatMap((key) => [key, ...String(key ?? '').split(/[\s·,()+/]+/u)]).map(fold).some((key) => key !== '' && key.includes(q))
     }
 
-    return {
-      inject: ['slots', 'locale', 'remote', 'remote.credentials', 'remote.settings'],
-      apply(ctx) {
-        const t = ctx.locale.bind(NS)
-        // The web search section joins only when the Host has the shared settings
-        // forms and the web provider list; older Hosts show the rest of the card.
-        const web = createWebBridge()
-        if (typeof ctx.inject === 'function') ctx.inject(['configForms', 'remote.web'], (scope) => {
-          scope.effect(() => {
-            web.set({
-              form: scope.configForms.get(WEB_NS),
-              // DSH's Web search page dictionary, for the names it gives its own providers.
-              pageText: ctx.locale.bind(WEB_PAGE_NS),
-              listProviders: () => scope.remote.web.listProviders(),
-              onProvidersChanged: (listener) => {
-                const offs = [ctx.remote.$on?.('web/providers-changed', listener), ctx.on?.('connection/reset', listener)]
-                return () => { for (const off of offs) if (typeof off === 'function') off() }
-              }
-            })
-            return () => web.set(null)
-          }, 'search: web search setting')
-        })
-        // The Host keeps `/search <engine> <question>`; a bare `/search` from the
-        // menu or the composer opens an engine picker instead, so the engine names
-        // need not be remembered.
-        // Older Hosts without the command UI service keep the typed form only.
-        if (typeof ctx.inject === 'function') ctx.inject(['commandUi'], (scope) => {
-          scope.effect(() => scope.commandUi.decorate({
-            name: COMMAND,
-            available: () => true,
-            ui: {
-              kind: 'popupSelect',
-              searchLabels: () => ({ placeholder: t('pick.placeholder'), empty: t('pick.empty'), noResults: t('pick.noResults') }),
-              options: () => pickerOptions(ctx.remote.credentials, ctx.remote.settings, t),
-              onSelect: (option, session) => { fillDraft(ctx, session.sessionId, option.id) }
-            }
-          }), 'search: /search engine picker')
-        })
-        ctx.effect(() => ctx.locale.register(NS, { en, zh, ko }), 'dsh-search-settings: dictionaries')
-        // The bundle's own detail page renders this keyed config section.
-        ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
-          name: 'plugins.bundle.config',
-          key: '@lyngmn/dsh-search',
-          locale: NS,
-          inject: () => ({ credentials: ctx.remote.credentials, settings: ctx.remote.settings, web })
-        }, SearchSettingsCard))
+    /** `/search`, `/search:naver`, `/exa` → what the line asks for, or undefined when it is not a search line. */
+    function parseToken(token) {
+      const found = TOKEN.exec(String(token ?? ''))
+      if (found === null) return undefined
+      if (found[2] !== undefined && found[1] !== COMMAND) return undefined
+      return { command: found[1], engine: found[2] }
+    }
+
+    const unescapeAttr = (value) => String(value).replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&amp;', '&')
+
+    /** The chat rule that folds one sent <dsh-search> instruction into a chip. */
+    const userTextRule = {
+      id: PLUGIN,
+      order: 16,
+      match(text, from) {
+        BLOCK.lastIndex = from
+        const found = BLOCK.exec(text)
+        if (found === null) return undefined
+        return {
+          id: PLUGIN,
+          start: found.index,
+          end: found.index + found[0].length,
+          data: { command: found[1], engine: unescapeAttr(found[2]), title: unescapeAttr(found[3]), ...(found[4] === undefined ? {} : { count: unescapeAttr(found[4]) }) }
+        }
       }
     }
+
+    /** `Search · Naver · 30 results` */
+    function chipText(data, t) {
+      const count = data.count === undefined ? [] : [data.count === 'max' ? t('chip.max') : t('chip.count', { n: data.count })]
+      return [t('chip.label', { title: data.title }), ...count].join(' · ')
+    }
+
+    /** The typed spelling a sent chip came from, for its tooltip. */
+    function chipSource(data) {
+      const engine = data.command === COMMAND ? [data.engine] : []
+      return [`/${data.command}`, ...engine, ...(data.count === undefined ? [] : [data.count])].join(' ')
+    }
+
+    async function postJson(path, body) {
+      const response = await fetch(`${ROUTE}/${path}`, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body)
+      })
+      const value = await response.json().catch(() => null)
+      if (!response.ok || value === null) throw new Error(value?.error ?? `HTTP ${response.status}`)
+      return value
+    }
+
+    /**
+     * Per-window cache of the Host's answer: which search lines exist (Exa and
+     * Brave only with their engines registered) and, per chat, whether search is on.
+     */
+    const OFF = 'off'
+    const stateOf = (body) => ({ mode: body.mode, title: typeof body.title === 'string' ? body.title : null, pinnable: body.pinnable !== false })
+    /** The Host names the Korean modes `korea…`; the engine rows call them `ko…`. */
+    const rowIdOf = (mode) => (mode === 'korea' || mode.startsWith('korea-') ? `ko${mode.slice('korea'.length)}` : mode)
+
+    function createMenuStore() {
+      let commands = null
+      /** sessionId → { mode, title, pinnable } from the Host. */
+      const chats = new Map()
+      /** sessionId → the mode the chat had before search was turned off, for the icon to turn it back on. */
+      const beforeOff = new Map()
+      const inflight = new Map()
+      const listeners = new Set()
+      const emit = () => { for (const listener of [...listeners]) listener() }
+      const load = (sessionId) => {
+        if (!inflight.has(sessionId)) {
+          inflight.set(sessionId, fetch(`${ROUTE}/menu?sessionId=${encodeURIComponent(sessionId)}`, { cache: 'no-store' })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((body) => {
+              if (body === null) return
+              if (Array.isArray(body.commands)) commands = body.commands.filter((name) => typeof name === 'string')
+              if (typeof body.mode === 'string') chats.set(sessionId, stateOf(body))
+              emit()
+            })
+            .catch(() => {})
+            .finally(() => { inflight.delete(sessionId) }))
+        }
+        return inflight.get(sessionId)
+      }
+      return {
+        /** Search lines in the menu; before the Host answers, all of them. */
+        commands: () => commands ?? [COMMAND, ...SINGLE_COMMANDS],
+        isOn: (sessionId) => chats.get(sessionId)?.mode !== OFF,
+        /** `auto` (the default), `off`, or the Host id of the engine the chat picked. */
+        stateOf: (sessionId) => chats.get(sessionId) ?? { mode: AUTO, title: null, pinnable: true },
+        known: (sessionId) => chats.has(sessionId),
+        load,
+        async ready(sessionId) {
+          if (commands === null || !chats.has(sessionId)) await load(sessionId)
+        },
+        setOn(sessionId, value) {
+          chats.set(sessionId, { ...(chats.get(sessionId) ?? { title: null, pinnable: true }), mode: value ? AUTO : OFF })
+          emit()
+        },
+        /** The Host's answer to a switch. */
+        setState(sessionId, body) {
+          const previous = chats.get(sessionId)?.mode ?? AUTO
+          const next = stateOf(body)
+          if (next.mode === OFF && previous !== OFF) beforeOff.set(sessionId, previous)
+          chats.set(sessionId, next)
+          emit()
+        },
+        /** What the icon turns an off chat back to: its engine before off, else auto. */
+        modeBeforeOff: (sessionId) => beforeOff.get(sessionId) ?? AUTO,
+        /** After the Host restarted, every chat is back on auto. */
+        reset() {
+          chats.clear()
+          beforeOff.clear()
+          commands = null
+          emit()
+        },
+        subscribe(listener) {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        }
+      }
+    }
+
+    /**
+     * The `/` menu's Search group.
+     * @param {{ t: Function, menu: ReturnType<typeof createMenuStore>, options: () => Promise<any[]>, send: (sessionId: string, text: string) => Promise<void> }} deps
+     */
+    function createSearchSource({ t, menu, options, send }) {
+      const rowOf = (command) => (command === COMMAND
+        ? { name: COMMAND, label: t('menu.search'), description: t('menu.searchDetail'), hint: t('menu.searchHint'), icon: MenuSearchIcon, drill: true }
+        : { name: command, label: command === 'exa' ? 'Exa' : 'Brave', description: t('menu.single', { title: command === 'exa' ? 'Exa' : 'Brave' }), hint: t('menu.singleHint'), icon: MenuSearchIcon })
+
+      const claimFor = (session, command, engine) => ({
+        name: command,
+        token: `/${engine === undefined ? command : `${command}:${engine}`} `,
+        hint: t(engine === undefined && command === COMMAND ? 'menu.searchHint' : 'menu.singleHint'),
+        async submit(args, _actx, attachments) {
+          if (Array.isArray(attachments) && attachments.length > 0) return { kind: 'error', text: t('menu.attachments') }
+          let prepared
+          try {
+            prepared = await postJson('prepare', {
+              sessionId: session.sessionId,
+              command,
+              args: engine === undefined ? String(args ?? '') : `${engine} ${String(args ?? '')}`
+            })
+          } catch {
+            return { kind: 'error', text: t('menu.failed') }
+          }
+          if (prepared.off === true) menu.setOn(session.sessionId, false)
+          if (prepared.ok !== true) return { kind: 'error', text: typeof prepared.text === 'string' ? prepared.text : t('menu.failed') }
+          try {
+            await send(session.sessionId, prepared.prompt)
+          } catch (error) {
+            return { kind: 'error', text: t('menu.sendFailed', { message: error instanceof Error ? error.message : String(error) }) }
+          }
+          return { kind: 'success' }
+        }
+      })
+
+      /** A line this group answers: one of its tokens, and Exa or Brave only while registered. */
+      const claimOfToken = (session, token) => {
+        const parsed = parseToken(token)
+        if (parsed === undefined || !menu.commands().includes(parsed.command)) return undefined
+        return claimFor(session, parsed.command, parsed.engine)
+      }
+
+      return {
+        trigger: '/',
+        name: t('menu.group'),
+        order: SOURCE_ORDER,
+        async candidates(session, { query, position, signal }) {
+          if (position !== 'leading') return []
+          const text = String(query ?? '')
+          if (text.toLowerCase().startsWith(ENGINE_PREFIX)) {
+            const rest = text.slice(ENGINE_PREFIX.length)
+            const list = await options()
+            if (signal?.aborted) return []
+            return list
+              .filter((option) => matches(rest, option.id, option.label))
+              .map((option) => ({ name: `${ENGINE_PREFIX}${option.id}`, label: option.label, description: option.detail, section: option.group?.label, hint: t('menu.singleHint') }))
+          }
+          await menu.ready(session.sessionId)
+          if (signal?.aborted) return []
+          return menu.commands().map(rowOf).filter((row) => matches(text, row.name, row.label, t('menu.group')))
+        },
+        warm(session) {
+          void menu.load(session.sessionId)
+        },
+        onPick({ candidate, action, session }) {
+          // Picking the search row (click, Enter or Tab) opens the engine list in
+          // place, as the bare `/search` picker did before; an engine row then
+          // becomes the chip. Typing `/search ` with a space still claims at once.
+          if (candidate.name === COMMAND) return { text: `/${ENGINE_PREFIX}`, continue: true }
+          const parsed = parseToken(`/${candidate.name}`)
+          return parsed === undefined ? undefined : { claim: claimFor(session, parsed.command, parsed.engine) }
+        },
+        matchSpace(session, token) {
+          const claim = claimOfToken(session, token)
+          return claim === undefined ? undefined : { claim }
+        },
+        async matchEnter(session, line, signal, envelope) {
+          const trimmed = String(line ?? '').trim()
+          const space = trimmed.search(/\s/u)
+          const token = space === -1 ? trimmed : trimmed.slice(0, space)
+          if (parseToken(token) === undefined) return undefined
+          await menu.ready(session.sessionId)
+          if (signal?.aborted) return undefined
+          const claim = claimOfToken(session, token)
+          if (claim === undefined) return undefined
+          if ((envelope?.attachments ?? 0) > 0) throw new Error(t('menu.attachments'))
+          return { claim }
+        },
+        async matchClaim(session, token, signal) {
+          await menu.ready(session.sessionId)
+          if (signal?.aborted) return undefined
+          return claimOfToken(session, token)
+        }
+      }
+    }
+
+    // ── Sent chip and the composer's search button ──────────────
+    function SearchGlyph({ off }) {
+      return h('svg', { viewBox: '0 0 24 24', width: 14, height: 14, 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', className: `${PLUGIN}-glyph` },
+        h('circle', { cx: 11, cy: 11, r: 7 }),
+        h('path', { d: 'm20 20-3.5-3.5', className: `${PLUGIN}-handle` }),
+        off ? h('path', { d: 'M3 3l18 18', className: `${PLUGIN}-slash` }) : null)
+    }
+
+    /** The `/` menu rows' magnifier, drawn on the menu's own 16-unit grid at its regular 1-unit stroke. */
+    function MenuSearchIcon({ size = 16, className }) {
+      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, className, 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1 },
+        h('circle', { cx: 6.59, cy: 6.49, r: 5.37 }),
+        h('path', { d: 'M10.3 10.39l4.48 4.48' }))
+    }
+
+    function createSearchReference(t) {
+      return function SearchReference({ node }) {
+        return h('span', { className: `${PLUGIN}-chip`, title: chipSource(node.data), 'data-dsh-search': node.data.command },
+          h(SearchGlyph, { off: false }), h('span', { className: `${PLUGIN}-chip-label` }, chipText(node.data, t)))
+      }
+    }
+
+    function Check() {
+      return h('svg', { viewBox: '0 0 24 24', width: 14, height: 14, 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: 'M5 12.5l4.5 4.5L19 7.5' }))
+    }
+    function Chevron() {
+      return h('svg', { viewBox: '0 0 24 24', width: 12, height: 12, 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: 'm6 9 6 6 6-6' }))
+    }
+
+    /** Rows of the engine menu: the engine rows of `/search:` grouped as there, then "Search off". */
+    function menuSections(list, t) {
+      const sections = []
+      for (const option of list ?? []) {
+        const label = option.group?.label ?? ''
+        if (sections.at(-1)?.label !== label) sections.push({ label, items: [] })
+        sections.at(-1).items.push({ id: option.id, label: option.label, detail: option.detail })
+      }
+      sections.push({ label: '', items: [{ id: OFF, label: t('toggle.offItem'), detail: t('toggle.offDetail'), off: true }] })
+      return sections
+    }
+
+    /**
+     * The open menu shows the auto group and the first few engines; the rest
+     * scrolls. A taller list made the user scroll past every engine to reach "off".
+     */
+    const MENU_MAX_HEIGHT = 420
+
+    /** Place the open menu above the button (below when there is no room), inside the window by 8px. */
+    function placeMenu(button, pop) {
+      const margin = 8
+      const rect = button.getBoundingClientRect()
+      const width = Math.min(pop.offsetWidth, window.innerWidth - margin * 2)
+      const left = Math.min(Math.max(rect.left, margin), window.innerWidth - width - margin)
+      const above = rect.top - 6 - margin
+      const below = window.innerHeight - rect.bottom - 6 - margin
+      pop.style.left = `${left}px`
+      const tall = Math.min(pop.scrollHeight, MENU_MAX_HEIGHT)
+      if (above >= tall || above >= below) {
+        pop.style.top = 'auto'
+        pop.style.bottom = `${window.innerHeight - rect.top + 6}px`
+        pop.style.maxHeight = `${Math.max(Math.min(above, MENU_MAX_HEIGHT), 120)}px`
+      } else {
+        pop.style.bottom = 'auto'
+        pop.style.top = `${rect.bottom + 6}px`
+        pop.style.maxHeight = `${Math.max(Math.min(below, MENU_MAX_HEIGHT), 120)}px`
+      }
+    }
+
+    /**
+     * The composer's search button: which engine this chat's web searches use
+     * (auto unless picked), or search off. The menu is a popover in the top
+     * layer, so the docked composer does not clip it.
+     */
+    function createSearchToggle({ t, menu, options }) {
+      return function SearchToggle({ sessionId }) {
+        const [, setRevision] = React.useState(0)
+        const [busy, setBusy] = React.useState(false)
+        const [failed, setFailed] = React.useState(false)
+        const [open, setOpen] = React.useState(false)
+        const [list, setList] = React.useState(null)
+        const buttonRef = React.useRef(null)
+        const groupRef = React.useRef(null)
+        // 켜짐·꺼짐이 처음 그린 뒤 바뀐 적이 있을 때만 움직인다(대화를 열 때마다 튀지 않게). 엔진만 바꿀 때는 움직이지 않는다.
+        const firstOff = React.useRef(null)
+        const moved = React.useRef(false)
+        const popRef = React.useRef(null)
+        const refresh = () => options().then(setList, () => setList((value) => value ?? []))
+        React.useEffect(() => menu.subscribe(() => setRevision((value) => value + 1)), [])
+        React.useEffect(() => {
+          if (typeof sessionId === 'string' && !menu.known(sessionId)) void menu.load(sessionId)
+        }, [sessionId])
+        React.useEffect(() => { void refresh() }, [])
+        React.useEffect(() => {
+          const pop = popRef.current
+          if (pop === null) return undefined
+          const onToggle = (event) => {
+            const isOpen = event.newState === 'open'
+            setOpen(isOpen)
+            if (!isOpen) return
+            void refresh()
+            placeMenu(groupRef.current ?? buttonRef.current, pop)
+            const checked = pop.querySelector('[aria-checked="true"]') ?? pop.querySelector('[role="menuitemradio"]')
+            checked?.focus()
+          }
+          pop.addEventListener('toggle', onToggle)
+          return () => pop.removeEventListener('toggle', onToggle)
+        }, [typeof sessionId === 'string'])
+        React.useEffect(() => {
+          // Rows arrive after the menu opened: place it again and focus the current one.
+          const pop = popRef.current
+          if (!open || pop === null) return
+          placeMenu(groupRef.current ?? buttonRef.current, pop)
+          if (!pop.contains(document.activeElement)) (pop.querySelector('[aria-checked="true"]') ?? pop.querySelector('[role="menuitemradio"]'))?.focus()
+        }, [open, list])
+        if (typeof sessionId !== 'string') return null
+
+        const { mode, title, pinnable } = menu.stateOf(sessionId)
+        const current = mode === AUTO || mode === OFF ? mode : rowIdOf(mode)
+        const picked = list?.find((option) => option.id === current)
+        const label = mode === OFF ? t('toggle.off') : mode === AUTO ? t('toggle.on') : t('toggle.label', { engine: picked?.label ?? title ?? mode })
+        const menuId = `${PLUGIN}-menu-${String(sessionId).replace(/[^\w-]/gu, '_')}`
+
+        const close = () => {
+          try { popRef.current?.hidePopover?.() } catch { /* already closed */ }
+          buttonRef.current?.focus()
+        }
+        const save = async (id) => {
+          setBusy(true)
+          setFailed(false)
+          try {
+            menu.setState(sessionId, await postJson('switch', { sessionId, mode: id }))
+          } catch {
+            setFailed(true)
+          } finally {
+            setBusy(false)
+          }
+        }
+        const choose = (id) => {
+          close()
+          if (id === current || busy) return
+          void save(id)
+        }
+        /** The icon and the label, one button like the plan chip: search off, or back on to the engine the chat had before. */
+        const flip = () => {
+          if (busy) return
+          void save(mode === OFF ? rowIdOf(menu.modeBeforeOff(sessionId)) : OFF)
+        }
+        const onKeyDown = (event) => {
+          const items = [...popRef.current.querySelectorAll('[role="menuitemradio"]')]
+          const at = items.indexOf(document.activeElement)
+          const move = (index) => { event.preventDefault(); items[(index + items.length) % items.length]?.focus() }
+          if (event.key === 'ArrowDown') move(at + 1)
+          else if (event.key === 'ArrowUp') move(at - 1)
+          else if (event.key === 'Home') move(0)
+          else if (event.key === 'End') move(items.length - 1)
+          else if (event.key === 'Escape') { event.preventDefault(); close() }
+          else if (event.key === 'Tab') close()
+        }
+        const item = (row) => h('button', {
+          key: row.id,
+          type: 'button',
+          role: 'menuitemradio',
+          'aria-checked': row.id === current ? 'true' : 'false',
+          tabIndex: -1,
+          className: `${PLUGIN}-item`,
+          'data-off': row.off ? 'true' : undefined,
+          onClick: () => { choose(row.id) }
+        },
+        h('span', { className: `${PLUGIN}-item-check` }, row.id === current ? h(Check) : null),
+        h('span', { className: `${PLUGIN}-item-label` }, row.label),
+        row.detail ? h('span', { className: `${PLUGIN}-item-detail` }, row.detail) : null)
+
+        const state = mode === OFF ? 'off' : mode === AUTO ? 'on' : 'engine'
+        if (firstOff.current === null) firstOff.current = mode === OFF
+        else if (firstOff.current !== (mode === OFF)) moved.current = true
+        const flipLabel = mode === OFF ? t('toggle.turnOn') : t('toggle.turnOff')
+        return h('span', { className: `${PLUGIN}-toggle-wrap` },
+          h('span', { ref: groupRef, className: `${PLUGIN}-toggle`, 'data-state': state, 'data-motion': moved.current ? '' : undefined, 'aria-busy': busy ? 'true' : undefined },
+          h('button', {
+            type: 'button',
+            className: `${PLUGIN}-toggle-flip`,
+            // 명령 단축키 플러그인의 검색 키(⌘⇧S)가 이 단추를 누른다.
+            'data-action': 'search-toggle',
+            'aria-label': flipLabel,
+            title: flipLabel,
+            onClick: flip
+          },
+          h('span', { className: `${PLUGIN}-toggle-icon` }, h(SearchGlyph, { off: mode === OFF })),
+          h('span', { className: `${PLUGIN}-toggle-label` }, label)),
+          h('button', {
+            ref: buttonRef,
+            type: 'button',
+            className: `${PLUGIN}-toggle-open`,
+            'aria-haspopup': 'menu',
+            'aria-expanded': open ? 'true' : 'false',
+            'aria-controls': menuId,
+            'aria-label': t('toggle.title'),
+            title: t('toggle.title'),
+            // Not disabled while saving: a disabled button would drop the focus the menu just gave back.
+            'aria-busy': busy ? 'true' : undefined,
+            popovertarget: menuId
+          },
+          h('span', { className: `${PLUGIN}-toggle-chevron` }, h(Chevron)))),
+          h('div', { ref: popRef, id: menuId, popover: 'auto', role: 'menu', 'aria-label': t('toggle.menu'), className: `${PLUGIN}-menu`, onKeyDown },
+            !pinnable && mode !== AUTO && mode !== OFF ? h('p', { className: `${PLUGIN}-menu-note` }, t('toggle.notPinnable')) : null,
+            list === null ? h('p', { className: `${PLUGIN}-menu-note`, role: 'status' }, t('toggle.loading')) : null,
+            menuSections(list ?? [], t).map((section, index) => h('div', { key: `${index}-${section.label}`, role: 'group', 'aria-label': section.label || undefined, className: `${PLUGIN}-menu-group` },
+              section.label ? h('div', { className: `${PLUGIN}-menu-title`, 'aria-hidden': 'true' }, section.label) : h('div', { className: `${PLUGIN}-menu-separator`, role: 'separator' }),
+              section.items.map(item)))),
+          failed ? h('span', { className: `${PLUGIN}-toggle-error`, role: 'status' }, t('toggle.failed')) : null)
+      }
+    }
+
+    // Geometry follows the command-keys plan chip beside it (28px tall, 7px sides,
+    // 13px/500, 14px glyph), and on looks and moves like it:
+    // tinted fill, a dot at the top right, a pop when turned on; off is plain.
+    // The label stays "검색" either way; the slashed glyph and the fill tell them apart.
+    // Text on that fill mixes the accent with the label colour: the accent
+    // alone reads about 4:1 there, under the 4.5:1 WCAG asks of small text.
+    const CSS = `
+.${PLUGIN}-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0 6px;margin:0 2px;border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-state-business-tertiary,rgba(61,123,224,.12));color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3d7be0) 75%,var(--dsw-alias-label-primary,#1f1f1f));font-size:inherit;line-height:inherit;vertical-align:baseline;white-space:nowrap}
+.${PLUGIN}-chip .${PLUGIN}-glyph{flex:none;display:block}
+.${PLUGIN}-chip-label{overflow:hidden;text-overflow:ellipsis}
+.${PLUGIN}-toggle-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}
+/* One pill like the plan chip beside it, the arrow inside it next to the label as on the access-mode
+   trigger: the icon and the label are one on/off button, the arrow alone opens the engine menu. The
+   whole pill fills, dots and pops together. */
+.${PLUGIN}-toggle{position:relative;display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:240px;height:28px;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-secondary,#374151);font-size:13px;line-height:20px;font-weight:500;transition:background-color .18s ease,color .18s ease}
+.${PLUGIN}-toggle-flip,.${PLUGIN}-toggle-open{display:inline-flex;align-items:center;height:28px;margin:0;border:none;outline:none;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.${PLUGIN}-toggle-flip{position:relative;flex:0 1 auto;min-width:0;gap:4px;padding:0 0 0 7px}
+/* A 44px tall target, as the plan chip's; it looks 28px. */
+.${PLUGIN}-toggle-flip::before{content:'';position:absolute;inset:-8px 0}
+/* 24px wide for the pointer, the arrow at its left so it sits by the label. */
+.${PLUGIN}-toggle-open{flex:none;justify-content:center;width:24px;padding:0}
+.${PLUGIN}-toggle:not([data-state="off"]){background:var(--dsw-alias-state-business-tertiary,rgba(61,123,224,.12));color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3d7be0) 75%,var(--dsw-alias-label-primary,#1f1f1f))}
+.${PLUGIN}-toggle:not([data-state="off"])::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:currentColor;pointer-events:none}
+.${PLUGIN}-toggle[data-motion]:not([data-state="off"]){animation:${PLUGIN}-pop .26s ease-out}
+.${PLUGIN}-toggle[data-motion]:not([data-state="off"])::after{animation:${PLUGIN}-dot .22s ease-out .12s both}
+.${PLUGIN}-toggle[data-motion]:not([data-state="off"]) .${PLUGIN}-handle{stroke-dasharray:5;animation:${PLUGIN}-draw-handle .3s ease-out .06s both}
+.${PLUGIN}-toggle[data-motion][data-state="off"] .${PLUGIN}-slash{stroke-dasharray:26;animation:${PLUGIN}-draw-slash .3s ease-out both}
+@keyframes ${PLUGIN}-pop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes ${PLUGIN}-dot{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes ${PLUGIN}-draw-handle{from{stroke-dashoffset:5}to{stroke-dashoffset:0}}
+@keyframes ${PLUGIN}-draw-slash{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.${PLUGIN}-toggle,.${PLUGIN}-toggle::after,.${PLUGIN}-toggle *{animation:none!important;transition:none!important}}
+@media (hover:hover){.${PLUGIN}-toggle-flip:hover,.${PLUGIN}-toggle-open:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05))}.${PLUGIN}-toggle:not([data-state="off"]) .${PLUGIN}-toggle-flip:hover,.${PLUGIN}-toggle:not([data-state="off"]) .${PLUGIN}-toggle-open:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-tertiary,rgba(61,123,224,.12)),var(--dsw-alias-state-business-primary,#3d7be0) 6%)}}
+.${PLUGIN}-toggle-flip:focus-visible,.${PLUGIN}-toggle-open:focus-visible{z-index:1;box-shadow:0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#3d7be0))}
+.${PLUGIN}-toggle-open:focus-visible{position:relative}
+.${PLUGIN}-toggle[aria-busy="true"]{opacity:.6}
+.${PLUGIN}-toggle[aria-busy="true"] button{cursor:progress}
+.${PLUGIN}-toggle-icon{display:inline-flex;flex:0 0 auto;width:14px;height:14px}
+.${PLUGIN}-toggle-icon .${PLUGIN}-glyph{display:block}
+.${PLUGIN}-toggle-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.${PLUGIN}-toggle-chevron{display:inline-flex;flex:0 0 auto;color:var(--dsw-alias-label-caption,#6b7280);transition:transform 120ms ease}
+.${PLUGIN}-toggle:not([data-state="off"]) .${PLUGIN}-toggle-chevron{color:inherit}
+.${PLUGIN}-toggle-open[aria-expanded="true"] .${PLUGIN}-toggle-chevron{transform:rotate(180deg)}
+.${PLUGIN}-menu{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:max-content;min-width:300px;max-width:calc(100vw - 16px);padding:4px;overflow-y:auto;overscroll-behavior:contain;border:.5px solid var(--dsw-alias-border-l1,rgba(0,0,0,.12));border-radius:var(--dsw-radius-md,10px);background:var(--dsw-specific-menu,var(--dsw-alias-card-fill,#fff));color:var(--dsw-alias-label-primary,#1f1f1f);box-shadow:0 8px 24px rgba(0,0,0,.16);font-size:13px;line-height:20px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-label-caption,#9ca3af) transparent}
+.${PLUGIN}-menu-group+.${PLUGIN}-menu-group{margin-top:2px}
+.${PLUGIN}-menu-title{padding:6px 8px 2px;font-size:12px;line-height:18px;font-weight:500;color:var(--dsw-alias-label-secondary,#4b5563);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.${PLUGIN}-menu-separator{height:.5px;margin:4px 8px;background:var(--dsw-alias-border-l1,rgba(0,0,0,.12))}
+.${PLUGIN}-menu-note{contain:inline-size;margin:0;padding:6px 8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#4b5563);word-break:keep-all;overflow-wrap:anywhere}
+.${PLUGIN}-item{display:grid;grid-template-columns:14px minmax(0,1fr);column-gap:8px;align-items:center;width:100%;box-sizing:border-box;padding:6px 8px;border:none;border-radius:var(--dsw-radius-sm,6px);outline:none;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.${PLUGIN}-item:hover,.${PLUGIN}-item:focus-visible{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05))}
+.${PLUGIN}-item:focus-visible{box-shadow:inset 0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#3d7be0))}
+.${PLUGIN}-item-check{grid-row:1;grid-column:1;display:inline-flex;width:14px;height:14px;color:var(--dsw-alias-state-business-primary,#3d7be0)}
+.${PLUGIN}-item-label{grid-row:1;grid-column:2;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.${PLUGIN}-item-detail{grid-row:2;grid-column:2;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#4b5563);white-space:nowrap}
+/* A window too narrow for the widest line lets the details wrap between words instead of cutting them. */
+@media (max-width:480px){.${PLUGIN}-item-detail{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}}
+.${PLUGIN}-toggle-error{color:var(--dsw-alias-state-error-primary,#b91c1c);font-size:12px;line-height:18px;white-space:nowrap}
+@container (max-width:460px){.${PLUGIN}-toggle-wrap,.${PLUGIN}-toggle{flex:none}.${PLUGIN}-toggle-flip{flex:none;justify-content:center;width:24px;padding:0}.${PLUGIN}-toggle-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}
+`
+
+    function apply(ctx) {
+      const t = ctx.locale.bind(NS)
+      // The web search section joins only when the Host has the shared settings
+      // forms and the web provider list; older Hosts show the rest of the card.
+      const web = createWebBridge()
+      if (typeof ctx.inject === 'function') ctx.inject(['configForms', 'remote.web'], (scope) => {
+        scope.effect(() => {
+          web.set({
+            form: scope.configForms.get(WEB_NS),
+            // DSH's Web search page dictionary, for the names it gives its own providers.
+            pageText: ctx.locale.bind(WEB_PAGE_NS),
+            listProviders: () => scope.remote.web.listProviders(),
+            onProvidersChanged: (listener) => {
+              const offs = [ctx.remote.$on?.('web/providers-changed', listener), ctx.on?.('connection/reset', listener)]
+              return () => { for (const off of offs) if (typeof off === 'function') off() }
+            }
+          })
+          return () => web.set(null)
+        }, 'search: web search setting')
+      })
+      ctx.effect(() => ctx.locale.register(NS, { en, zh, ko }), 'dsh-search-settings: dictionaries')
+      // The bundle's own detail page renders this keyed config section.
+      ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+        name: 'plugins.bundle.config',
+        key: '@dsh-korean/search',
+        locale: NS,
+        inject: () => ({ credentials: ctx.remote.credentials, settings: ctx.remote.settings, web })
+      }, SearchSettingsCard))
+
+      // The composer: the `/` menu's Search group, the sent chip and the search button.
+      const menu = createMenuStore()
+      const send = async (sessionId, text) => {
+        const session = ctx.sessions.binding(sessionId)?.session
+        if (session === undefined) throw new Error('no session')
+        const result = await session.prompt([{ type: 'text', text }], 'queue')
+        if (result?.ok === false) throw new Error(result.error?.message ?? 'refused')
+      }
+      const source = createSearchSource({ t, menu, options: () => pickerOptions(ctx.remote.credentials, ctx.remote.settings, t), send })
+      ctx.effect(() => {
+        const tag = document.createElement('style')
+        tag.dataset.plugin = PLUGIN
+        tag.textContent = CSS
+        document.head.appendChild(tag)
+        return () => tag.remove()
+      }, 'search: composer styles')
+      ctx.effect(() => {
+        const off = ctx.on?.('connection/reset', () => menu.reset())
+        return () => { if (typeof off === 'function') off() }
+      }, 'search: host restart')
+      ctx.effect(() => ctx.inputTriggers.registerSource(source), 'search: / source')
+      ctx.effect(() => ctx.uiConversation.userText.register(userTextRule), 'search: user text')
+      ctx.slots.inject('conversation.user.text.node', () => ctx.slots.register({
+        name: 'conversation.user.text.node', key: PLUGIN, priority: 100
+      }, createSearchReference(t)))
+      // 모델 선택 바로 앞(아래 줄 오른쪽). 왼쪽 줄은 계획·목표 칩이 아이콘을 보일 자리로 둔다.
+      ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
+        name: 'conversation.input.right', id: PLUGIN, order: 10, label: () => t('toggle.on')
+      }, createSearchToggle({ t, menu, options: () => pickerOptions(ctx.remote.credentials, ctx.remote.settings, t) })))
+    }
+    // For the tests: the pure parts of the composer's search group.
+    apply.testing = { parseToken, matches, userTextRule, chipText, chipSource, createMenuStore, createSearchSource, pickerOptions, menuSections, rowIdOf }
+
+    return { inject: ['slots', 'locale', 'remote', 'remote.credentials', 'remote.settings', 'sessions', 'inputTriggers', 'uiConversation'], apply }
   }
 })

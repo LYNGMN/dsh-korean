@@ -9,10 +9,11 @@ import test from 'node:test'
 const ROOT = new URL('..', import.meta.url).pathname
 const FOLDERS = readdirSync(join(ROOT, 'plugins')).filter((name) => existsSync(join(ROOT, 'plugins', name, 'package.json'))).sort()
 
-function setup(dependencies, kit = ROOT) {
+function setup(dependencies, kit = ROOT, patch = null) {
   const dir = mkdtempSync(join(tmpdir(), 'dsh-kit-'))
   mkdirSync(join(dir, 'home/profiles/desktop'), { recursive: true })
   writeFileSync(join(dir, 'home/profiles/desktop/package.json'), JSON.stringify({ dependencies }))
+  if (patch !== null) writeFileSync(join(dir, 'home/profiles/desktop/cordis.patch.yml'), patch)
   writeFileSync(join(dir, 'dsh'), `#!/bin/sh\necho "$*" >> "${dir}/calls"\n`)
   chmodSync(join(dir, 'dsh'), 0o755)
   writeFileSync(join(dir, 'npm'), `#!/bin/sh\necho "$(pwd) $*" >> "${dir}/npm-calls"\n`)
@@ -23,7 +24,9 @@ function setup(dependencies, kit = ROOT) {
     encoding: 'utf8'
   })
   const lines = (file) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8').trim().split('\n') : [])
-  return { run, calls: () => lines('calls'), npmCalls: () => lines('npm-calls') }
+  const profileFiles = () => readdirSync(join(dir, 'home/profiles/desktop'))
+  const patchText = () => readFileSync(join(dir, 'home/profiles/desktop/cordis.patch.yml'), 'utf8')
+  return { run, calls: () => lines('calls'), npmCalls: () => lines('npm-calls'), profileFiles, patchText }
 }
 
 // 런타임 npm 패키지를 쓰는 플러그인 하나만 든 임시 키트.
@@ -31,7 +34,7 @@ function kitWithDependency({ installed = false } = {}) {
   const kit = mkdtempSync(join(tmpdir(), 'dsh-kit-root-'))
   copyFileSync(join(ROOT, 'install.sh'), join(kit, 'install.sh'))
   mkdirSync(join(kit, 'plugins/net'), { recursive: true })
-  writeFileSync(join(kit, 'plugins/net/package.json'), JSON.stringify({ name: '@lyngmn/dsh-net', dependencies: { 'left-pad': '1.3.0' } }))
+  writeFileSync(join(kit, 'plugins/net/package.json'), JSON.stringify({ name: '@dsh-korean/net', dependencies: { 'left-pad': '1.3.0' } }))
   if (installed) {
     mkdirSync(join(kit, 'node_modules/left-pad'), { recursive: true })
     writeFileSync(join(kit, 'node_modules/left-pad/package.json'), '{}')
@@ -76,6 +79,33 @@ test('검색 플러그인에 합친 Brave·Exa·검색 자동 전환은 허락�
   assert.ok(!calls()[1].includes('search-brave'))
 })
 
+test('마크다운 플러그인에 합친 각주·Mermaid·경로 바로가기는 허락을 받고 먼저 뺀다', () => {
+  const { run, calls } = setup({ '@lyngmn/dsh-footnote-hover': 'link:/f', '@lyngmn/dsh-mermaid': 'link:/m', '@lyngmn/dsh-path-links': 'link:/p', other: '1.0.0' })
+  const result = run([], 'y\n')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(calls()[0], 'plugin --profile desktop remove @lyngmn/dsh-footnote-hover @lyngmn/dsh-mermaid @lyngmn/dsh-path-links')
+  assert.match(calls()[1], /^plugin --profile desktop add /)
+  assert.ok(!calls()[1].includes('footnote-hover'))
+})
+
+test('앞에 종류를 붙여 이름을 바꾼 플러그인은 예전 이름을 먼저 뺀다', () => {
+  const { run, calls } = setup({ '@lyngmn/dsh-model-key-failover': 'link:/k', '@lyngmn/dsh-git-stage': 'link:/s', '@lyngmn/dsh-markdown': 'link:/m', other: '1.0.0' })
+  const result = run([], 'y\n')
+  assert.equal(result.status, 0, result.stderr)
+  const removed = calls()[0].replace('plugin --profile desktop remove ', '').split(' ').sort()
+  assert.deepEqual(removed, ['@lyngmn/dsh-git-stage', '@lyngmn/dsh-markdown', '@lyngmn/dsh-model-key-failover'])
+  assert.ok(calls()[1].includes('plugins/model-spare-keys') && calls()[1].includes('plugins/view-stages') && calls()[1].includes('plugins/render-markdown'))
+})
+
+test('gps에서 이름을 바꾼 commands-gpsm 플러그인을 넣을 때 예전 @lyngmn/dsh-gps는 먼저 뺀다', () => {
+  const { run, calls } = setup({ '@lyngmn/dsh-gps': 'link:/g', other: '1.0.0' })
+  const result = run([], 'y\n')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(calls()[0], 'plugin --profile desktop remove @lyngmn/dsh-gps')
+  assert.match(calls()[1], /^plugin --profile desktop add /)
+  assert.ok(calls()[1].includes('plugins/commands-gpsm'))
+})
+
 test('다른 이름 플러그인을 빼지 말라고 하면 겹치지 않게 아무것도 넣지 않고 멈춘다', () => {
   const { run, calls } = setup({ '@local/skill-hints': 'link:/x' })
   const result = run([], 'n\n')
@@ -95,10 +125,48 @@ test('--dry-run은 할 일만 보여 주고 DSH를 부르지 않는다', () => {
 })
 
 test('--remove는 깔려 있는 키트 플러그인만 뺀다', () => {
-  const { run, calls } = setup({ '@lyngmn/dsh-korean': 'link:/a', '@lyngmn/dsh-skill-hints': 'link:/b', other: '1.0.0' })
+  const { run, calls } = setup({ '@dsh-korean/korean': 'link:/a', '@dsh-korean/input-skill-hints': 'link:/b', other: '1.0.0' })
   const result = run(['--remove', '--yes'])
   assert.equal(result.status, 0, result.stderr)
-  assert.deepEqual(calls(), ['plugin --profile desktop remove @lyngmn/dsh-korean @lyngmn/dsh-skill-hints'])
+  assert.deepEqual(calls(), ['plugin --profile desktop remove @dsh-korean/input-skill-hints @dsh-korean/korean'])
+})
+
+const PATCH = `- id: plugin-market
+  name: "@deepseek-ai/dsh-plugin-market"
+- id: search
+  name: "@lyngmn/dsh-search"
+  config:
+    providers:
+      - you
+`
+
+test('단체로 옮기기 전 이름(@lyngmn/dsh-*)은 프로필 설정의 이름을 먼저 고치고 뺀다', () => {
+  const { run, calls, patchText, profileFiles } = setup({ '@lyngmn/dsh-search': 'link:/s', '@lyngmn/dsh-korean': 'link:/k', other: '1.0.0' }, ROOT, PATCH)
+  const result = run([], 'y\n')
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(calls()[0].replace('plugin --profile desktop remove ', '').split(' ').sort(), ['@lyngmn/dsh-korean', '@lyngmn/dsh-search'])
+  assert.match(calls()[1], /^plugin --profile desktop add /)
+  assert.equal(patchText(), PATCH.replace('"@lyngmn/dsh-search"', '"@dsh-korean/search"'))
+  assert.equal(profileFiles().filter((name) => name.startsWith('cordis.patch.yml.bak-kit-')).length, 1)
+  assert.match(result.stdout, /@lyngmn\/dsh-search → @dsh-korean\/search/)
+})
+
+test('--dry-run은 프로필 설정 이름 고치기도 보여 주기만 한다', () => {
+  const { run, calls, patchText, profileFiles } = setup({ '@lyngmn/dsh-search': 'link:/s' }, ROOT, PATCH)
+  const result = run(['--dry-run'])
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /@lyngmn\/dsh-search → @dsh-korean\/search/)
+  assert.equal(patchText(), PATCH)
+  assert.deepEqual(profileFiles().filter((name) => name.includes('.bak-kit-')), [])
+  assert.deepEqual(calls(), [])
+})
+
+test('고칠 이름이 없으면 프로필 설정 파일을 건드리지 않는다', () => {
+  const plain = '- id: search\n  name: "@dsh-korean/search"\n'
+  const { run, patchText, profileFiles } = setup({ '@lyngmn/dsh-korean': 'link:/k' }, ROOT, plain)
+  assert.equal(run([], 'y\n').status, 0)
+  assert.equal(patchText(), plain)
+  assert.deepEqual(profileFiles().filter((name) => name.includes('.bak-kit-')), [])
 })
 
 test('--remove는 합치기 전 이름으로 남은 검색 플러그인도 함께 뺀다', () => {

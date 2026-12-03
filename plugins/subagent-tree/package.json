@@ -1,9 +1,9 @@
 {
-  "name": "@lyngmn/dsh-subagent-tree",
+  "name": "@dsh-korean/subagent-tree",
   "version": "1.0.0",
   "private": true,
   "description": "Shows subagents nested under their parent session in the sidebar. Not an official DeepSeek plugin.",
-  "author": "LYNGMN",
+  "author": "이영민 (https://github.com/LYNGMN)",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -28,7 +28,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LYNGMN/dsh-korean.git",
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
     "directory": "plugins/subagent-tree"
   },
   "engines": {

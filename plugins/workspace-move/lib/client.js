@@ -1,13 +1,13 @@
-// DSH 왼쪽 목록의 대화를 다른 작업공간으로 옮기는 화면 쪽 번들.
+// DSH 왼쪽 목록의 대화를 다른 작업 공간으로 옮기는 화면 쪽 번들.
 // lib/client.js는 scripts/build.mjs가 이 파일과 src/client/*.js, src/style.css로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-workspace-move',
+  id: '@dsh-korean/workspace-move',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useState, useEffect, useRef } = React
     const VERSION = "0.1.0"
-    const STYLE_TEXT = "/* 작업공간 대화 옮기기. 색은 DSH 테마 토큰만 쓰고, 어두운 테마도 그대로 따라간다. */\n.dwm-backdrop {\n  position: fixed;\n  inset: 0;\n  z-index: 60;\n  display: grid;\n  place-items: center;\n  padding: 16px;\n  background: rgb(0 0 0 / 38%);\n  pointer-events: auto;\n}\n\n.dwm-dialog {\n  width: min(440px, 100%);\n  max-height: min(84vh, 680px);\n  overflow: auto;\n  padding: 20px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: 0 24px 60px rgb(0 0 0 / 32%);\n  word-break: keep-all;\n}\n\n.dwm-dialog:focus {\n  outline: none;\n}\n\n.dwm-title {\n  margin: 0 0 6px;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.4;\n}\n\n.dwm-desc,\n.dwm-current,\n.dwm-note,\n.dwm-hint {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.55;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dwm-desc {\n  margin-bottom: 4px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.dwm-current {\n  margin-bottom: 14px;\n}\n\n.dwm-note {\n  margin-top: 10px;\n}\n\n.dwm-hint {\n  margin-top: 4px;\n}\n\n.dwm-list {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  max-height: 44vh;\n  overflow: auto;\n  margin: 4px 0 0;\n  padding: 2px;\n}\n\n.dwm-option {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  cursor: pointer;\n}\n\n.dwm-option:hover {\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dwm-option input {\n  flex: none;\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  accent-color: var(--dsw-alias-brand-primary);\n}\n\n.dwm-option-text {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 2px;\n}\n\n.dwm-option-title {\n  font-size: 14px;\n  line-height: 1.4;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dwm-option-path {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dwm-warning,\n.dwm-error {\n  margin-top: 12px;\n  padding: 10px 12px;\n  border-radius: 8px;\n  font-size: 13px;\n  line-height: 1.55;\n}\n\n.dwm-warning {\n  border: 1px solid var(--dsw-alias-state-warn-primary);\n  color: var(--dsw-alias-label-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);\n}\n\n.dwm-error {\n  border: 1px solid var(--dsw-alias-state-error-primary);\n  color: var(--dsw-alias-label-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);\n}\n\n.dwm-status {\n  margin: 12px 0 0;\n  font-size: 13px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dwm-done {\n  margin: 12px 0 0;\n  font-size: 14px;\n  line-height: 1.55;\n}\n\n.dwm-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 18px;\n}\n\n.dwm-button {\n  min-height: 34px;\n  padding: 6px 14px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.dwm-button:hover:not([disabled]) {\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dwm-button:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 2px;\n}\n\n.dwm-button[disabled] {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.dwm-primary {\n  border-color: var(--dsw-alias-brand-primary);\n  background: var(--dsw-alias-brand-primary);\n  color: #fff;\n}\n\n.dwm-primary:hover:not([disabled]) {\n  background: var(--dsw-alias-brand-primary);\n  filter: brightness(1.06);\n}\n\n@media (pointer: coarse) {\n  .dwm-button {\n    min-height: 44px;\n    font-size: 14px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dwm-primary:hover:not([disabled]) {\n    filter: none;\n  }\n}\n\n.dwm-error-text {\n  display: block;\n}\n\n.dwm-code {\n  display: inline-block;\n  margin-top: 6px;\n  padding: 1px 6px;\n  border-radius: 4px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 11px;\n}\n\n/* 다른 작업공간 줄 위로 끌고 왔을 때의 표시. React가 className을 다시 그려도 남도록 data 속성을 쓴다. */\n[data-dwm-drop=\"1\"] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);\n}\n\n.dwm-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 28px;\n  z-index: 80;\n  max-width: min(520px, calc(100vw - 32px));\n  padding: 10px 14px;\n  transform: translateX(-50%);\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-overlay);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: 0 12px 32px rgb(0 0 0 / 26%);\n  font-size: 13px;\n  line-height: 1.5;\n  word-break: keep-all;\n  pointer-events: auto;\n}\n\n.dwm-toast-success {\n  border-color: var(--dsw-alias-state-success-primary);\n}\n\n.dwm-toast-error {\n  border-color: var(--dsw-alias-state-error-primary);\n}\n\n.dwm-toast-progress {\n  border-color: var(--dsw-alias-brand-primary);\n  color: var(--dsw-alias-label-secondary);\n}\n\n/* 다음 시작 때 이동할 예약 표시. 세션 줄 끝에 작게 붙는다. */\n.dwm-badge {\n  display: inline-flex;\n  align-items: center;\n  max-width: 96px;\n  margin-left: 4px;\n  padding: 0 5px;\n  border: 1px solid var(--dsw-alias-brand-primary);\n  border-radius: 4px;\n  color: var(--dsw-alias-brand-primary);\n  font-size: 10px;\n  line-height: 16px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* 삭제는 되돌리기 어려운 동작이라 버튼을 경고색으로 둔다. */\n.dwm-danger {\n  border-color: var(--dsw-alias-state-error-primary);\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dwm-danger:hover:not([disabled]) {\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);\n}"
+    const STYLE_TEXT = "/* 작업 공간 옮기기. 색은 DSH 테마 토큰만 쓰고, 어두운 테마도 그대로 따라간다. */\n.dwm-backdrop {\n  position: fixed;\n  inset: 0;\n  z-index: 60;\n  display: grid;\n  place-items: center;\n  padding: 16px;\n  background: rgb(0 0 0 / 38%);\n  pointer-events: auto;\n}\n\n.dwm-dialog {\n  width: min(440px, 100%);\n  max-height: min(84vh, 680px);\n  overflow: auto;\n  padding: 20px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: 0 24px 60px rgb(0 0 0 / 32%);\n  word-break: keep-all;\n}\n\n.dwm-dialog:focus {\n  outline: none;\n}\n\n.dwm-title {\n  margin: 0 0 6px;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.4;\n}\n\n.dwm-desc,\n.dwm-current,\n.dwm-note,\n.dwm-hint {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.55;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dwm-desc {\n  margin-bottom: 4px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.dwm-current {\n  margin-bottom: 14px;\n}\n\n.dwm-note {\n  margin-top: 10px;\n}\n\n.dwm-hint {\n  margin-top: 4px;\n}\n\n.dwm-list {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  max-height: 44vh;\n  overflow: auto;\n  margin: 4px 0 0;\n  padding: 2px;\n}\n\n.dwm-option {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  cursor: pointer;\n}\n\n.dwm-option:hover {\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dwm-option input {\n  flex: none;\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  accent-color: var(--dsw-alias-brand-primary);\n}\n\n.dwm-option-text {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 2px;\n}\n\n.dwm-option-title {\n  font-size: 14px;\n  line-height: 1.4;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dwm-option-path {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dwm-warning,\n.dwm-error {\n  margin-top: 12px;\n  padding: 10px 12px;\n  border-radius: 8px;\n  font-size: 13px;\n  line-height: 1.55;\n}\n\n.dwm-warning {\n  border: 1px solid var(--dsw-alias-state-warn-primary);\n  color: var(--dsw-alias-label-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);\n}\n\n.dwm-error {\n  border: 1px solid var(--dsw-alias-state-error-primary);\n  color: var(--dsw-alias-label-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);\n}\n\n.dwm-status {\n  margin: 12px 0 0;\n  font-size: 13px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dwm-done {\n  margin: 12px 0 0;\n  font-size: 14px;\n  line-height: 1.55;\n}\n\n.dwm-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 18px;\n}\n\n.dwm-button {\n  min-height: 34px;\n  padding: 6px 14px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.dwm-button:hover:not([disabled]) {\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dwm-button:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 2px;\n}\n\n.dwm-button[disabled] {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.dwm-primary {\n  border-color: var(--dsw-alias-brand-primary);\n  background: var(--dsw-alias-brand-primary);\n  color: #fff;\n}\n\n.dwm-primary:hover:not([disabled]) {\n  background: var(--dsw-alias-brand-primary);\n  filter: brightness(1.06);\n}\n\n@media (pointer: coarse) {\n  .dwm-button {\n    min-height: 44px;\n    font-size: 14px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dwm-primary:hover:not([disabled]) {\n    filter: none;\n  }\n}\n\n.dwm-error-text {\n  display: block;\n}\n\n.dwm-code {\n  display: inline-block;\n  margin-top: 6px;\n  padding: 1px 6px;\n  border-radius: 4px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 11px;\n}\n\n/* 다른 작업 공간 줄 위로 끌고 왔을 때의 표시. React가 className을 다시 그려도 남도록 data 속성을 쓴다. */\n[data-dwm-drop=\"1\"] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);\n}\n\n.dwm-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 28px;\n  z-index: 80;\n  max-width: min(520px, calc(100vw - 32px));\n  padding: 10px 14px;\n  transform: translateX(-50%);\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-overlay);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: 0 12px 32px rgb(0 0 0 / 26%);\n  font-size: 13px;\n  line-height: 1.5;\n  word-break: keep-all;\n  pointer-events: auto;\n}\n\n.dwm-toast-success {\n  border-color: var(--dsw-alias-state-success-primary);\n}\n\n.dwm-toast-error {\n  border-color: var(--dsw-alias-state-error-primary);\n}\n\n.dwm-toast-progress {\n  border-color: var(--dsw-alias-brand-primary);\n  color: var(--dsw-alias-label-secondary);\n}\n\n/* 다음 시작 때 이동할 예약 표시. 세션 줄 끝에 작게 붙는다. */\n.dwm-badge {\n  display: inline-flex;\n  align-items: center;\n  max-width: 96px;\n  margin-left: 4px;\n  padding: 0 5px;\n  border: 1px solid var(--dsw-alias-brand-primary);\n  border-radius: 4px;\n  color: var(--dsw-alias-brand-primary);\n  font-size: 10px;\n  line-height: 16px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* 삭제는 되돌리기 어려운 동작이라 버튼을 경고색으로 둔다. */\n.dwm-danger {\n  border-color: var(--dsw-alias-state-error-primary);\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dwm-danger:hover:not([disabled]) {\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);\n}"
 
     function createRequestStore() {
       let request = null
@@ -28,7 +28,7 @@ window.__ModuleLoader__.load({
     const moveRequest = createRequestStore()
     
     const TEXT = {
-      menu: '작업공간 이동',
+      menu: '작업 공간 이동',
       deleteMenu: '세션 삭제',
       deleteTitle: '세션 삭제',
       deleteDesc: title => `‘${title}’ 세션을 삭제할까요?`,
@@ -36,19 +36,19 @@ window.__ModuleLoader__.load({
       deleteAction: '삭제',
       deleting: '삭제하는 중…',
       deletedDone: '세션을 삭제했어요. 기록은 휴지통으로 옮겼어요.',
-      title: '작업공간 이동',
-      desc: title => (title === '' ? '옮길 작업공간을 골라 주세요.' : `‘${title}’ 대화를 옮길 작업공간을 골라 주세요.`),
+      title: '작업 공간 이동',
+      desc: title => (title === '' ? '옮길 작업 공간을 골라 주세요.' : `‘${title}’ 대화를 옮길 작업 공간을 골라 주세요.`),
       unnamed: '이름 없는 대화',
-      currentNone: '지금은 어느 작업공간에도 속해 있지 않아요.',
-      current: name => `지금 작업공간: ${name}`,
+      currentNone: '지금은 어느 작업 공간에도 속해 있지 않아요.',
+      current: name => `지금 작업 공간: ${name}`,
       loading: '확인하는 중…',
-      empty: '옮길 다른 작업공간이 없어요. 먼저 작업공간을 하나 더 만들어 주세요.',
-      noteDirectory: '작업 폴더를 바꾼 기록이 있는 대화는 옮긴 뒤 작업 폴더도 대상 작업공간으로 맞춰요.',
+      empty: '옮길 다른 작업 공간이 없어요. 먼저 작업 공간을 하나 더 만들어 주세요.',
+      noteDirectory: '작업 폴더를 바꾼 기록이 있는 대화는 옮긴 뒤 작업 폴더도 대상 작업 공간으로 맞춰요.',
       move: '옮기기',
       queueNote: '이 대화는 이번 실행에서 한 번 열려서, DSH가 앱이 끝날 때까지 기록 파일을 잡고 있어요. 지금 쓰고 있지 않아도 마찬가지예요. “다시 켜고 그대로 이동”을 누르면 앱을 껐다 켤 때 같은 세션 id로 자동으로 옮겨집니다.',
       queueAction: '다시 켜고 그대로 이동',
-      queuedDone: workspace => `‘${workspace}’ 작업공간으로 이동을 예약했어요.`,
-      queuedTarget: workspace => `옮길 작업공간: ${workspace}`,
+      queuedDone: workspace => `‘${workspace}’ 작업 공간으로 이동을 예약했어요.`,
+      queuedTarget: workspace => `옮길 작업 공간: ${workspace}`,
       queuedHint: 'DeepSeek Harness를 ⌘Q로 완전히 끈 뒤 다시 열면 자동으로 옮겨집니다. 세션 id와 기록은 그대로, 원본은 남지 않아요.',
       cancelQueued: '예약 취소',
       cancelledQueued: '이동 예약을 취소했어요.',
@@ -60,23 +60,23 @@ window.__ModuleLoader__.load({
       confirm: '확인',
       undo: '되돌리기',
       undoing: '되돌리는 중…',
-      done: workspace => `‘${workspace}’ 작업공간에 옮겼어요.`,
-      undone: workspace => `‘${workspace}’ 작업공간에 되돌렸어요.`,
+      done: workspace => `‘${workspace}’ 작업 공간에 옮겼어요.`,
+      undone: workspace => `‘${workspace}’ 작업 공간에 되돌렸어요.`,
       doneHint: '대화 기록과 제목은 그대로예요.',
       openMoved: '옮긴 대화 열기',
       staleHost: '앱 화면만 새 코드이고 앱 서버는 예전 코드예요. DeepSeek Harness를 ⌘Q로 완전히 끈 뒤 다시 열어 주세요.',
       errorCode: code => `오류 코드: ${code}`,
       failedTitle: '옮기지 못했어요',
       retry: '다시 시도',
-      targetLabel: '옮길 작업공간',
+      targetLabel: '옮길 작업 공간',
     }
     
     const ERRORS = {
       'session-open': '이 대화는 열려 있어요. … 메뉴에서 “다시 켜고 그대로 이동”을 골라 주세요.',
       'session-subagent': '하위 에이전트 대화는 옮길 수 없어요.',
-      'same-workspace': '이미 그 작업공간에 있어요.',
-      'workspace-not-found': '그 작업공간을 찾지 못했어요. 앱을 다시 시작한 뒤 시도해 주세요.',
-      'workspace-missing-dir': '대상 작업공간의 폴더가 없어요. 폴더를 확인해 주세요.',
+      'same-workspace': '이미 그 작업 공간에 있어요.',
+      'workspace-not-found': '그 작업 공간을 찾지 못했어요. 앱을 다시 시작한 뒤 시도해 주세요.',
+      'workspace-missing-dir': '대상 작업 공간의 폴더가 없어요. 폴더를 확인해 주세요.',
       'too-large': '대화 기록이 너무 커서 옮길 수 없어요.',
       'recovery-required': '이전 이동이 끝나지 않았어요. 앱을 다시 시작한 뒤 시도해 주세요.',
       'storage-failed': '대화 기록을 옮기지 못했어요. 원래 상태로 되돌렸어요.',
@@ -295,7 +295,7 @@ window.__ModuleLoader__.load({
         const completed = applyPendingStatus(value)
         if (completed.length > 0) {
           for (const entry of completed) {
-            showToast(`‘${entry.targetTitle}’ 작업공간으로 이동을 마쳤어요.`, 'success', 9000)
+            showToast(`‘${entry.targetTitle}’ 작업 공간으로 이동을 마쳤어요.`, 'success', 9000)
           }
           await moveApi({ action: 'ack', ids: completed.map(entry => entry.sessionId) }).catch(() => {})
         }
@@ -315,7 +315,7 @@ window.__ModuleLoader__.load({
     function MoveBadge({ sessionId }) {
       const target = usePendingTarget(sessionId)
       if (target === null || target === undefined) return null
-      const label = `다음 시작 때 ${target} 작업공간으로 이동 예약됨`
+      const label = `다음 시작 때 ${target} 작업 공간으로 이동 예약됨`
       return h('span', {
         className: 'dwm-badge',
         title: label,
@@ -351,7 +351,7 @@ window.__ModuleLoader__.load({
       return { kind: 'other' }
     }
     
-    /** 행 키 목록에서 각 행이 속한 작업공간(그룹)을 문서 순서대로 계산한다. */
+    /** 행 키 목록에서 각 행이 속한 작업 공간(그룹)을 문서 순서대로 계산한다. */
     function groupMapOf(keys) {
       let group = null
       const map = new Map()
@@ -363,7 +363,7 @@ window.__ModuleLoader__.load({
       return map
     }
     
-    /** 지금 가리키는 행이 옮겨도 되는 다른 작업공간이면 그 id를, 아니면 null을 돌려준다. */
+    /** 지금 가리키는 행이 옮겨도 되는 다른 작업 공간이면 그 id를, 아니면 null을 돌려준다. */
     function dropTargetFor(key, sourceGroup, groups) {
       const parsed = parseRowKey(key)
       let group = null
@@ -464,7 +464,7 @@ window.__ModuleLoader__.load({
     
     async function moveByDrop(sessionId, targetWorkspaceId) {
       try {
-        // 열린 대화는 바로 옮길 수 없다. 메뉴로 보내지 않고, 대상 작업공간을 미리 고른 확인 창을 연다.
+        // 열린 대화는 바로 옮길 수 없다. 메뉴로 보내지 않고, 대상 작업 공간을 미리 고른 확인 창을 연다.
         const info = await moveApi({ action: 'preflight', sessionId })
         if (info.blocked !== null && info.blocked !== undefined) {
           showToast(errorText(info.blocked), 'error', 8000)
@@ -477,7 +477,7 @@ window.__ModuleLoader__.load({
         showToast('옮기는 중…', 'progress', 0)
         await moveWithRetry({ action: 'move', sessionId, targetWorkspaceId })
         void refreshPending()
-        showToast('다른 작업공간으로 옮겼어요.', 'success', 7000)
+        showToast('다른 작업 공간으로 옮겼어요.', 'success', 7000)
       } catch (failure) {
         showToast(errorText(failure), 'error', 8000)
       }

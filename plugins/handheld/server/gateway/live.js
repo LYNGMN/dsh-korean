@@ -27,7 +27,7 @@ export function serveLive(ws, { hub, email, logger = console }) {
   timer.unref?.()
 
   function watch(sessionId, since) {
-    handle.watch(sessionId, since).catch((error) => {
+    Promise.resolve().then(() => handle.watch(sessionId, since)).catch((error) => {
       logger.warn?.(`[dsh-handheld] watch failed (${error.code ?? error.message})`)
       conn.send({ type: 'error', code: error.code ?? 'watch/failed', message: '세션을 불러오지 못했습니다' })
     })
@@ -39,26 +39,30 @@ export function serveLive(ws, { hub, email, logger = console }) {
     if (isBinary) return
     let frame
     try { frame = JSON.parse(data.toString()) } catch { return }
-    switch (frame?.type) {
-      case 'hello':
-        if (frame.v !== PROTOCOL_VERSION) {
-          conn.send({ type: 'error', code: 'protocol/version', message: '앱을 새로 고쳐 주세요' })
-          ws.close(4000, 'protocol version')
-          return
-        }
-        for (const [sessionId, since] of Object.entries(frame.watch ?? {}).slice(0, 4)) watch(sessionId, typeof since === 'number' ? since : null)
-        break
-      case 'watch':
-        watch(frame.sessionId, typeof frame.since === 'number' ? frame.since : null)
-        break
-      case 'unwatch':
-        handle.unwatch(frame.sessionId)
-        break
-      case 'ping':
-        conn.send({ type: 'pong', at: frame.at ?? null })
-        break
-      default:
-        break
+    try {
+      switch (frame?.type) {
+        case 'hello':
+          if (frame.v !== PROTOCOL_VERSION) {
+            conn.send({ type: 'error', code: 'protocol/version', message: '앱을 새로 고쳐 주세요' })
+            ws.close(4000, 'protocol version')
+            return
+          }
+          for (const [sessionId, since] of Object.entries(frame.watch ?? {}).slice(0, 4)) watch(sessionId, typeof since === 'number' ? since : null)
+          break
+        case 'watch':
+          watch(frame.sessionId, typeof frame.since === 'number' ? frame.since : null)
+          break
+        case 'unwatch':
+          handle.unwatch(frame.sessionId)
+          break
+        case 'ping':
+          conn.send({ type: 'pong', at: frame.at ?? null })
+          break
+        default:
+          break
+      }
+    } catch (error) {
+      logger.warn?.(`[dsh-handheld] live frame error (${error?.code ?? error?.message ?? 'unknown'})`)
     }
   })
   ws.on('close', () => {

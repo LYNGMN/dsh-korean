@@ -1,0 +1,6 @@
+# GPSM 명령: gstack·pstack·superpowers·matt 네 묶음을 역할별로 고르는 `/` 메뉴 묶음.
+# 호스트(index.js)는 ~/.agents/skills/gpsm/*/SKILL.md를 읽어 안내 목록 경로를 내놓는다.
+# 화면(client.js)은 `/` 메뉴에 GPSM 묶음을 넣고, 고르면 칩을, 보낼 때 칩을 안내문으로 바꾼다.
+- insert:
+    - id: gpsm
+      name: '@dsh-korean/commands-gpsm'

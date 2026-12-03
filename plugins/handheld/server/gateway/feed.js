@@ -44,6 +44,8 @@ export class SessionFeed {
     /** @type {Map<object, {cursor: number|null, syncing: boolean, stale: boolean, token: number, streamSent: {attemptId: string, text: number, reasoning: number} | null}>} */
     this.watchers = new Map()
     this.follow = null
+    this.activityWatch = null
+    this.activity = null
     this.ready = null
     this.stream = null
     this.flushTimer = null
@@ -64,12 +66,15 @@ export class SessionFeed {
     const previous = this.watchers.get(conn)
     const watcher = { cursor: since ?? null, syncing: true, stale: false, token: (previous?.token ?? 0) + 1, streamSent: null }
     this.watchers.set(conn, watcher)
+    this.#openActivity()
+    if (this.activity) conn.send({ type: 'activity', sessionId: this.sessionId, activity: this.activity })
     return this.#deliver(conn, watcher)
   }
 
   unwatch(conn) {
     if (!this.watchers.delete(conn)) return
     this.lastUsed = Date.now()
+    if (this.watchers.size === 0) this.#closeActivity()
     if (this.watchers.size === 0 && this.follow) {
       this.idleTimer = setTimeout(() => this.#closeFollow(), this.idleMs)
       this.idleTimer.unref?.()
@@ -80,13 +85,43 @@ export class SessionFeed {
   restart() {
     this.#closeFollow()
     for (const watcher of this.watchers.values()) watcher.stale = true
-    if (this.watchers.size > 0) this.#openFollow()
+    this.#closeActivity()
+    if (this.watchers.size > 0) {
+      this.#openFollow()
+      this.#openActivity()
+    }
   }
 
   stop() {
     clearTimeout(this.idleTimer)
     this.#closeFollow()
+    this.#closeActivity()
     this.watchers.clear()
+  }
+
+  #openActivity() {
+    if (this.activityWatch || !this.api.observeActivity) return
+    try {
+      const handle = this.api.observeActivity(this.sessionId, (activity) => {
+        if (this.activityWatch !== handle) return
+        this.activity = activity
+        for (const conn of this.watchers.keys()) conn.send({ type: 'activity', sessionId: this.sessionId, activity })
+      })
+      if (!handle) return
+      this.activityWatch = handle
+      void handle.done.catch(() => {}).finally(() => {
+        if (this.activityWatch === handle) this.#closeActivity()
+      })
+    } catch {
+      // The connection may still be starting. restart() opens the observer after it connects.
+    }
+  }
+
+  #closeActivity() {
+    const handle = this.activityWatch
+    this.activityWatch = null
+    this.activity = null
+    handle?.stop()
   }
 
   #openFollow() {
@@ -234,13 +269,13 @@ export class SessionFeed {
     watcher.streamSent = { attemptId, text: text.length, reasoning: reasoning.length }
   }
 
-  #onStreamEnd({ attemptId }) {
+  #onStreamEnd({ attemptId, committedSeq }) {
     this.#flush()
     if (this.stream?.attemptId === attemptId) this.stream = null
     for (const [conn, watcher] of this.watchers) {
       if (watcher.streamSent?.attemptId !== attemptId) continue
       watcher.streamSent = null
-      conn.send({ type: 'streamEnd', sessionId: this.sessionId, attemptId })
+      conn.send({ type: 'streamEnd', sessionId: this.sessionId, attemptId, committedSeq })
     }
   }
 

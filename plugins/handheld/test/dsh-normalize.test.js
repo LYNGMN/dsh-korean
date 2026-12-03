@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { fullOutputOf, FULL_OUTPUT_LIMIT, normalizeEvent, StreamAssembler, summarizeSession } from '../server/dsh/normalize.js'
+import { normalizeEvent, StreamAssembler, summarizeSession } from '../server/dsh/normalize.js'
 
 const load = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/0.2.2-rc.3/${name}`, import.meta.url), 'utf8'))
 const edit = load('edit-session.json')
@@ -55,16 +55,6 @@ test('tool results are capped in size', () => {
   assert.equal(big.truncated, true)
 })
 
-test('fullOutputOf returns the whole result text, and only for tool results', () => {
-  const event = (text) => ({ type: 'tool/result', seq: 9, time: 1, data: { message: { toolCallId: 'c', isError: false, content: [{ type: 'text', text }] } } })
-  const text = 'y'.repeat(50_000)
-  assert.deepEqual(fullOutputOf(event(text)), { output: text, truncated: false })
-  const huge = fullOutputOf(event('z'.repeat(FULL_OUTPUT_LIMIT + 5)))
-  assert.equal(huge.output.length, FULL_OUTPUT_LIMIT)
-  assert.equal(huge.truncated, true)
-  assert.equal(fullOutputOf({ type: 'user/message', seq: 1, time: 1, data: {} }), null)
-})
-
 test('approval asked/decided and turn outcome', () => {
   const all = items(approval)
   const asked = all.find((i) => i.kind === 'approval' && i.phase === 'asked')
@@ -95,7 +85,7 @@ test('stream assembler builds provisional text per attempt and reports the commi
 
 test('summarizeSession maps a session/list row', () => {
   const row = summarizeSession({ sessionId: 's1', updatedAt: 5, running: true, cwd: '/home/user/x', projections: { values: { title: 'T', userQuestions: { active: [{}] } } } })
-  assert.deepEqual(row, { id: 's1', title: 'T', cwd: '/home/user/x', running: true, updatedAt: 5, parentId: null })
+  assert.deepEqual(row, { id: 's1', title: 'T', cwd: '/home/user/x', running: true, blank: false, updatedAt: 5, parentId: null })
 })
 
 test('a plan review question keeps its two answer values and a per-language approval reason is kept', async () => {

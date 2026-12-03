@@ -1,0 +1,4 @@
+# 작업 공간별 최신순 정렬: 화면 쪽 번들만 있고, 작업 공간 우클릭 메뉴에 한 줄을 더한다.
+- insert:
+    - id: dsh-workspace-sort
+      name: '@dsh-korean/workspace-sort'

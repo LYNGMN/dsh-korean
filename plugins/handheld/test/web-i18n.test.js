@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { errorText, fill, LANGS, pickText, setLang, t, TABLES } from '../web/src/lib/i18n.js'
-import { enterAction } from '../web/src/lib/enter-keys.js'
 import { pendingRowText, pendingStripText, reviewOf } from '../web/src/lib/pending.js'
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../web/src')
@@ -83,14 +82,6 @@ test('a plan review is named as one, not as an English question', () => {
   assert.equal(pendingStripText(plan), '계획을 검토해 주세요')
   assert.equal(pendingRowText(plain), '질문 · 어느 쪽?')
   assert.equal(pendingRowText({ kind: 'approval', tool: 'bash' }), '승인 · bash')
-})
-
-test('an Enter that confirms a Japanese or Chinese conversion does not send', () => {
-  const key = { key: 'Enter', enterKey: 'send', msSinceCompositionEnd: 5 }
-  assert.equal(enterAction({ ...key, isComposing: true, imeConfirms: true }).action, 'none')
-  assert.equal(enterAction({ ...key, keyCode: 229, imeConfirms: true }).action, 'none')
-  assert.equal(enterAction({ ...key, keyCode: 13, imeConfirms: true }).action, 'send')
-  assert.equal(enterAction({ ...key, isComposing: true }).afterCompose, true)
 })
 
 test('every icon a screen asks for is in the icon set', async () => {

@@ -16,8 +16,6 @@ let current = DEFAULT_LANG
 
 export const lang = () => current
 export const speechLang = () => SPEECH[current]
-/** Whether this language's input method uses Enter to confirm a conversion. */
-export const imeConfirmsWithEnter = () => current === 'ja' || current.startsWith('zh')
 
 export function setLang(next) {
   current = Object.hasOwn(TABLES, next) ? next : DEFAULT_LANG

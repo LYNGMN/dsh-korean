@@ -48,7 +48,7 @@
   "@deepseek-ai/dsh-deliverable-file-references:description": "어느 실행 환경에서나 모델이 파일 링크와 결과물을 같은 방식으로 다루도록 공통 안내를 제공해요.",
   "@deepseek-ai/dsh-experimental-api-speech-to-text:title": "음성 받아쓰기 API",
   "@deepseek-ai/dsh-experimental-api-speech-to-text:description": "브라우저 클라이언트에 음성 받아쓰기를 제공해요.",
-  "@deepseek-ai/dsh-experimental-auto-review:title": "자동 승인 검토",
+  "@deepseek-ai/dsh-experimental-auto-review:title": "자동 검토",
   "@deepseek-ai/dsh-experimental-auto-review:description": "접근 모드에 자동 검토를 추가해요. 도구 호출마다 실행 전에 모델이 요청하신 내용과 맞는지 확인해서, 허용한 호출은 바로 실행하고 거부한 호출은 승인을 기다려요.",
   "@deepseek-ai/dsh-experimental-badge-skill-bundle:title": "DSH 배지 스킬",
   "@deepseek-ai/dsh-experimental-badge-skill-bundle:description": "에이전트가 문서, 풀 리퀘스트 같은 결과물에 “powered by dsh” 배지를 넣을 수 있게 해요.",

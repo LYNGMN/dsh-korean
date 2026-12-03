@@ -6,16 +6,14 @@ import { disablePush, enablePush, pushStatus } from '../lib/push.js'
 import { setPref } from '../lib/prefs.js'
 import { go, storageGet, storageSet, usePageTitle } from '../lib/util.js'
 import { radioProps } from '../lib/radio.js'
-import { DEFAULT_ENTER_KEY } from '../lib/enter-keys.js'
 import { Icon } from '../components/Icon.jsx'
 import { hasText, LANGS, t } from '../lib/i18n.js'
-import { BUSY_ENTER_STORAGE, ENTER_KEY_STORAGE, voiceSupported } from '../components/Composer.jsx'
+import { BUSY_ENTER_STORAGE, voiceSupported } from '../components/Composer.jsx'
 
 const PUSH_TEXT = { 'needs-home-screen': 'push.needsHome', unsupported: 'push.unsupported', denied: 'push.denied', off: 'push.off', on: 'push.on' }
 const UPSTREAM_TEXT = { connected: 'conn.connected', connecting: 'conn.connecting', down: 'conn.down' }
 
 // Choices are [value, text key or literal name, icon?]; notes map a value to its text key.
-const ENTER_KEY_CHOICES = [['send', 'enter.send'], ['newline', 'enter.newline']]
 const BUSY_ENTER_CHOICES = [['queue', 'mode.queue'], ['steer', 'mode.steer']]
 const THEME_CHOICES = [['auto', 'theme.auto', 'auto'], ['light', 'theme.light', 'sun'], ['dark', 'theme.dark', 'moon']]
 const ACCENT_CHOICES = [['deepseek', 'accent.deepseek'], ['calm', 'accent.calm'], ['graphite', 'accent.graphite']]
@@ -151,7 +149,7 @@ export function Settings() {
           <h2 id="input-title" class="card-title">{t('settings.input')}</h2>
           <p class="desc">{voiceSupported() ? t('input.voiceOn') : t('input.voiceOff')}</p>
           <p class="desc">{t('input.drafts')}</p>
-          <DeviceChoice id="enter-key-label" label={t('enter.label')} storageKey={ENTER_KEY_STORAGE} fallback={DEFAULT_ENTER_KEY} choices={ENTER_KEY_CHOICES} notes={notesOf('enter', ['send', 'newline'])} />
+          <p class="desc">{t('enter.newlineNote')}</p>
           <DeviceChoice id="busy-enter-label" label={t('mode.label')} storageKey={BUSY_ENTER_STORAGE} fallback="queue" choices={BUSY_ENTER_CHOICES} notes={notesOf('mode', ['queue', 'steer'])} />
           <p class="desc">{t('mode.keysNote')}</p>
         </section>

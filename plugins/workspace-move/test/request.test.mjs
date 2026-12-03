@@ -33,4 +33,7 @@ test('preflight와 move 요청만 받는다', () => {
   assert.throws(() => parseRequest({ action: 'preflight', sessionId: '' }), { code: 'bad-request' })
   assert.throws(() => parseRequest({ action: 'preflight', sessionId: 'x'.repeat(201) }), { code: 'bad-request' })
   assert.throws(() => parseRequest({ action: 'preflight', sessionId: 7 }), { code: 'bad-request' })
+  assert.throws(() => parseRequest({ action: 'delete', sessionId: '../escape' }), { code: 'bad-request' })
+  assert.throws(() => parseRequest({ action: 'move', sessionId: 'a/b', targetWorkspaceId: 'ws-2' }), { code: 'bad-request' })
+  assert.throws(() => parseRequest({ action: 'move', sessionId: 'session-1', targetWorkspaceId: '..\\ws' }), { code: 'bad-request' })
 })

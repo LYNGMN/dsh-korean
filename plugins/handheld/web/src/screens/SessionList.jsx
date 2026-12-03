@@ -1,24 +1,34 @@
 // Sessions, newest first, with anything waiting for an answer on top.
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { api } from '../api.js'
 import { toast, update, useStore } from '../store.js'
 import { setPref } from '../lib/prefs.js'
-import { baseName, go, relativeTime, usePageTitle } from '../lib/util.js'
+import { go, relativeTime, usePageTitle } from '../lib/util.js'
 import { Icon } from '../components/Icon.jsx'
+import { WorkspaceLabel } from '../components/WorkspaceLabel.jsx'
 import { Sheet } from '../components/Sheet.jsx'
 import { t } from '../lib/i18n.js'
 import { pendingIcon, pendingRowText } from '../lib/pending.js'
 
 function NewSession({ onClose }) {
-  const [workspaces, setWorkspaces] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const liveWorkspaces = useStore((s) => s.workspaces)
+  const [fallback, setFallback] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const [reload, setReload] = useState(0)
+  const workspaces = liveWorkspaces ?? fallback
   useEffect(() => {
-    api('/workspaces').then((r) => setWorkspaces(r.items)).catch((error) => {
-      toast(error.message, { tone: 'error' })
-      onClose()
-    })
-  }, [])
+    if (liveWorkspaces !== null) return
+    let mounted = true
+    api('/workspaces').then(({ items }) => { if (mounted) setFallback(items) })
+      .catch(() => { if (mounted) setFailed(true) })
+    return () => { mounted = false }
+  }, [liveWorkspaces, reload])
+
+  const [busy, setBusy] = useState(false)
+  const creating = useRef(false)
   const create = async (workspaceId) => {
+    if (creating.current) return
+    creating.current = true
     setBusy(true)
     try {
       const { sessionId } = await api('/sessions', { method: 'POST', body: { workspaceId } })
@@ -26,20 +36,27 @@ function NewSession({ onClose }) {
       go(`#/s/${encodeURIComponent(sessionId)}`)
     } catch (error) {
       toast(t('list.createFailed', { error: error.message }), { tone: 'error' })
+    } finally {
+      creating.current = false
       setBusy(false)
     }
   }
   return (
     <Sheet title={t('list.new')} onClose={onClose}>
       <p class="muted small">{t('list.pickFolder')}</p>
-      {workspaces === null ? <p class="muted pad">{t('loading')}</p> : null}
+      {workspaces === null && failed ? (
+        <div>
+          <p class="muted pad" role="alert">{t('list.loadFoldersFailed')}</p>
+          <button type="button" class="btn btn-ghost" onClick={() => { setFailed(false); setReload(reload + 1) }}>{t('retry')}</button>
+        </div>
+      ) : workspaces === null ? <p class="muted pad">{t('loading')}</p> : null}
       {workspaces?.length === 0 ? <p class="muted pad">{t('list.noFolders')}</p> : null}
       <ul class="list">
         {(workspaces ?? []).map((w) => (
           <li key={w.id}>
             <button type="button" class="row" data-qa-multiline disabled={busy} onClick={() => create(w.id)}>
               <span class="row-main">
-                <span class="row-title one-line">{w.title || baseName(w.path)}</span>
+                <span class="row-title"><WorkspaceLabel workspace={w} /></span>
                 <span class="row-meta one-line">{w.path}</span>
               </span>
             </button>
@@ -51,11 +68,17 @@ function NewSession({ onClose }) {
 }
 
 export function SessionList() {
-  const { sessions, loaded, pending, dark } = useStore((s) => ({ sessions: s.sessions, loaded: s.sessionsLoaded, pending: s.pending, dark: s.prefs.shownTheme === 'dark' }))
+  const { sessions, loaded, pending, dark, workspaces } = useStore((s) => ({
+    sessions: s.sessions, loaded: s.sessionsLoaded, pending: s.pending, dark: s.prefs.shownTheme === 'dark',
+    workspaces: s.workspaceBySession,
+  }))
   const [creating, setCreating] = useState(false)
   usePageTitle(t('list.pageTitle'))
   const waiting = new Set(pending.map((p) => p.sessionId))
-  const titleOf = (id) => sessions.find((s) => s.id === id)?.title ?? t('session.fallback')
+  const titleOf = (id) => {
+    const session = sessions.find((s) => s.id === id)
+    return session?.blank ? t('list.new') : session?.title ?? t('session.fallback')
+  }
   return (
     <div class="screen">
       <header class="topbar topbar-home">
@@ -92,11 +115,11 @@ export function SessionList() {
               <a class="row" href={`#/s/${encodeURIComponent(s.id)}`}>
                 <span class="row-main">
                   <span class="row-line">
-                    <span class="row-title one-line">{s.title}</span>
+                    <span class="row-title one-line">{s.blank ? t('list.new') : s.title}</span>
                     <span class="row-time">{relativeTime(s.updatedAt)}</span>
                   </span>
                   <span class="row-line">
-                    <span class="row-meta one-line">{baseName(s.cwd)}</span>
+                    <span class="row-meta"><WorkspaceLabel workspace={workspaces.get(s.id)} cwd={s.cwd} /></span>
                     {waiting.has(s.id) ? <span class="badge badge-attn">{t('badge.needsAnswer')}</span> : s.running ? <span class="badge badge-run"><span class="dot dot-run" aria-hidden="true" />{t('state.running')}</span> : null}
                   </span>
                 </span>

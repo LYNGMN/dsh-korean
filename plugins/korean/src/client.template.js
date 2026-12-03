@@ -1,7 +1,7 @@
 // DeepSeek Harness 한국어 언어팩의 화면 쪽 번들.
 // 이 파일(lib/client.js)은 scripts/build.mjs가 src/client.template.js와 ko/*.json으로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-korean',
+  id: '@dsh-korean/korean',
   factory(require) {
     const PACK = __PACK__
     const LANGUAGE = { id: 'ko', label: '한국어', fallback: 'en' }
@@ -47,6 +47,18 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // 플러그인 상세 화면의 설명 칸은 줄바꿈을 공백으로 합친다. 설명 끝 "공식 플러그인이 아니에요." 앞의
+    // 빈 줄이 보이게 그 칸만 줄바꿈을 살린다. 4줄로 잘리는 카드 칸은 그대로 둔다.
+    const DETAIL_BREAKS = '[data-plugin-detail] p[class$="_detailDesc"]{white-space:pre-line}'
+    function showDetailBreaks() {
+      if (typeof document === 'undefined') return () => {}
+      const style = document.createElement('style')
+      style.dataset.dshKorean = 'detail-breaks'
+      style.textContent = DETAIL_BREAKS
+      document.head.append(style)
+      return () => style.remove()
+    }
+
     // 글꼴 고르기(src/font-picker.js). 빌드할 때 아래 자리에 함수가 통째로 들어온다.
     __FONT_PICKER__
 
@@ -78,6 +90,7 @@ window.__ModuleLoader__.load({
 
         // 사전 등록보다 먼저 걸어 두면, 등록이 화면을 다시 그릴 때 카드 문구도 함께 바뀐다.
         own('plugin cards', () => translatePackageText(locale))
+        own('detail breaks', showDetailBreaks)
         own('language', () => locale.addLanguage(LANGUAGE))
         for (const [namespace, dictionary] of Object.entries(DICTIONARIES)) {
           own(namespace, () => locale.register(namespace, LANGUAGE.id, dictionary))

@@ -1,7 +1,7 @@
-// DSH 왼쪽 목록의 대화를 다른 작업공간으로 옮기는 화면 쪽 번들.
+// DSH 왼쪽 목록의 대화를 다른 작업 공간으로 옮기는 화면 쪽 번들.
 // lib/client.js는 scripts/build.mjs가 이 파일과 src/client/*.js, src/style.css로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-workspace-move',
+  id: '@dsh-korean/workspace-move',
   factory(require) {
     const React = require('react')
     const h = React.createElement

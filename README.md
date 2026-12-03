@@ -4,24 +4,24 @@
 
 # 한국어 DeepSeek Harness 키트
 
-**DeepSeek Harness를 한국어로, 휴대폰에서도.**<br>한국어 언어팩을 비롯한 플러그인 13개를 명령 한 번으로 설치합니다.
+**DeepSeek Harness를 한국어로, 휴대폰에서도.**<br>한국어 언어팩을 비롯한 플러그인 18개를 명령 한 번으로 설치합니다.
 
 <p>
-  <a href="https://github.com/LYNGMN/dsh-korean/actions/workflows/check.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/LYNGMN/dsh-korean/check.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=check"></a>
-  <a href="https://github.com/LYNGMN/dsh-korean/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/LYNGMN/dsh-korean?style=flat-square&logo=github&color=3F77D8"></a>
-  <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/LYNGMN/dsh-korean?style=flat-square&color=3D94EE"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/actions/workflows/check.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/dsh-korean/dsh-korean/check.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=check"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/dsh-korean/dsh-korean?style=flat-square&logo=github&color=3F77D8"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/dsh-korean/dsh-korean?style=flat-square&color=3D94EE"></a>
   <img alt="macOS" src="https://img.shields.io/badge/platform-macOS-000000?style=flat-square&logo=apple&logoColor=white">
   <a href="https://nodejs.org"><img alt="Node.js" src="https://img.shields.io/badge/node-%E2%89%A522.15-339933?style=flat-square&logo=nodedotjs&logoColor=white"></a>
   <a href="CHANGELOG.md"><img alt="DeepSeek Harness" src="https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.3-3F77D8?style=flat-square"></a>
 </p>
 <p>
-  <a href="https://github.com/LYNGMN/dsh-korean/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/LYNGMN/dsh-korean?style=flat-square&logo=github&color=f5c518"></a>
-  <a href="https://github.com/LYNGMN/dsh-korean/forks"><img alt="forks" src="https://img.shields.io/github/forks/LYNGMN/dsh-korean?style=flat-square&logo=github"></a>
-  <a href="https://github.com/LYNGMN/dsh-korean/issues"><img alt="issues" src="https://img.shields.io/github/issues/LYNGMN/dsh-korean?style=flat-square&logo=github"></a>
-  <a href="https://github.com/LYNGMN/dsh-korean/pulls"><img alt="pull requests" src="https://img.shields.io/github/issues-pr/LYNGMN/dsh-korean?style=flat-square&logo=github"></a>
-  <a href="https://github.com/LYNGMN/dsh-korean/commits/main"><img alt="last commit" src="https://img.shields.io/github/last-commit/LYNGMN/dsh-korean?style=flat-square&logo=git&logoColor=white"></a>
-  <a href="https://github.com/LYNGMN/dsh-korean/graphs/contributors"><img alt="contributors" src="https://img.shields.io/github/contributors/LYNGMN/dsh-korean?style=flat-square"></a>
-  <a href="https://github.com/LYNGMN/dsh-korean/pulls"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-3D94EE?style=flat-square"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/dsh-korean/dsh-korean?style=flat-square&logo=github&color=f5c518"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/forks"><img alt="forks" src="https://img.shields.io/github/forks/dsh-korean/dsh-korean?style=flat-square&logo=github"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/issues"><img alt="issues" src="https://img.shields.io/github/issues/dsh-korean/dsh-korean?style=flat-square&logo=github"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/pulls"><img alt="pull requests" src="https://img.shields.io/github/issues-pr/dsh-korean/dsh-korean?style=flat-square&logo=github"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/commits/main"><img alt="last commit" src="https://img.shields.io/github/last-commit/dsh-korean/dsh-korean?style=flat-square&logo=git&logoColor=white"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/graphs/contributors"><img alt="contributors" src="https://img.shields.io/github/contributors/dsh-korean/dsh-korean?style=flat-square"></a>
+  <a href="https://github.com/dsh-korean/dsh-korean/pulls"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-3D94EE?style=flat-square"></a>
 </p>
 
 **한국어** · [English](README.en.md)
@@ -30,9 +30,9 @@
 
 </div>
 
-DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다. 한국어 언어팩을 비롯해 LYNGMN이 만든 플러그인 13개가 들어 있고, 명령 한 번으로 모두 설치합니다. DeepSeek 공식 키트가 아닙니다.
+DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다. 한국어 언어팩을 비롯해 이영민이 만든 플러그인 18개가 들어 있고, 명령 한 번으로 모두 설치합니다. DeepSeek 공식 키트가 아닙니다.
 
-플러그인 이름은 모두 `@lyngmn/dsh-<이름>`입니다. DSH 플러그인 화면에 플러그인마다 카드가 생기고, 하나씩 켜고 끌 수 있습니다.
+플러그인 이름은 모두 `@dsh-korean/<이름>`입니다. DSH 플러그인 화면에 플러그인마다 카드가 생기고, 하나씩 켜고 끌 수 있습니다.
 
 ## 플러그인
 
@@ -51,8 +51,8 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 </tr>
 <tr>
 <td align="center"><img src="plugins/workspace-move/icon.svg" width="40" height="40" alt=""></td>
-<td nowrap><strong>작업공간 대화 옮기기</strong></td>
-<td>대화를 다른 작업공간으로 옮기거나, 필요 없는 대화를 삭제해요. 옮길 때는 기록·제목·세션 id를 그대로 가져가고, 삭제한 기록은 휴지통으로 보내요.</td>
+<td nowrap><strong>작업 공간 옮기기</strong></td>
+<td>대화를 다른 작업 공간으로 옮기거나, 필요 없는 대화를 삭제해요. 옮길 때는 기록·제목·세션 id를 그대로 가져가고, 삭제한 기록은 휴지통으로 보내요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/subagent-tree/icon.svg" width="40" height="40" alt=""></td>
@@ -60,52 +60,72 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <td>사이드바에서 하위 에이전트를 부모 세션 아래에 묶어 보여 줘요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/plan-view/icon.svg" width="40" height="40" alt=""></td>
+<td align="center"><img src="plugins/view-plan/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>계획 보기</strong></td>
 <td>대화 보기 방식에 '계획' 탭을 더해 할 일 목록과 제출된 계획을 한 화면에 띄워 둬요. 멈춘 계획은 단추 하나로 이어서 진행해요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/git-stage/icon.svg" width="40" height="40" alt=""></td>
+<td align="center"><img src="plugins/view-stages/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>작업 단계</strong></td>
 <td>대화 보기 방식에 '작업 단계' 탭을 더해 작업실 만들기부터 배포까지 Git 작업이 어디쯤인지, 다음에 무엇을 승인해야 하는지 보여 줘요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/code-map/icon.svg" width="40" height="40" alt=""></td>
+<td align="center"><img src="plugins/view-code-map/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>코드 지도</strong></td>
-<td>작업 단계 옆에서 관련 코드와 변경 뒤 함께 확인할 곳을 보여 주고, 지도가 읽지 못한 범위도 알려 줘요. Codebase Memory 실행 파일이 필요해요. <a href="plugins/code-map/README.md">설치 안내</a></td>
+<td>작업 단계 옆에서 관련 코드와 변경 뒤 함께 확인할 곳을 보여 주고, 지도가 읽지 못한 범위도 알려 줘요. Codebase Memory 실행 파일이 필요해요. <a href="plugins/view-code-map/README.md">설치 안내</a></td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/search/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>검색</strong></td>
-<td>Exa·Brave·네이버·카카오를 비롯한 여러 웹검색 엔진과, 정한 순서로 차례로 쓰는 자동 엔진(<code>auto</code>), 엔진 고르기 창이 있는 <code>/search</code> 명령을 더해요. 엔진별 키·순서·결과 수는 플러그인 페이지에서 정해요.<br>이번 검색만 바꾸려면 <code>/search naver 30 서울 날씨</code>나 <code>/search exa max 서울 날씨</code>처럼 써요.<br>키 없이: You.com·Parallel·Keenable·Tavily·Firecrawl·Bing<br>키 필요: Exa·Brave·네이버·카카오·TinyFish·Jina<br>묶음: 한국(네이버+카카오) <code>/search ko</code>·<code>ko-group</code>·<code>ko-seq</code><br>예전 Brave Search·Exa Search·검색 자동 전환을 합쳤어요. <code>/brave</code>·<code>/exa</code>와 <code>brave_search</code>·<code>exa_search</code>는 그대로 써요.</td>
+<td>Exa·Brave·네이버·카카오를 비롯한 여러 웹검색 엔진과, 정한 순서로 차례로 쓰는 자동 엔진(<code>auto</code>), <code>/</code> 메뉴의 검색 묶음(<code>/search</code>·<code>/exa</code>·<code>/brave</code>), 입력창 옆 대화별 검색 단추(엔진 고르기·검색 끄기)를 더해요. 엔진별 키·순서·결과 수는 플러그인 페이지에서 정해요.<br>이번 검색만 바꾸려면 <code>/search naver 30 서울 날씨</code>나 <code>/search exa max 서울 날씨</code>처럼 써요.<br>키 없이: You.com·Parallel·Keenable·Tavily·Firecrawl·Bing<br>키 필요: Exa·Brave·네이버·카카오·TinyFish·Jina<br>묶음: 한국(네이버+카카오) <code>/search ko</code>·<code>ko-group</code>·<code>ko-seq</code><br>예전 Brave Search·Exa Search·검색 자동 전환을 합쳤어요. <code>/brave</code>·<code>/exa</code>와 <code>brave_search</code>·<code>exa_search</code>는 그대로 써요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/agy-commands/icon.svg" width="40" height="40" alt=""></td>
+<td align="center"><img src="plugins/commands-agy/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>Antigravity 명령</strong></td>
-<td>계획·목표·인터뷰·부스트·팀워크용 <code>/agy</code> 명령이에요.</td>
+<td>계획·목표·인터뷰·부스트·팀워크·학습·디버깅·코드 리뷰·딥 에이전트용 <code>/agy</code> 명령이에요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/enter-keys/icon.svg" width="40" height="40" alt=""></td>
-<td nowrap><strong>엔터 키 설정</strong></td>
+<td align="center"><img src="plugins/input-enter-keys/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>엔터 키</strong></td>
 <td>입력창에서 엔터 키를 누르면 바로 보낼지 줄을 바꿀지 골라요. 한글을 치다가 누른 엔터 키도 한 번에 처리해요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/skill-hints/icon.svg" width="40" height="40" alt=""></td>
+<td align="center"><img src="plugins/input-skill-hints/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>스킬 힌트</strong></td>
-<td>입력창에 /스킬을 치면 뒤에 회색 입력 안내를 보여 주고, 스킬 메뉴 설명을 DSH 언어에 맞춰요.</td>
+<td>입력창에 <code>/스킬</code>을 치면 뒤에 회색 입력 안내와 Tab 옵션 채우기를 보여 주고, 스킬 메뉴 설명을 DSH 언어에 맞추며, AI도 부를 수 있는 스킬에 "AI 호출 가능"과 한국어 요약을 표시해요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/footnote-hover/icon.svg" width="40" height="40" alt=""></td>
-<td nowrap><strong>각주 미리보기</strong></td>
-<td>각주 번호에 마우스를 올리면 내용을 미리 보여 줘요.</td>
+<td align="center"><img src="plugins/render-markdown/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>마크다운</strong></td>
+<td>각주 미리 보기·본문 돌아가기, Mermaid 코드 블록 다이어그램 그리기, 마크다운 미리 보기의 절대 경로 바로가기를 한곳에서 켜고 꺼요. txt·md·코드·CSV 같은 파일 미리 보기에는 읽기 모드(원문·서식 전환)·전체 복사·다운로드·스크롤 버튼을 붙여요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/model-key-failover/icon.svg" width="40" height="40" alt=""></td>
+<td align="center"><img src="plugins/render-terminal/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>터미널 블록</strong></td>
+<td>채팅 답의 터미널 명령 코드 블록을 터미널 창 모양으로 보여 주고, 버튼 한 번으로 오른쪽 터미널을 열어 실행해요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/commands-gpsm/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>GPSM 명령</strong></td>
+<td><code>/</code> 메뉴에 GPSM 묶음을 더해요. 리뷰·테스트·디자인 같은 역할을 고르면 안내문이 칩으로 들어가고, 상황에 맞는 gstack·pstack·superpowers·matt 스킬을 추천해요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/workspace-sort/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>작업 공간 정렬</strong></td>
+<td>작업 공간 우클릭 메뉴에 '정렬 기준'을 더해요. 폴더마다 마지막 업데이트·생성 날짜·이름·사용자 지정 순서와 내림차순·오름차순을 따로 골라요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/approval-rules/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>승인 규칙</strong></td>
+<td>한 번 승인한 명령을 계속 허용하고 읽기 전용 조회는 묻지 않고 통과시켜요. 삭제·병합·배포·비밀값은 항상 물어봐요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/model-spare-keys/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>모델 예비 키</strong></td>
 <td>쓰던 API 키가 막히면 예비 키로 넘어가요.</td>
 </tr>
 <tr>
-<td align="center"><img src="plugins/auto-review-resilience/icon.svg" width="40" height="40" alt=""></td>
+<td align="center"><img src="plugins/auto-review-recovery/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>자동 검토 복구</strong></td>
 <td>자동 검토가 레이트 리밋으로 실패하면 다시 시도하고, 그래도 안 되면 직접 승인을 물어요.</td>
 </tr>
@@ -119,7 +139,7 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 DSH, Claude Code, Codex 같은 AI 도구에 아래 글을 그대로 붙여 넣습니다. AI가 단계마다 할 일을 먼저 말하고, 허락이 필요한 곳에서는 묻습니다.
 
 ```text
-https://raw.githubusercontent.com/LYNGMN/dsh-korean/main/docs/install-with-ai.md 를 읽고, 그 안내대로 한국어 DSH 키트를 설치해 줘. 단계마다 무엇을 하는지 먼저 말해 주고, 허락이 필요한 곳에서는 물어봐 줘.
+https://raw.githubusercontent.com/dsh-korean/dsh-korean/main/docs/install-with-ai.md 를 읽고, 그 안내대로 한국어 DSH 키트를 설치해 줘. 단계마다 무엇을 하는지 먼저 말해 주고, 허락이 필요한 곳에서는 물어봐 줘.
 ```
 
 휴대폰에서도 쓰려면 끝에 한 줄을 더합니다.
@@ -135,7 +155,7 @@ AI가 따르는 절차는 [AI 설치 안내서](docs/install-with-ai.md)에 있�
 터미널에서 차례로 실행합니다.
 
 ```bash
-git clone https://github.com/LYNGMN/dsh-korean.git ~/dsh-korean
+git clone https://github.com/dsh-korean/dsh-korean.git ~/dsh-korean
 ```
 
 ```bash
@@ -173,7 +193,7 @@ cd ~/dsh-korean
 ### 1. 받기
 
 ```bash
-git clone https://github.com/LYNGMN/dsh-korean.git ~/dsh-korean
+git clone https://github.com/dsh-korean/dsh-korean.git ~/dsh-korean
 ```
 
 다른 곳에 받아도 됩니다. 설치는 이 폴더를 가리키는 연결이라, 폴더를 지우거나 옮기면 플러그인이 사라집니다. 받은 자리에 그대로 둡니다.
@@ -198,7 +218,7 @@ cd ~/dsh-korean && ./install.sh --dry-run
 
 ### 4. 확인
 
-DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 13개가 아이콘과 한국어 제목으로 보이면 설치된 것입니다. 화면이 한국어가 아니면 **설정 → 일반 → 언어**에서 한국어를 고릅니다.
+DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 18개가 아이콘과 한국어 제목으로 보이면 설치된 것입니다. 화면이 한국어가 아니면 **설정 → 일반 → 언어**에서 한국어를 고릅니다.
 
 ### 하나만 설치하기
 
@@ -233,13 +253,13 @@ cd ~/dsh-korean && ./install.sh --remove
 ## 문제 해결
 
 | 증상 | 할 일 |
-|---|---|
+| --- | --- |
 | 카드가 안 보인다 | 플러그인 화면에서 새로 고침을 누르거나 DSH를 완전히 껐다 켭니다. |
 | `npm을 찾지 못했어요` | Node.js를 설치한 뒤 `./install.sh`를 다시 실행합니다. |
 | 휴대폰 주소가 열리지 않는다 | [Cloudflare 안내서](plugins/handheld/docs/setup-cloudflare.md)의 "잘 됐는지 확인하기"를 봅니다. |
 | iPhone에서 알림 버튼이 없다 | Safari 탭이 아니라 홈 화면 아이콘으로 엽니다. |
 
-해결되지 않으면 [이슈](https://github.com/LYNGMN/dsh-korean/issues)에 증상과 DSH 판을 적어 주세요. 토큰·이메일·주소 같은 개인 값은 적지 않습니다.
+해결되지 않으면 [이슈](https://github.com/dsh-korean/dsh-korean/issues)에 증상과 DSH 판을 적어 주세요. 토큰·이메일·주소 같은 개인 값은 적지 않습니다.
 
 ## 만드는 사람을 위해
 
@@ -248,19 +268,32 @@ cd ~/dsh-korean && ./install.sh --remove
 - 전체 시험: `npm install && npm test`
 - 번역 검사: `npm run check`
 
+## 만든이
+
+**이영민** (LYNGMN)
+
+| 어디 | 주소 |
+|---|---|
+| GitHub | [github.com/LYNGMN](https://github.com/LYNGMN) |
+| X | [@LYNGMN](https://x.com/LYNGMN) |
+| Bluesky | [@dev.youngmin.kr](https://bsky.app/profile/dev.youngmin.kr) |
+| Discord | 커뮤니티를 준비하고 있어요. 열면 여기에 초대 링크를 둘게요. |
+
 ## 기여자
 
-<a href="https://github.com/LYNGMN/dsh-korean/graphs/contributors"><img src="https://contrib.rocks/image?repo=LYNGMN/dsh-korean" alt="기여자 목록"></a>
+<a href="https://github.com/dsh-korean/dsh-korean/graphs/contributors"><img src="https://contrib.rocks/image?repo=dsh-korean/dsh-korean" alt="기여자 목록"></a>
 
 ## 스타 추이
 
-<a href="https://star-history.com/#LYNGMN/dsh-korean&Date">
+<a href="https://star-history.com/#dsh-korean/dsh-korean&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=LYNGMN/dsh-korean&type=Date&theme=dark">
-    <img alt="스타 추이 그래프" src="https://api.star-history.com/svg?repos=LYNGMN/dsh-korean&type=Date" width="600">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dsh-korean/dsh-korean&type=Date&theme=dark">
+    <img alt="스타 추이 그래프" src="https://api.star-history.com/svg?repos=dsh-korean/dsh-korean&type=Date" width="600">
   </picture>
 </a>
 
 ## 라이선스
 
 MIT. 플러그인마다 자기 `LICENSE`·`NOTICE`가 있으면 그것을 따릅니다.
+
+가져다 쓴 글꼴·아이콘·라이브러리(Pretendard, Lucide, Git 로고, Mermaid 등)는 원래 만든 사람의 저작권과 라이선스를 그대로 따릅니다. 출처는 각 플러그인의 `NOTICE`, 아이콘 SVG 주석, 빌드 파일 머리말에 적혀 있습니다.

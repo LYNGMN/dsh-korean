@@ -4,8 +4,6 @@
 const OUTPUT_LIMIT = 4_000
 const INPUT_LIMIT = 2_000
 const DIFF_TEXT_LIMIT = 20_000
-/** Ceiling of the on-demand "show all" read; a result longer than this is cut again and says so. */
-export const FULL_OUTPUT_LIMIT = 1_000_000
 
 /** Host bookkeeping a phone never shows. */
 const SILENT = new Set([
@@ -55,15 +53,23 @@ function capDiff(d) {
   }
 }
 
-/**
- * The whole text of one tool result (up to FULL_OUTPUT_LIMIT), for the phone's "show all" button.
- * @param {{type?: string, data?: any}} event
- * @returns {{output: string, truncated: boolean} | null} null when the event is not a tool result
- */
-export function fullOutputOf(event) {
-  if (event?.type !== 'tool/result') return null
-  const out = cap(textParts(event.data?.message?.content), FULL_OUTPUT_LIMIT)
-  return { output: out.text, truncated: out.truncated }
+/** Submitted plan and last checklist have their own rows in the gateway history. */
+export function planItemOf({ type, seq, time, data }) {
+  if (type === 'todo/write' && Array.isArray(data?.todos)) {
+    const todos = data.todos.filter((item) => typeof item?.content === 'string' && typeof item.status === 'string')
+      .map(({ content, status }) => ({ content, status }))
+    return { kind: 'checklist', seq, time, todos }
+  }
+  if ((type === 'tool/call' || type === 'tool/ptc-dispatch-start' || type === 'tool/ptc-dispatch') && data?.name === 'exit_plan_mode') {
+    const markdown = parseArgs(data.arguments)?.plan
+    if (typeof markdown === 'string' && markdown.trim()) return { kind: 'plan', seq, time, markdown }
+  }
+  return null
+}
+
+export function modelChoiceOf(value) {
+  if (typeof value?.provider !== 'string' || typeof value?.model !== 'string' || !value.provider || !value.model) return null
+  return { provider: value.provider, model: value.model }
 }
 
 /**
@@ -74,12 +80,15 @@ export function normalizeEvent(event) {
   const { type, seq, time } = event
   const data = event.data ?? {}
   if (SILENT.has(type)) return null
+  const plan = planItemOf(event)
+  if (plan && type !== 'tool/call') return plan
   const base = { seq, time }
 
   switch (type) {
     case 'user/message': {
       if (data.source?.kind !== 'user') return null
-      return { ...base, kind: 'user', text: textParts(data.content), images: (data.content ?? []).filter((p) => p?.type === 'image').length }
+      const requestId = typeof data.source.rpcId === 'string' ? data.source.rpcId : undefined
+      return { ...base, kind: 'user', ...(requestId ? { requestId } : {}), text: textParts(data.content), images: (data.content ?? []).filter((p) => p?.type === 'image').length }
     }
     case 'assistant/message': {
       const content = data.message?.content
@@ -92,6 +101,7 @@ export function normalizeEvent(event) {
     case 'tool/call': {
       const args = parseArgs(data.arguments)
       const item = { ...base, kind: 'tool', callId: data.callId, name: data.name, title: toolTitle(data.name, args) }
+      if (plan) item.plan = plan
       const input = toolInput(data.name, args)
       if (input) item.input = cap(input, INPUT_LIMIT).text
       if (data.name === 'write' && typeof args.file_path === 'string' && typeof args.content === 'string') {
@@ -162,6 +172,25 @@ export class StreamAssembler {
     return { type: 'update', attemptId: frame.attemptId, text: state.text, reasoning: state.reasoning, tool: state.tool }
   }
 
+  seed(attempt) {
+    this.reset()
+    if (!attempt?.attemptId || !Array.isArray(attempt.stream)) return null
+    const { attemptId } = attempt
+    let update = null
+    for (const record of attempt.stream) {
+      let chunk
+      if (record?.type === 'chunk') chunk = record.chunk
+      else if (record?.type === 'text-chunks' || record?.type === 'reasoning-chunks') {
+        if (!Array.isArray(record.texts)) continue
+        chunk = { type: record.type === 'text-chunks' ? 'text-delta' : 'reasoning-delta', text: record.texts.join('') }
+      } else if (record?.type === 'tool-call-chunks') {
+        chunk = { type: 'tool-call-delta', name: record.name }
+      }
+      if (chunk) update = this.push({ type: 'chunk', attemptId, chunk }) ?? update
+    }
+    return update
+  }
+
   reset() {
     this.active.clear()
   }
@@ -175,6 +204,7 @@ export function summarizeSession(row) {
     title: typeof values.title === 'string' && values.title ? values.title : basename(row.cwd) || '새 세션',
     cwd: row.cwd ?? null,
     running: row.running === true,
+    blank: row.blank === true,
     updatedAt: row.updatedAt ?? 0,
     parentId: row.parentSessionId ?? null,
   }
@@ -234,36 +264,16 @@ export function workStateOf(projections) {
 }
 
 const SHELL_TOOLS = new Set(['bash', 'pwsh'])
-const EDIT_TOOLS = new Set(['edit', 'write'])
-// DSH's shell tool appends "[exit code: N]" to the result text when N is not 0.
-const EXIT_TAG = /exit code: (\d+)\]\s*$/
-
-function resultText(content) {
-  if (typeof content === 'string') return content
-  return Array.isArray(content) ? content.map((part) => (typeof part?.text === 'string' ? part.text : '')).join('\n') : ''
-}
-
-/** Whether a shell result succeeded: no error flag and no non-zero exit tag. Null when unknown. */
-export function resultOkOf(data) {
-  const message = data?.message ?? data
-  if (message?.isError === true) return false
-  const text = resultText(message?.content ?? data?.content ?? data?.output)
-  const tag = EXIT_TAG.exec(text)
-  if (tag) return tag[1] === '0'
-  return message?.isError === false || text !== '' ? true : null
-}
 
 /**
  * Shell commands a session ran and the folder each ran in (DSH puts the resolved folder in the
  * tool result's meta.cwd), oldest first. terminal_open counts as moving into its cwd.
- * ok says whether the result succeeded (null for background runs or no result), at is when it came back.
  * @param {Array<{event?: object}>} records session/events records
- * @returns {Array<{command: string, cwd: string|null, ok: boolean|null, at: number|null}>}
+ * @returns {Array<{command: string, cwd: string|null}>}
  */
 export function commandsOf(records) {
   const list = []
   const byCall = new Map()
-  const background = new Set()
   for (const record of Array.isArray(records) ? records : []) {
     const event = record?.event
     const data = event?.data ?? {}
@@ -271,36 +281,17 @@ export function commandsOf(records) {
       const args = parseArgs(data.arguments)
       const id = data.callId ?? data.subCallId
       if (SHELL_TOOLS.has(data.name) && typeof args.command === 'string') {
-        const item = { command: args.command, cwd: null, ok: null, at: null }
+        const item = { command: args.command, cwd: null }
         list.push(item)
         if (id) byCall.set(id, item)
-        if (id && args.run_in_background === true) background.add(id)
       } else if (data.name === 'terminal_open' && typeof args.cwd === 'string') {
-        list.push({ command: `cd ${JSON.stringify(args.cwd)}`, cwd: null, ok: null, at: null })
+        list.push({ command: `cd ${JSON.stringify(args.cwd)}`, cwd: null })
       }
     } else if (event?.type === 'tool/result' || event?.type === 'tool/ptc-dispatch') {
       const id = data.message?.toolCallId ?? data.subCallId
-      const item = id ? byCall.get(id) : undefined
-      if (item === undefined) continue
-      if (typeof data.meta?.cwd === 'string') item.cwd = data.meta.cwd
-      if (background.has(id)) continue
-      item.ok = resultOkOf(data)
-      item.at = typeof event.time === 'number' ? event.time : null
+      const cwd = data.meta?.cwd
+      if (id && typeof cwd === 'string' && byCall.has(id)) byCall.get(id).cwd = cwd
     }
-  }
-  return list
-}
-
-/** Files the agent changed (edit, write tools) and when, to tell whether tests ran after the last edit. */
-export function editsOf(records) {
-  const list = []
-  for (const record of Array.isArray(records) ? records : []) {
-    const event = record?.event
-    const data = event?.data ?? {}
-    if (event?.type !== 'tool/call' || !EDIT_TOOLS.has(data.name)) continue
-    const args = parseArgs(data.arguments)
-    const path = args.file_path ?? args.path
-    if (typeof path === 'string') list.push({ path, at: typeof event.time === 'number' ? event.time : null })
   }
   return list
 }

@@ -1,9 +1,9 @@
 {
-  "name": "@lyngmn/dsh-workspace-move",
+  "name": "@dsh-korean/workspace-move",
   "version": "0.1.0",
   "private": true,
   "description": "Moves a conversation to another workspace or deletes an unneeded one from the sidebar. Moves keep the title, history and session id; deletes send the record to the Trash. Not an official DeepSeek plugin.",
-  "author": "LYNGMN",
+  "author": "이영민 (https://github.com/LYNGMN)",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -31,7 +31,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LYNGMN/dsh-korean.git",
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
     "directory": "plugins/workspace-move"
   },
   "engines": {

@@ -1,7 +1,11 @@
+import { isAbsolute } from 'node:path'
+import { documentLink } from '../../shared/document-path.js'
+import { readDocument } from './document.js'
+import { DshError } from './errors.js'
 // Gateway operations expressed as DSH calls. Outside server/dsh/ nobody sees
 // DSH endpoint names, argument wrappers or event names.
 import { randomUUID } from 'node:crypto'
-import { commandsOf, editsOf, fullOutputOf, normalizeEvent, parseSubagentRef, StreamAssembler, subagentsOf, summarizeSession, workStateOf } from './normalize.js'
+import { commandsOf, modelChoiceOf, normalizeEvent, parseSubagentRef, planItemOf, StreamAssembler, subagentsOf, summarizeSession, workStateOf } from './normalize.js'
 
 const HISTORY_PAGE_MESSAGES = 20
 const WORK_HISTORY_MESSAGES = 30
@@ -20,6 +24,31 @@ function seqRange(records, through) {
   const seqs = (records ?? []).map((r) => r?.event?.seq).filter((n) => typeof n === 'number')
   if (seqs.length === 0) return null
   return { from: Math.min(...seqs), through: Math.max(through ?? -1, ...seqs) }
+}
+
+const workspaceView = (w) => ({ id: w.workspaceId, title: w.title, path: w.path, sessionIds: w.sessionIds ?? [] })
+
+function workspaceSnapshot(frame, snapshot) {
+  if (frame?.type === 'baseline' || frame?.type === 'replace') {
+    return { items: (frame.value.items ?? []).map(workspaceView) }
+  }
+  if (!snapshot) return null
+  const { items } = snapshot
+  switch (frame?.type) {
+    case 'upsert': {
+      const added = workspaceView(frame.workspace)
+      return { ...snapshot, items: items.some((w) => w.id === added.id) ? items.map((w) => w.id === added.id ? added : w) : [...items, added] }
+    }
+    case 'remove':
+      return { ...snapshot, items: items.filter((w) => w.id !== frame.workspaceId) }
+    case 'order': {
+      const order = new Map(frame.workspaceIds.map((id, index) => [id, index]))
+      const at = (w) => order.get(w.id) ?? Infinity
+      return { ...snapshot, items: [...items].sort((a, b) => at(a) - at(b)) }
+    }
+    default:
+      return snapshot
+  }
 }
 
 const optionLabels = (q) => (q.options ?? []).map((o) => (typeof o === 'string' ? o : o?.label)).filter(Boolean)
@@ -63,6 +92,19 @@ export function pendingFromWaterfall(frame, now = Date.now()) {
     return { ...base, kind: 'question', questions }
   }
   return null
+}
+
+function normalizeActivity(snapshot) {
+  return {
+    cursor: snapshot.cursor,
+    running: snapshot.running === true,
+    queue: (snapshot.queue ?? []).filter((item) => item.placement === 'queued' || item.placement === 'steering')
+      .map((item) => ({
+        id: item.id, requestId: item.rpcId, placement: item.placement,
+        text: item.content.filter((part) => part.type === 'text' && typeof part.text === 'string').map((part) => part.text).join(''),
+        attachments: item.content.filter((part) => part.type === 'image' || part.type === 'file').length,
+      })),
+  }
 }
 
 export class DshApi {
@@ -116,8 +158,7 @@ export class DshApi {
    * conversation reads its parent's folder and todos.
    * Also the shell commands of its recent history, so a folder holding many repositories can follow
    * the one the session worked in.
-   * And the files the agent edited, so a test run before the last edit does not count as verified.
-   * @returns {Promise<{sessionId: string, cwd: string|null, todos: Array<{content: string, status: string}>|null, commands: Array<{command: string, cwd: string|null, ok: boolean|null, at: number|null}>, edits: Array<{path: string, at: number|null}>}>}
+   * @returns {Promise<{sessionId: string, cwd: string|null, todos: Array<{content: string, status: string}>|null, commands: Array<{command: string, cwd: string|null}>}>}
    */
   async workState(sessionId) {
     const own = parseSubagentRef(sessionId)?.parentId ?? sessionId
@@ -125,7 +166,7 @@ export class DshApi {
       this.client.rpc('session/projections', { request: { sessionId: own } }).catch(() => null),
       this.client.rpc('session/events', { request: { address: sessionAddress(own), maxMessages: WORK_HISTORY_MESSAGES } }).catch(() => null),
     ])
-    return { sessionId: own, ...workStateOf(projections), commands: commandsOf(page?.records), edits: editsOf(page?.records) }
+    return { sessionId: own, ...workStateOf(projections), commands: commandsOf(page?.records) }
   }
 
   async listSessions() {
@@ -141,18 +182,72 @@ export class DshApi {
       cursor = result.nextCursor ?? result.cursor
       if (!cursor || (result.items ?? []).length === 0) break
     }
-    return rows.filter((r) => !r.blank)
+    return rows
   }
 
   async workspaces() {
     const stream = this.client.open('workspace/follow', {})
     try {
       const first = await stream.next()
-      const items = first.value?.type === 'baseline' ? first.value.value?.items ?? [] : []
-      return items.map((w) => ({ id: w.workspaceId, title: w.title, path: w.path, sessionIds: w.sessionIds ?? [] }))
+      return workspaceSnapshot(first.value, null)?.items ?? []
     } finally {
       stream.cancel()
     }
+  }
+
+  followWorkspaces(onChange) {
+    const stream = this.client.open('workspace/follow', {})
+    const done = (async () => {
+      let snapshot = null
+      for await (const frame of stream) {
+        const next = workspaceSnapshot(frame, snapshot)
+        if (next && next !== snapshot) onChange(next)
+        snapshot = next
+      }
+    })()
+    return { done, stop: () => stream.cancel() }
+  }
+
+  /** Read the latest plan and checklist even when both predate the visible history. */
+  async latestPlan(sessionId) {
+    const address = sessionAddress(sessionId)
+    let plan = null
+    let checklist = null
+    let beforeSeq
+    let throughSeq
+    while (!plan || !checklist) {
+      const page = await this.client.rpc('session/events', { request: { address, maxMessages: 100, beforeSeq, throughSeq } })
+      const records = page.records ?? []
+      for (let i = records.length - 1; i >= 0; i -= 1) {
+        if (!records[i]?.event) continue
+        const item = planItemOf(records[i].event)
+        if (item?.kind === 'plan') plan ??= item
+        if (item?.kind === 'checklist') checklist ??= item
+        if (plan && checklist) break
+      }
+      const range = seqRange(records)
+      if (!page.hasMore || !range || range.from <= 0 || range.from === beforeSeq) break
+      beforeSeq = range.from
+      throughSeq ??= page.cursor
+    }
+    return { plan, checklist }
+  }
+
+  async models(sessionId) {
+    const [catalog, projections] = await Promise.all([
+      this.client.rpc('session/modelCatalog', {}),
+      this.client.rpc('session/projections', { request: { sessionId } }),
+    ])
+    // Publish only ids and display names, never provider failures or configuration.
+    const groups = (catalog.groups ?? []).map(({ id, name, models }) => ({
+      id, name, models: models.map(({ id, name }) => ({ id, name })),
+    }))
+    return { groups, current: modelChoiceOf(projections.values?.modelSelection?.next ?? catalog.default) }
+  }
+
+  async selectModel(sessionId, provider, model) {
+    const result = await this.client.rpc('session/selectModel', { request: { sessionId, provider, model } })
+    return { current: modelChoiceOf(result.selected) }
   }
 
   /** Older items strictly before `beforeSeq` (or the newest page when omitted). */
@@ -161,21 +256,6 @@ export class DshApi {
     if (typeof beforeSeq === 'number') request.beforeSeq = beforeSeq
     const page = await this.client.rpc('session/events', { request })
     return { items: itemsOf(page.records), range: seqRange(page.records), hasMore: page.hasMore === true, cursor: page.cursor }
-  }
-
-  /**
-   * The whole text of the tool result at `seq` (the list view cuts results short).
-   * Reads the few events up to and including `seq`; widens the window once when it is not in the first page.
-   * @returns {Promise<{output: string, truncated: boolean} | null>} null when `seq` is not a tool result
-   */
-  async toolOutput(sessionId, seq) {
-    for (const maxMessages of [1, 4]) {
-      const page = await this.client.rpc('session/events', { request: { address: sessionAddress(sessionId), beforeSeq: seq + 1, maxMessages } })
-      const record = (page.records ?? []).find((r) => r?.event?.seq === seq)
-      if (record) return fullOutputOf(record.event)
-      if (page.hasMore !== true) break
-    }
-    return null
   }
 
   /**
@@ -196,6 +276,8 @@ export class DshApi {
         if (frame?.type === 'snapshot') {
           const range = seqRange(frame.records, frame.cursor) ?? { from: (frame.cursor ?? -1) + 1, through: frame.cursor ?? -1 }
           if (frame.hasMore !== true) range.from = 0
+          const initial = assembler.seed(frame.assistantStream?.activeAttempt)
+          if (initial) on.stream(initial)
           on.snapshot({ items: itemsOf(frame.records), range, hasMore: frame.hasMore === true })
         } else if (frame?.type === 'event' && frame.event) {
           on.item(normalizeEvent(frame.event), frame.event.seq)
@@ -207,6 +289,41 @@ export class DshApi {
       }
     })()
     return { done, stop: () => stream.cancel() }
+  }
+
+  async document(sessionId, cwd, href, addressId = sessionId) {
+    const target = documentLink(href, addressId)
+    let workingDirectory = null
+    if (target && !isAbsolute(target) && !href.startsWith('dsh-resource:')) {
+      const projections = await this.client.rpc('session/projections', { request: { sessionId } })
+      workingDirectory = workStateOf(projections).cwd
+    }
+    return readDocument(this.client, sessionId, cwd, target, workingDirectory)
+  }
+
+  async activity(sessionId) {
+    return normalizeActivity(await this.client.rpc('session/state', { request: { sessionId } }, { signal: AbortSignal.timeout(1500) }))
+  }
+
+  observeActivity(sessionId, publish) {
+    if (parseSubagentRef(sessionId)) return null
+    const stream = this.client.open('session/observeState', { request: { sessionId } })
+    const done = (async () => {
+      for await (const snapshot of stream) publish(normalizeActivity(snapshot))
+    })()
+    return { done, stop: () => stream.cancel() }
+  }
+
+  /**
+   * Edit, remove or steer one still-pending queue item (what Desktop's queue dock does).
+   * @param {{ kind: 'edit', text: string } | { kind: 'remove' } | { kind: 'steer' }} action
+   */
+  async updateQueue(sessionId, itemId, action) {
+    const wire = action.kind === 'edit' ? { kind: 'edit', content: [{ type: 'text', text: action.text }] } : { kind: action.kind }
+    const result = await this.client.rpc('session/updateQueue', { request: { sessionId, itemId, action: wire } })
+    // A business refusal may come back as a value instead of a thrown error; both reach the hub as an error with a code.
+    if (typeof result?.error?.code === 'string') throw new DshError(result.error.code, result.error.message ?? 'queue update refused')
+    return result
   }
 
   prompt(sessionId, text, { mode = 'queue', requestId = randomUUID(), timeZone } = {}) {
@@ -221,6 +338,10 @@ export class DshApi {
 
   createSession({ workspaceId, cwd }) {
     return this.client.rpc('session/create', { request: workspaceId ? { workspaceId } : { cwd } }).then((r) => r.sessionId)
+  }
+
+  forkSession(sessionId, atSeq) {
+    return this.client.rpc('session/fork', { request: { sessionId, atSeq } }).then((r) => r.sessionId)
   }
 
   /** @param {'allow' | 'reject'} decision */

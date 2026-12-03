@@ -7,6 +7,9 @@ import { basename, join, resolve } from 'node:path'
 
 const TIMEOUT_MS = 5000
 const PR_TTL_MS = 30_000
+const BASE_TTL_MS = 60_000
+const REPOS_TTL_MS = 10_000
+const MAX_PR_CACHE = 200
 const MAX_REPOS = 40
 const MAX_COMMITS = 20
 const MAX_PENDING = 30
@@ -261,19 +264,42 @@ export async function deployKindOf(topLevel) {
  */
 export function createGitReader({ run = runCommand, now = Date.now } = {}) {
   const prCache = new Map()
+  const baseCache = new Map()
+  const reposCache = new Map()
 
   const git = (cwd, ...args) => run('git', args, cwd)
 
   async function baseOf(cwd) {
+    const cached = baseCache.get(cwd)
+    if (cached && now() - cached.at < BASE_TTL_MS) return cached.value
     const head = await git(cwd, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD')
-    if (head.ok && head.out.trim().startsWith('origin/')) return head.out.trim().slice('origin/'.length)
-    for (const name of ['main', 'master']) {
-      const local = await git(cwd, 'show-ref', '--verify', '--quiet', `refs/heads/${name}`)
-      if (local.ok) return name
-      const remote = await git(cwd, 'show-ref', '--verify', '--quiet', `refs/remotes/origin/${name}`)
-      if (remote.ok) return name
+    let base = null
+    if (head.ok && head.out.trim().startsWith('origin/')) {
+      base = head.out.trim().slice('origin/'.length)
+    } else {
+      for (const name of ['main', 'master']) {
+        const [local, remote] = await Promise.all([
+          git(cwd, 'show-ref', '--verify', '--quiet', `refs/heads/${name}`),
+          git(cwd, 'show-ref', '--verify', '--quiet', `refs/remotes/origin/${name}`),
+        ])
+        if (local.ok || remote.ok) { base = name; break }
+      }
+      base ??= 'main'
     }
-    return 'main'
+    baseCache.delete(cwd)
+    baseCache.set(cwd, { at: now(), value: base })
+    if (baseCache.size > MAX_PR_CACHE) baseCache.delete(baseCache.keys().next().value)
+    return base
+  }
+
+  async function reposOf(cwd) {
+    const cached = reposCache.get(cwd)
+    if (cached && now() - cached.at < REPOS_TTL_MS) return cached.value
+    const value = await findRepos(cwd)
+    reposCache.delete(cwd)
+    reposCache.set(cwd, { at: now(), value })
+    if (reposCache.size > MAX_PR_CACHE) reposCache.delete(reposCache.keys().next().value)
+    return value
   }
 
   async function prOf(cwd, branch) {
@@ -282,7 +308,9 @@ export function createGitReader({ run = runCommand, now = Date.now } = {}) {
     if (cached && now() - cached.at < PR_TTL_MS) return cached.value
     const result = await run('gh', ['pr', 'view', branch, '--json', 'number,state,isDraft,url,mergeCommit,statusCheckRollup,reviewDecision'], cwd)
     const value = result.ok ? { pr: parsePr(result.out), prError: null } : { pr: null, prError: prErrorOf(result) }
+    prCache.delete(key)
     prCache.set(key, { at: now(), value })
+    if (prCache.size > MAX_PR_CACHE) prCache.delete(prCache.keys().next().value)
     return value
   }
 
@@ -299,7 +327,7 @@ export function createGitReader({ run = runCommand, now = Date.now } = {}) {
     const top = await git(cwd, 'rev-parse', '--show-toplevel')
     if (top.ok) return readRepo(cwd, top.out.trim(), { commands, edits })
 
-    const repos = await findRepos(cwd)
+    const repos = await reposOf(cwd)
     const picked = repos.find(item => item.name === pick)
     const touched = picked ? null : repoOfCommands(commands, cwd, repos.map(item => item.name))
     const chosen = picked ?? repos.find(item => item.name === touched) ?? repos[0]
@@ -318,51 +346,64 @@ export function createGitReader({ run = runCommand, now = Date.now } = {}) {
   }
 
   async function readRepo(cwd, topLevel, { commands = [], edits = [] } = {}) {
-
-    const status = parseStatus((await git(cwd, 'status', '--porcelain=v2', '--branch')).out)
-    const base = await baseOf(cwd)
-    const remoteBase = await git(cwd, 'show-ref', '--verify', '--quiet', `refs/remotes/origin/${base}`)
-    const baseRef = remoteBase.ok ? `origin/${base}` : base
+    const [statusResult, base, headResult, deploy] = await Promise.all([
+      git(cwd, 'status', '--porcelain=v2', '--branch'),
+      baseOf(cwd),
+      git(cwd, 'log', '-1', '--format=%ct', 'HEAD'),
+      deployKindOf(topLevel),
+    ])
+    const status = parseStatus(statusResult.out)
     const isBase = status.branch === base
+    const headTime = Number(headResult.out.trim()) * 1000 || null
+
+    const [remoteBase, prInfo] = await Promise.all([
+      git(cwd, 'show-ref', '--verify', '--quiet', `refs/remotes/origin/${base}`),
+      status.branch !== null && !isBase ? prOf(cwd, status.branch) : Promise.resolve({ pr: null, prError: null }),
+    ])
+    const { pr, prError } = prInfo
+    const baseRef = remoteBase.ok ? `origin/${base}` : base
     const aheadResult = await git(cwd, 'rev-list', '--count', `${baseRef}..HEAD`)
     const ahead = aheadResult.ok ? Number(aheadResult.out.trim()) || 0 : 0
-    const headTime = Number((await git(cwd, 'log', '-1', '--format=%ct', 'HEAD')).out.trim()) * 1000 || null
+
+    const target = pr?.mergeCommit ?? 'HEAD'
+    const wantTags = !(isBase && pr === null)
+    const tagPromise = wantTags
+      ? git(cwd, 'tag', '--contains', target, '--list', 'v*', '--sort=v:refname')
+      : Promise.resolve({ ok: false, out: '' })
 
     // 원본에 없는 저장 기록(제목)과 바뀐 파일 수: 공유·합치기 때 "이번에 올라가는 것".
     let commits = []
     let files = null
+    let hadCommits = ahead > 0
     if (ahead > 0) {
-      const log = await git(cwd, 'log', `--max-count=${MAX_COMMITS}`, '--format=%h%x09%s', `${baseRef}..HEAD`)
+      const [log, diffStat, tags] = await Promise.all([
+        git(cwd, 'log', `--max-count=${MAX_COMMITS}`, '--format=%h%x09%s', `${baseRef}..HEAD`),
+        git(cwd, 'diff', '--shortstat', `${baseRef}...HEAD`),
+        tagPromise,
+      ])
       if (log.ok) {
         commits = log.out.split('\n').filter(line => line !== '').map(line => {
           const [id, ...rest] = line.split('\t')
           return { id, subject: rest.join('\t').slice(0, 200) }
         })
       }
-      const stat = await git(cwd, 'diff', '--shortstat', `${baseRef}...HEAD`)
-      const changed = /(\d+) files? changed/.exec(stat.out)
-      if (stat.ok && changed) {
-        files = { changed: Number(changed[1]), added: Number(/(\d+) insertion/.exec(stat.out)?.[1] ?? 0), removed: Number(/(\d+) deletion/.exec(stat.out)?.[1] ?? 0) }
+      const changed = /(\d+) files? changed/.exec(diffStat.out)
+      if (diffStat.ok && changed) {
+        files = { changed: Number(changed[1]), added: Number(/(\d+) insertion/.exec(diffStat.out)?.[1] ?? 0), removed: Number(/(\d+) deletion/.exec(diffStat.out)?.[1] ?? 0) }
       }
-    }
-
-    let hadCommits = ahead > 0
-    if (!hadCommits && status.branch !== null && !isBase) {
-      const reflog = await git(cwd, 'log', '-g', '--format=%gs', `refs/heads/${status.branch}`)
+      var tag = tags.ok ? tags.out.split('\n').find(line => line.trim() !== '')?.trim() ?? null : null
+    } else {
+      const [reflog, tags] = await Promise.all([
+        status.branch !== null && !isBase ? git(cwd, 'log', '-g', '--format=%gs', `refs/heads/${status.branch}`) : Promise.resolve({ ok: false, out: '' }),
+        tagPromise,
+      ])
       hadCommits = reflog.ok && reflog.out.split('\n').some(line => line.startsWith('commit'))
+      var tag = tags.ok ? tags.out.split('\n').find(line => line.trim() !== '')?.trim() ?? null : null
     }
-
-    let pr = null
-    let prError = null
-    if (status.branch !== null && !isBase) ({ pr, prError } = await prOf(cwd, status.branch))
-
-    const target = pr?.mergeCommit ?? 'HEAD'
-    const tags = await git(cwd, 'tag', '--contains', target, '--list', 'v*', '--sort=v:refname')
-    const tag = tags.ok ? tags.out.split('\n').find(line => line.trim() !== '')?.trim() ?? null : null
 
     return {
       repo: true,
-      folder: topLevel.split('/').pop() ?? '',
+      folder: basename(topLevel),
       branch: status.branch,
       base,
       isBase,
@@ -379,7 +420,7 @@ export function createGitReader({ run = runCommand, now = Date.now } = {}) {
       prError,
       tag: isBase && pr === null ? null : tag,
       verify: verifyRunOf(commands, edits, topLevel),
-      deploy: await deployKindOf(topLevel),
+      deploy,
     }
   }
 

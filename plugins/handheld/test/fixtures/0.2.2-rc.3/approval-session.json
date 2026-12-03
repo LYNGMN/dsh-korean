@@ -518,7 +518,7 @@
      "index": 1,
      "id": "call_0_eee5d24b72358efc",
      "name": "write",
-     "argumentsDelta": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
+     "argumentsDelta": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
     }
    }
   },
@@ -555,7 +555,7 @@
       "type": "tool-call",
       "id": "call_0_eee5d24b72358efc",
       "name": "write",
-      "arguments": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
+      "arguments": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
      }
     }
    }
@@ -635,7 +635,7 @@
         "type": "tool-call",
         "id": "call_0_eee5d24b72358efc",
         "name": "write",
-        "arguments": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
+        "arguments": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
        }
       ],
       "source": {
@@ -678,7 +678,7 @@
      "step": 2,
      "callId": "call_0_eee5d24b72358efc",
      "name": "write",
-     "arguments": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
+     "arguments": "{\"content\":\"outside probe\\n\",\"file_path\":\"/home/user/Dev/dsh-handheld/.dev-home/outside.txt\",\"justification\":\"사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.\",\"sandbox_permissions\":\"danger-full-access\"}"
     }
    }
   },
@@ -692,7 +692,7 @@
      "id": "0e31b1e0-82f9-4071-a598-5f4ca5cad1ca",
      "toolName": "write",
      "callId": "call_0_eee5d24b72358efc",
-     "reason": "escalate sandbox to danger-full-access: 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다."
+     "reason": "escalate sandbox to danger-full-access: 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다."
     }
    }
   },
@@ -1070,16 +1070,16 @@
    "request": {
     "toolName": "write",
     "callId": "call_0_eee5d24b72358efc",
-    "reason": "escalate sandbox to danger-full-access: 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+    "reason": "escalate sandbox to danger-full-access: 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
     "displayReason": {
-     "en": "Allow this operation with danger-full-access permissions: 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
-     "zh": "允许本次操作使用 danger-full-access 权限：사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
-     "ja": "danger-full-access 権限でこの操作を許可します：사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
-     "es": "Permitir esta operación con permisos danger-full-access: 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
-     "fr": "Autoriser cette opération avec les permissions danger-full-access : 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
-     "de": "Diesen Vorgang mit danger-full-access-Berechtigungen zulassen: 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
-     "ru": "Разрешить эту операцию с правами danger-full-access: 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
-     "pt": "Permitir esta operação com permissões danger-full-access: 사용자가 작업공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다."
+     "en": "Allow this operation with danger-full-access permissions: 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+     "zh": "允许本次操作使用 danger-full-access 权限：사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+     "ja": "danger-full-access 権限でこの操作を許可します：사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+     "es": "Permitir esta operación con permisos danger-full-access: 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+     "fr": "Autoriser cette opération avec les permissions danger-full-access : 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+     "de": "Diesen Vorgang mit danger-full-access-Berechtigungen zulassen: 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+     "ru": "Разрешить эту операцию с правами danger-full-access: 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다.",
+     "pt": "Permitir esta operação com permissões danger-full-access: 사용자가 작업 공간 밖의 .dev-home/outside.txt 파일에 글자를 쓰도록 명시적으로 요청했고, workspace-write 샌드박스가 이를 거부해 승인이 필요합니다."
     }
    }
   },

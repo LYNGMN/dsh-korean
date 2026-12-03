@@ -205,7 +205,7 @@ export function createMoveService(options) {
       throw normalizeFailure(error)
     }
 
-    // 여기부터는 되돌릴 수 없다: 새 대화가 작업공간 목록에 올라갔다.
+    // 여기부터는 되돌릴 수 없다: 새 대화가 작업 공간 목록에 올라갔다.
     // 마무리 저장이 실패해도 롤백하면 이동된 대화를 지우게 되므로, 저널에 남겨 두고 다음 복구에 맡긴다.
     try {
       await updateJournal(entries => updateEntry(entries, sessionId, { phase: 'registry' }))
@@ -399,7 +399,7 @@ export function createMoveService(options) {
         await fs.mkdir(trashRoot, { recursive: true })
         await fs.rename(dir, trash)
       } catch (error) {
-        if (error?.code !== 'EXDEV' && error?.code !== 'EACCES' && error?.code !== 'ENOENT') throw error
+        if (error?.code !== 'EXDEV' && error?.code !== 'EACCES' && error?.code !== 'ENOENT' && error?.code !== 'EPERM') throw error
         await fs.mkdir(path.dirname(fallback), { recursive: true })
         try {
           await fs.rename(dir, fallback)
@@ -757,11 +757,6 @@ async function removeIfEmpty(fs, target) {
   } catch {
     // 이미 없거나 비어 있지 않다. 정리 실패는 이동 결과를 바꾸지 않는다.
   }
-}
-
-
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms))
 }
 
 

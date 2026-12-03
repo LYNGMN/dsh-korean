@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Work Stages",
+    "description": "Adds a Work Stages tab to the conversation views that shows where the session's Git work stands, from branch to deploy, and what needs your approval next.\n\nNot an official Git or DeepSeek plugin."
+  }
+}

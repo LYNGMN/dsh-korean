@@ -7,8 +7,9 @@
 #   ./install.sh --profile web   다른 프로필에 넣는다(기본 desktop)
 #   ./install.sh --yes           다른 이름으로 깔린 같은 플러그인을 묻지 않고 뺀다
 #
-# 같은 플러그인이 다른 이름(@local/korean, 폴더 이름을 바꾸기 전 @lyngmn/dsh-brave-search 등)으로 깔려 있으면 둘이 겹치므로,
-# 그 이름을 먼저 빼도 되는지 묻는다. 플러그인 설정·키는 플러그인 id로 저장돼 있어 그대로 남는다.
+# 같은 플러그인이 다른 이름(@local/korean, 단체로 옮기기 전 @lyngmn/dsh-korean, 폴더 이름을 바꾸기 전 이름 등)으로
+# 깔려 있으면 둘이 겹치므로, 그 이름을 먼저 빼도 되는지 묻는다. 플러그인 설정·키는 플러그인 id로 저장돼 있어 그대로 남고,
+# 프로필 설정 파일(cordis.patch.yml)에 적힌 옛 패키지 이름은 빼기 전에 새 이름으로 고친다(고치기 전 백업을 남김).
 # 플러그인이 쓰는 npm 패키지(dependencies)가 아직 없으면 넣기 전에 npm install --omit=dev로 받는다.
 set -euo pipefail
 
@@ -40,6 +41,9 @@ find_dsh() {
 }
 DSH="$(find_dsh)"
 PROFILE_JSON="${DSH_HOME:-$HOME/.dsh}/profiles/$PROFILE/package.json"
+PROFILE_PATCH="${DSH_HOME:-$HOME/.dsh}/profiles/$PROFILE/cordis.patch.yml"
+SCOPE="@dsh-korean"
+LEGACY="@lyngmn/dsh-"
 NODE="$(command -v node || echo "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/bin/node")"
 
 run() {
@@ -74,7 +78,7 @@ for dir in "$KIT"/plugins/*/; do
   folder="$(basename "$dir")"
   FOLDERS+=("$folder")
   DIRS+=("${dir%/}")
-  NAMES+=("@lyngmn/dsh-$folder")
+  NAMES+=("$SCOPE/$folder")
   SPECS+=("link:${dir%/}")
 done
 if [ ${#NAMES[@]} -eq 0 ]; then
@@ -88,9 +92,22 @@ has() { printf '%s\n' "$INSTALLED" | grep -qxF "$1"; }
 # 폴더 이름을 바꾸거나 합친 플러그인의 예전 폴더 이름들(공백으로 나눔).
 # search-free는 무료만이 아니라서 search로 바꿈. search-brave·search-exa·search-fallback은
 # 2026-11-18 search로 합침(그 전 이름은 brave-search·exa-search).
+# 2026-12-03 비슷한 종류끼리 앞에 종류를 붙임(view-·render-·input-·commands-).
+# 2026-12-03 패키지 앞부분을 @lyngmn/dsh-에서 GitHub 단체 이름 @dsh-korean/으로 바꿈(옛 이름은 LEGACY).
 previous_folders() {
   case "$1" in
     search) echo search-free search-brave search-exa search-fallback brave-search exa-search ;;
+    render-markdown) echo markdown footnote-hover mermaid path-links ;;
+    render-terminal) echo terminal-run ;;
+    commands-gpsm) echo gpsm gps ;;
+    commands-agy) echo agy-commands ;;
+    view-plan) echo plan-view ;;
+    view-stages) echo git-stage ;;
+    view-code-map) echo code-map ;;
+    input-enter-keys) echo enter-keys ;;
+    input-skill-hints) echo skill-hints ;;
+    auto-review-recovery) echo auto-review-resilience ;;
+    model-spare-keys) echo model-key-failover ;;
   esac
 }
 
@@ -99,7 +116,10 @@ if [ "$MODE" = remove ]; then
   for name in "${NAMES[@]}"; do has "$name" && TARGETS+=("$name"); done
   # 합치기 전 이름으로 남은 같은 플러그인도 함께 뺀다(예: search-brave).
   for folder in "${FOLDERS[@]}"; do
-    for previous in $(previous_folders "$folder"); do has "@lyngmn/dsh-$previous" && TARGETS+=("@lyngmn/dsh-$previous"); done
+    has "$LEGACY$folder" && TARGETS+=("$LEGACY$folder")
+    for previous in $(previous_folders "$folder"); do
+      for old in "$LEGACY$previous" "$SCOPE/$previous"; do has "$old" && TARGETS+=("$old"); done
+    done
   done
   if [ ${#TARGETS[@]} -eq 0 ]; then
     echo "프로필 '$PROFILE'에 키트 플러그인이 없어요."
@@ -144,19 +164,61 @@ if [ -n "${MISSING// /}" ]; then
   fi
 fi
 
-# 같은 플러그인의 다른 이름: @local/<폴더>, dsh-<폴더>, 예전 폴더마다 세 이름
+# 같은 플러그인의 다른 이름: @local/<폴더>, dsh-<폴더>, @lyngmn/dsh-<폴더>, 예전 폴더마다 네 이름.
+# RENAMES에는 "옛 이름 새 이름" 줄을 모아 프로필 설정 파일을 고칠 때 쓴다.
 OLD=()
-for folder in "${FOLDERS[@]}"; do
-  candidates=("@local/$folder" "dsh-$folder")
+RENAMES=""
+for i in "${!FOLDERS[@]}"; do
+  folder="${FOLDERS[$i]}"
+  candidates=("@local/$folder" "dsh-$folder" "$LEGACY$folder")
   for previous in $(previous_folders "$folder"); do
-    candidates+=("@lyngmn/dsh-$previous" "@local/$previous" "dsh-$previous")
+    candidates+=("$LEGACY$previous" "$SCOPE/$previous" "@local/$previous" "dsh-$previous")
   done
-  for old in "${candidates[@]}"; do has "$old" && OLD+=("$old"); done
+  for old in "${candidates[@]}"; do
+    RENAMES+="$old ${NAMES[$i]}"$'\n'
+    has "$old" && OLD+=("$old")
+  done
 done
+
+# 프로필 설정 파일에서 옛 패키지 이름이 적힌 name: 줄을 찾아(check) 새 이름으로 고친다(write). 고친 줄을 한 줄씩 알린다.
+patch_names() {
+  local changes
+  changes="$(RENAMES="$RENAMES" "$NODE" -e '
+const fs = require("node:fs")
+const file = process.argv[1]
+const map = new Map(process.env.RENAMES.trim().split("\n").map((line) => line.split(" ")))
+const lines = fs.readFileSync(file, "utf8").split("\n")
+const changed = []
+const next = lines.map((line) => {
+  const m = line.match(/^(\s*-?\s*name:\s*)(["\x27]?)([^"\x27\s]+)\2(\s*)$/)
+  if (!m || !map.has(m[3])) return line
+  changed.push(`${m[3]} → ${map.get(m[3])}`)
+  return `${m[1]}${m[2]}${map.get(m[3])}${m[2]}${m[4]}`
+})
+if (changed.length && process.argv[2] === "write") fs.writeFileSync(file, next.join("\n"))
+console.log(changed.join("\n"))' "$PROFILE_PATCH" "$1")"
+  printf '%s' "$changes"
+}
+
+migrate_patch() {
+  [ -f "$PROFILE_PATCH" ] || return 0
+  local changes
+  changes="$(patch_names check)"
+  [ -n "$changes" ] || return 0
+  echo "프로필 설정 파일의 옛 패키지 이름을 새 이름으로 고칠게요(설정 값은 그대로예요):"
+  printf '%s\n' "$changes" | sed 's/^/  - /'
+  [ "$DRY" = 1 ] && return 0
+  cp "$PROFILE_PATCH" "$PROFILE_PATCH.bak-kit-$STAMP"
+  patch_names write >/dev/null
+  echo "  고치기 전 파일은 $PROFILE_PATCH.bak-kit-$STAMP 에 남겼어요."
+}
+STAMP="$(date +%Y%m%d-%H%M%S)"
+
 if [ ${#OLD[@]} -gt 0 ]; then
   echo "다른 이름으로 깔린 같은 플러그인이 있어요: ${OLD[*]}"
-  echo "그대로 두면 새 이름과 겹쳐요. 키는 그대로 남지만, 예전 항목의 설정은 새 플러그인으로 옮겨지지 않아요."
+  echo "그대로 두면 새 이름과 겹쳐요. 키와 설정은 플러그인 id로 이어져 그대로 남아요."
   if ask "그 플러그인을 먼저 뺄까요?"; then
+    migrate_patch
     run remove "${OLD[@]}"
   else
     echo "그대로 두면 겹쳐서 설치를 멈출게요." >&2

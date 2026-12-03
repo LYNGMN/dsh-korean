@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Terminal Blocks",
+    "description": "Shows shell code blocks in chat answers as a terminal window, and opens the terminal on the right to run the command with one button.\n\nNot an official DeepSeek plugin."
+  }
+}

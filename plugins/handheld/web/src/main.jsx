@@ -7,6 +7,7 @@ import { state, update, useStore } from './store.js'
 import { startPrefs, syncNotificationLang } from './lib/prefs.js'
 import { focusHeading, storageGet, useRoute } from './lib/util.js'
 import { ConnectionBanner, Toasts } from './components/Chrome.jsx'
+import { DocumentSheet } from './components/DocumentSheet.jsx'
 import { DiffSheet } from './components/DiffSheet.jsx'
 import { PendingSheet } from './components/PendingSheet.jsx'
 import { Chat } from './screens/Chat.jsx'
@@ -17,13 +18,15 @@ state.openPending = null
 // A request kept on screen for a moment after it was answered (the approval seal).
 state.heldPending = null
 state.openDiff = null
+state.openDocument = null
 
 function Overlays() {
-  const { pendingItem, diff } = useStore((s) => ({ pendingItem: s.pending.find((p) => p.id === s.openPending) ?? (s.heldPending?.id === s.openPending ? s.heldPending : null), diff: s.openDiff }))
+  const { pendingItem, diff, document } = useStore((s) => ({ pendingItem: s.pending.find((p) => p.id === s.openPending) ?? (s.heldPending?.id === s.openPending ? s.heldPending : null), diff: s.openDiff, document: s.openDocument }))
   return (
     <>
       {pendingItem ? <PendingSheet key={pendingItem.id} item={pendingItem} onClose={() => update((s) => { s.openPending = null })} /> : null}
       {diff ? <DiffSheet title={diff.title} files={diff.files} onClose={() => update((s) => { s.openDiff = null })} /> : null}
+      {document ? <DocumentSheet document={document} onClose={() => update((s) => { s.openDocument = null })} /> : null}
     </>
   )
 }

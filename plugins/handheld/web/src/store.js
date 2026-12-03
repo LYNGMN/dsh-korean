@@ -11,6 +11,8 @@ export const state = {
   upstream: 'connecting',
   sessions: [],
   sessionsLoaded: false,
+  workspaces: null,
+  workspaceBySession: new Map(),
   pending: [],
   /** @type {Record<string, Feed>} */
   feeds: {},
@@ -26,12 +28,14 @@ export const state = {
  * @property {boolean} synced          first items frame arrived
  * @property {boolean} hasMore         older history may exist
  * @property {boolean} loadingOlder
+ * @property {object | null} plan       newest submitted plan, independent of the message window
+ * @property {object | null} checklist  newest durable checklist
  * @property {{attemptId: string, text: string, reasoning: string, tool: string|null, ended: boolean} | null} stream
  */
 
 export function feedOf(sessionId) {
   if (!state.feeds[sessionId]) {
-    state.feeds[sessionId] = { items: [], lastSeq: null, synced: false, hasMore: true, loadingOlder: false, stream: null }
+    state.feeds[sessionId] = { items: [], lastSeq: null, synced: false, hasMore: true, loadingOlder: false, plan: null, checklist: null, stream: null, activity: null }
   }
   return state.feeds[sessionId]
 }
@@ -65,11 +69,23 @@ export function useStore(select) {
 /** Merge items into a feed, dropping duplicates by seq. */
 export function mergeItems(feed, items, { reset = false } = {}) {
   const bySeq = new Map((reset ? [] : feed.items).map((i) => [i.seq, i]))
-  for (const item of items) bySeq.set(item.seq, item)
+  for (const item of items) {
+    bySeq.set(item.seq, item)
+    const plan = item.kind === 'plan' ? item : item.plan
+    if (plan && plan.seq >= (feed.plan?.seq ?? -1)) feed.plan = plan
+    if (item.kind === 'checklist' && item.seq >= (feed.checklist?.seq ?? -1)) feed.checklist = item
+  }
   feed.items = [...bySeq.values()].sort((a, b) => a.seq - b.seq)
   const last = feed.items.at(-1)
   if (last && (feed.lastSeq === null || last.seq > feed.lastSeq || reset)) feed.lastSeq = last.seq
   if (reset && !last) feed.lastSeq = null
+}
+
+/** Drop copies whose durable user message has already arrived. */
+export function pendingMessages(feed) {
+  if (!feed.activity?.queue.length) return []
+  const committed = new Set(feed.items.filter((item) => item.kind === 'user' && item.requestId).map((item) => item.requestId))
+  return feed.activity.queue.filter((item) => !committed.has(item.requestId))
 }
 
 let toastId = 0

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Approval Rules",
+    "description": "Keeps allowing commands you approved and passes read-only checks without asking, while deletes, merges, deploys and secrets always ask.\n\nNot an official DeepSeek plugin."
+  }
+}

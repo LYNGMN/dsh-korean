@@ -1,0 +1,7 @@
+# Antigravity-style commands for DSH.
+# The browser half (client.js) adds the `/` menu's Antigravity group; the Host
+# half answers one route that turns a sent line into a /plan or /goal line or
+# the steering message. No dependency on the installation's @deepseek-ai packages.
+- insert:
+    - id: agy-commands
+      name: '@dsh-korean/commands-agy'

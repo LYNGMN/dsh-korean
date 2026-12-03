@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { backupStamp, decideRecovery, lastWorkingDirectory, needsDirectoryChange, ownerOf } from '../src/host/plan.js'
 
-test('소유 작업공간을 찾는다', () => {
+test('소유 작업 공간을 찾는다', () => {
   const a = { id: 'a', sessionIds: ['s1'] }
   const b = { id: 'b', sessionIds: ['s2'] }
   assert.equal(ownerOf([a, b], 's2'), b)

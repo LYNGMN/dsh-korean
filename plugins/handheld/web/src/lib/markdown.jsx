@@ -1,39 +1,14 @@
 // A small Markdown subset rendered straight to elements (never innerHTML):
-// fenced code, headings, lists, quotes, paragraphs, `code`, **bold**, *em*, links.
+// fenced code, headings, lists, quotes, tables, paragraphs, `code`, **bold**, *em*, links.
 
-import { toast } from '../store.js'
+import { copyText } from './copy.js'
 import { Icon } from '../components/Icon.jsx'
 import { t } from './i18n.js'
+import { tableCells, tableHeaderOf } from './markdown-table.js'
+import { update } from '../store.js'
+import { documentLink } from '../../../shared/document-path.js'
 
 const SAFE_LINK = /^https?:\/\//i
-
-// For browsers that refuse the clipboard API (older WebViews, some in-app browsers).
-function copyBySelection(text) {
-  const area = document.createElement('textarea')
-  area.value = text
-  area.setAttribute('readonly', '')
-  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'
-  // Inside an open sheet only the sheet can take focus.
-  const host = document.querySelector('dialog[open]') ?? document.body
-  host.append(area)
-  area.select()
-  const done = document.execCommand('copy')
-  area.remove()
-  return done
-}
-
-async function copyText(text, opener) {
-  let done = false
-  try {
-    await navigator.clipboard.writeText(text)
-    done = true
-  } catch {
-    done = copyBySelection(text)
-    opener?.focus({ preventScroll: true })
-  }
-  if (done) toast(t('copy.done'))
-  else toast(t('copy.failed'), { tone: 'error' })
-}
 
 function CodeBlock({ lang, code }) {
   const name = lang ? t('code.named', { lang }) : t('code.plain')
@@ -48,9 +23,9 @@ function CodeBlock({ lang, code }) {
   )
 }
 
-function inline(text, keyBase) {
+function inline(text, keyBase, sessionId) {
   const out = []
-  const pattern = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\([^)\s]+\))/g
+  const pattern = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\((?:<[^>\n]+>|[^)\n]+)\))/g
   let last = 0
   let match
   let n = 0
@@ -63,8 +38,16 @@ function inline(text, keyBase) {
     else if (match[3]) out.push(<em key={key}>{token.slice(1, -1)}</em>)
     else {
       const label = token.slice(1, token.indexOf(']'))
-      const href = token.slice(token.indexOf('(') + 1, -1)
-      out.push(SAFE_LINK.test(href) ? <a key={key} href={href} target="_blank" rel="noopener noreferrer">{label}</a> : `${label} (${href})`)
+      const href = token.slice(token.indexOf('](') + 2, -1).trim().replace(/^<([^>]+)>$/, '$1')
+      if (SAFE_LINK.test(href) && !/\s/.test(href)) {
+        out.push(<a key={key} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)
+      } else if (sessionId && documentLink(href, sessionId)) {
+        out.push(<button key={key} type="button" class="md-document-link" onClick={() => update((s) => {
+          s.openDocument = { sessionId, href, label }
+        })}>{label}</button>)
+      } else {
+        out.push(label + ' (' + href + ')')
+      }
     }
     last = match.index + token.length
   }
@@ -72,11 +55,11 @@ function inline(text, keyBase) {
   return out
 }
 
-function withBreaks(lines, keyBase) {
-  return lines.flatMap((line, i) => (i === 0 ? inline(line, `${keyBase}-${String(i)}`) : [<br key={`${keyBase}-br-${String(i)}`} />, ...inline(line, `${keyBase}-${String(i)}`)]))
-}
+const startsBlock = (line) => /^\s*(?:\x60{3}|#{1,4}\s|>|(?:[-*+]|\d+[.)])\s+)/.test(line)
 
-export function Markdown({ text }) {
+export function Markdown({ text, sessionId }) {
+  const renderInline = (line, key) => inline(line, key, sessionId)
+  const withBreaks = (lines, key) => lines.flatMap((line, i) => [i > 0 ? <br key={i} /> : null, ...renderInline(line, key + '-' + i)])
   const lines = (text ?? '').replace(/\r\n/g, '\n').split('\n')
   const blocks = []
   let i = 0
@@ -94,7 +77,7 @@ export function Markdown({ text }) {
     }
     const heading = /^(#{1,4})\s+(.*)$/.exec(line)
     if (heading) {
-      blocks.push(<p key={key} class={`md-h md-h${String(heading[1].length)}`} role="heading" aria-level={Math.min(6, heading[1].length + 2)}>{inline(heading[2], key)}</p>)
+      blocks.push(<p key={key} class={`md-h md-h${String(heading[1].length)}`} role="heading" aria-level={Math.min(6, heading[1].length + 2)}>{renderInline(heading[2], key)}</p>)
       i += 1
       continue
     }
@@ -105,7 +88,7 @@ export function Markdown({ text }) {
         entries.push(lines[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ''))
         i += 1
       }
-      const items = entries.map((entry, n) => <li key={`${key}-${String(n)}`}>{inline(entry, `${key}-${String(n)}`)}</li>)
+      const items = entries.map((entry, n) => <li key={`${key}-${String(n)}`}>{renderInline(entry, `${key}-${String(n)}`)}</li>)
       blocks.push(ordered ? <ol key={key}>{items}</ol> : <ul key={key}>{items}</ul>)
       continue
     }
@@ -115,12 +98,36 @@ export function Markdown({ text }) {
       blocks.push(<blockquote key={key}>{withBreaks(quoted, key)}</blockquote>)
       continue
     }
+    const header = tableHeaderOf(line, lines[i + 1])
+    if (header) {
+      const rows = []
+      i += 2
+      while (i < lines.length && lines[i].trim() && !startsBlock(lines[i]) && !tableHeaderOf(lines[i], lines[i + 1])) {
+        rows.push(tableCells(lines[i]) ?? [lines[i].trim()])
+        i += 1
+      }
+      blocks.push(
+        <div key={key} class="md-table-scroll" role="group" aria-label={t('md.table')} tabIndex={0}>
+          <table>
+            <thead><tr>{header.cells.map((cell, col) => (
+              <th key={col} scope="col" style={{ textAlign: header.align[col] }}>{renderInline(cell, col)}</th>
+            ))}</tr></thead>
+            <tbody>{rows.map((row, index) => (
+              <tr key={index}>{header.cells.map((_, col) => (
+                <td key={col} style={{ textAlign: header.align[col] }}>{renderInline(row[col] ?? '', col)}</td>
+              ))}</tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )
+      continue
+    }
     if (line.trim() === '') {
       i += 1
       continue
     }
     const para = []
-    while (i < lines.length && lines[i].trim() !== '' && !/^\s*```/.test(lines[i]) && !/^(#{1,4})\s/.test(lines[i]) && !/^\s*([-*+]|\d+[.)])\s+/.test(lines[i]) && !/^>/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() !== '' && !tableHeaderOf(lines[i], lines[i + 1]) && !/^\s*```/.test(lines[i]) && !/^(#{1,4})\s/.test(lines[i]) && !/^\s*([-*+]|\d+[.)])\s+/.test(lines[i]) && !/^>/.test(lines[i])) {
       para.push(lines[i++])
     }
     blocks.push(<p key={key}>{withBreaks(para, key)}</p>)

@@ -1,0 +1,15 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Lucide "lightbulb" (ISC License, https://lucide.dev/icons/lightbulb). -->
+  <!-- 광학 보정(2026-12-03): 보이는 크기를 빈틈을 메운 넓이·잉크 폭·높이·가장 멀리 뻗은 길이를 함께 본 값(√(√(넓이×폭·높이)×가장 긴 쪽))으로 재어 키트 기준(19.96px)에 맞추고, 어느 방향이든 22px 키라인 안에 두었다(48px 칸 여백 13px 이상). 0.999배로 놓고 선 굵기는 보정 전과 같게 보이도록 되돌렸다. 보정 전 1.10 → 0.95, 잉크 14.00×22.00px, 눈에 보이는 중심 어긋남 0.00·0.00px. -->
+  <g transform="translate(18 18.59) scale(0.999) translate(-12 -12)" stroke="url(#dsh-input-skill-hints-icon)" stroke-width="2.004" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+    <path d="M9 18h6" />
+    <path d="M10 22h4" />
+  </g>
+  <defs>
+    <linearGradient id="dsh-input-skill-hints-icon" x1="6" y1="2" x2="18" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3D94EE" />
+      <stop offset="1" stop-color="#3F77D8" />
+    </linearGradient>
+  </defs>
+</svg>

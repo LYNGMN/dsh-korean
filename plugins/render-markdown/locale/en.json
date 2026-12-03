@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Markdown",
+    "description": "Improves how markdown looks and works: previews footnotes on hover and jumps between text and notes, draws Mermaid diagrams in DSH theme colors, turns absolute paths in the markdown preview into links with a Finder button, renders markdown/md code blocks in chat with formatting applied, adds top/bottom scroll buttons to /plan and markdown documents, and adds reading view (raw or formatted), copy-all, download, and scroll buttons to text, markdown, code, and CSV file previews such as .txt and .md. Configure each feature on the plugin page.\n\nNot an official DeepSeek plugin."
+  }
+}
