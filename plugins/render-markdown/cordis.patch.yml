@@ -1,0 +1,10 @@
+# Markdown bundle for DSH (@dsh-korean/render-markdown).
+# Combines four markdown display helpers in one plugin card:
+#   - Footnote preview and back-to-text pill jumps (chat answers & markdown preview)
+#   - Mermaid diagram cards in chat answers (mermaid / mmd code blocks)
+#   - Absolute path links + Finder reveal buttons in the markdown preview
+#   - Formatted markdown cards in chat answers (markdown / md code blocks)
+# Each helper can be turned on or off individually on the plugin detail page.
+- insert:
+    - id: markdown
+      name: '@dsh-korean/render-markdown'
