@@ -1,0 +1,5 @@
+{
+  "name": "dsh-korean-index",
+  "private": true,
+  "description": "Static DSH plugin index for the Korean DSH kit. `cf deploy dist` names the assets-only Worker after this package."
+}

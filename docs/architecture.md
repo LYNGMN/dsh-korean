@@ -10,6 +10,9 @@ DSH 플러그인 여러 개를 저장소 하나에 모은 키트입니다. 플�
 ├─ package.json            npm workspaces(plugins/*), 루트 test·build·check
 ├─ test/                   키트 공통 규칙 시험, install.sh 시험
 ├─ docs/install-with-ai.md AI 도구가 따르는 설치·휴대폰 설정 절차
+├─ docs/plugin-index.md   DSH 둘러보기 인덱스를 만들고 Cloudflare에 올리는 법
+├─ scripts/build-index.mjs GitHub origin/main 기준으로 둘러보기 인덱스를 만든다
+├─ market/                 인덱스 설정(index.config.json)과 Worker 이름(package.json). dist/는 만든 결과(커밋 안 함)
 ├─ docs/logo.svg           README 머리의 키트 로고(태극 물결을 얹은 고래)
 ├─ README.md, README.en.md 사용자 안내(한국어·영어)
 └─ plugins/<폴더>/          플러그인 하나 = npm 패키지 @lyngmn/dsh-<폴더>
@@ -36,12 +39,16 @@ DSH 플러그인 여러 개를 저장소 하나에 모은 키트입니다. 플�
 3. 플러그인 `dependencies`가 키트 폴더에서 찾아지지 않으면 키트 루트에서 `npm install --omit=dev`로 받습니다. `link:` 연결은 연결한 폴더의 의존성을 받지 않기 때문입니다. 이미 있으면 건너뛰어 개발용 패키지를 지우지 않습니다.
 4. `dsh plugin --profile <프로필> add link:<절대 경로>…`로 모든 플러그인을 한 번에 연결합니다. `dsh plugin`은 인자를 프로필 폴더의 pnpm에 넘깁니다.
 
-## 4. 경계
+## 4. 둘러보기 인덱스
+
+`install.sh` 말고도 DSH 둘러보기에서 설치할 수 있게, `scripts/build-index.mjs`가 GitHub `origin/main`의 `plugins/*`를 DSH 인덱스(format 1) 하나로 묶습니다. 버전마다 저장소 커밋과 `plugins/<폴더>`를 적어, 설치 버튼이 그 커밋의 폴더만 GitHub에서 받습니다. 만든이(`@dsh-korean`)·분류·뺄 플러그인은 `market/index.config.json`이 정하고, 결과 `market/dist`는 Cloudflare `dsh-korean` 계정의 정적 자산 전용 Worker `dsh-korean-index`로 올립니다. 자세한 내용은 [plugin-index.md](plugin-index.md)에 있습니다.
+
+## 5. 경계
 
 - DSH 앱 파일은 읽기만 합니다.
-- 프로필은 사용자가 `install.sh`를 실행하거나 DSH 화면에서 바꿀 때만 바뀝니다. 에이전트가 프로필 파일을 손으로 고치지 않습니다.
+- 프로필은 사용자가 `install.sh`를 실행하거나 DSH 화면(둘러보기 설치 포함)에서 바꿀 때만 바뀝니다. 에이전트가 프로필 파일을 손으로 고치지 않습니다.
 - 플러그인 사이에 공용 코드 패키지를 두지 않습니다. 같은 코드가 필요하면 각 플러그인에 둡니다(한 플러그인을 고쳐도 다른 플러그인이 흔들리지 않게).
 
-## 5. 고치는 때
+## 6. 고치는 때
 
 책임·경계·이름 규칙을 바꾸는 변경은 같은 커밋에서 이 문서를 고칩니다.

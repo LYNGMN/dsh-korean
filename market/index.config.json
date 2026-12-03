@@ -1,0 +1,46 @@
+{
+  "title": {
+    "en": "Korean DSH Kit",
+    "ko": "한국어 DSH 키트"
+  },
+  "description": {
+    "en": "DSH plugins from the Korean DSH kit by @dsh-korean. Not official DeepSeek plugins.",
+    "ko": "@dsh-korean이 만든 한국어 DSH 키트 플러그인이에요. DeepSeek 공식 플러그인이 아니에요."
+  },
+  "author": "@dsh-korean",
+  "repository": "https://github.com/LYNGMN/dsh-korean",
+  "branch": "main",
+  "maxVersions": 5,
+  "exclude": ["footnote-hover"],
+  "categories": {
+    "interface": { "en": "Interface & experience", "ko": "화면·사용감" },
+    "session": { "en": "Sessions & messages", "ko": "세션·메시지" },
+    "workflow": { "en": "Workflow & automation", "ko": "작업 흐름·자동화" },
+    "dev": { "en": "Development & operations", "ko": "개발·운영" },
+    "agent": { "en": "Skills & agents", "ko": "스킬·에이전트" },
+    "model": { "en": "Models & inference", "ko": "모델·추론" },
+    "tools": { "en": "Tools & capabilities", "ko": "도구·기능" },
+    "integration": { "en": "Integrations & connections", "ko": "연동·연결" }
+  },
+  "plugins": {
+    "korean": "interface",
+    "enter-keys": "interface",
+    "command-keys": "interface",
+    "markdown": "interface",
+    "subagent-tree": "session",
+    "workspace-move": "session",
+    "workspace-sort": "session",
+    "plan-view": "workflow",
+    "approval-rules": "workflow",
+    "auto-review-resilience": "workflow",
+    "git-stage": "dev",
+    "code-map": "dev",
+    "agy-commands": "agent",
+    "skill-hints": "agent",
+    "model-key-failover": "model",
+    "search": "tools",
+    "terminal-run": "tools",
+    "tool-arg-hints": "tools",
+    "handheld": "integration"
+  }
+}

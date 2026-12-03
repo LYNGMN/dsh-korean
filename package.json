@@ -13,7 +13,9 @@
     "test": "node --test test/*.test.mjs && npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "check": "npm run check --workspace plugins/korean",
-    "sync": "node scripts/sync-copies.mjs"
+    "sync": "node scripts/sync-copies.mjs",
+    "index:build": "node scripts/build-index.mjs",
+    "index:deploy": "node scripts/build-index.mjs && cd market && CLOUDFLARE_ACCOUNT_ID=183e6f6d2b0c817060745b7029d26553 cf deploy dist --profile dsh-korean --message \"$(git rev-parse --short origin/main)\""
   },
   "engines": {
     "node": ">=22.15"
