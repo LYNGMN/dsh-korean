@@ -26,15 +26,19 @@ const PARSE = { query: 'q', count: 8, keyed: false }
 function register(config = {}, credentials = {}) {
   const providers = []
   const tools = []
-  const commands = []
   const ctx = {
     get: (name) => (name === 'credentials' ? { resolve: async (ref) => (credentials[ref] ? { value: credentials[ref] } : undefined) } : undefined),
     web: { registerSearchProvider: (p) => providers.push(p) },
-    tools: { register: (tool) => tools.push(tool) },
-    commands: { register: (command) => commands.push(command) }
+    tools: { register: (tool) => tools.push(tool) }
   }
-  apply(ctx, config)
-  return { providers, tools, commands }
+  const { routes } = apply(ctx, config)
+  return { providers, tools, routes }
+}
+
+/** The search lines the composer's Search group offers (GET /api/dsh-search/menu). */
+async function menuCommands(routes, sessionId = 's1') {
+  const response = await routes.menu(new Request(`http://host/api/dsh-search/menu?sessionId=${sessionId}`))
+  return (await response.json()).commands
 }
 
 /** One registered provider by id. */
@@ -55,8 +59,8 @@ function stubFetch(t, respond) {
 
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } })
 
-test('apply registers every engine, the automatic and the Korean one, the legacy orders, the tools and the commands', () => {
-  const { providers, tools, commands } = register()
+test('apply registers every engine, the automatic and the Korean one, the legacy orders, the tools and the search lines', async () => {
+  const { providers, tools, routes } = register()
   assert.deepEqual(providers.map((p) => p.id), [...PROVIDER_IDS, 'auto', 'korea', 'exa-brave', 'brave-exa', 'exa-brave-free', 'free-only', 'exa-brave-auto'])
   for (const p of providers) {
     assert.equal(p.available(), true)
@@ -67,7 +71,7 @@ test('apply registers every engine, the automatic and the Korean one, the legacy
   assert.deepEqual(tools.map((tool) => tool.name), ['engine_search', 'exa_search', 'brave_search'])
   assert.deepEqual(tools[0].parameters.properties.engine.enum, ['auto', 'korea', 'korea-group', 'korea-seq', ...PROVIDER_IDS])
   assert.equal(tools[1].parameters.properties.engine, undefined)
-  assert.deepEqual(commands.map((command) => command.name), ['search', 'exa', 'brave'])
+  assert.deepEqual(await menuCommands(routes), ['search', 'exa', 'brave'])
 })
 
 test('the providers list in the config limits what is registered and the automatic order follows it', () => {
@@ -79,15 +83,15 @@ test('the providers list in the config limits what is registered and the automat
   assert.deepEqual(normalizeSettings({ providers: ['bing', 'naver'], providersKnown: PROVIDER_IDS }).autoOrder(), ['naver', 'bing'])
 })
 
-test('a providers list saved before Exa and Brave existed still registers them, unless providersKnown says it was left out', () => {
+test('a providers list saved before Exa and Brave existed still registers them, unless providersKnown says it was left out', async () => {
   const legacy = ['you', 'parallel', 'keenable', 'tavily', 'tinyfish', 'jina', 'firecrawl', 'naver', 'kakao', 'bing']
   // The desktop profile kept the 1.1 list after the card saved its order (2026-11-18).
   assert.deepEqual(normalizeSettings({ providers: legacy }).providers, PROVIDER_IDS)
   assert.deepEqual(normalizeSettings({ providers: legacy, autoOrder: legacy }).autoOrder(), PROVIDER_IDS)
-  const { providers, tools, commands } = register({ providers: legacy })
+  const { providers, tools, routes } = register({ providers: legacy })
   assert.ok(providers.some((p) => p.id === 'exa') && providers.some((p) => p.id === 'brave'))
   assert.deepEqual(tools.map((tool) => tool.name), ['engine_search', 'exa_search', 'brave_search'])
-  assert.deepEqual(commands.map((command) => command.name), ['search', 'exa', 'brave'])
+  assert.deepEqual(await menuCommands(routes), ['search', 'exa', 'brave'])
   // Written with every engine known: Exa left out stays out.
   assert.deepEqual(normalizeSettings({ providers: ['brave', 'naver'], providersKnown: PROVIDER_IDS }).providers, ['brave', 'naver'])
   assert.deepEqual(normalizeSettings({ providers: [] }).providers, [])
@@ -275,7 +279,7 @@ test('the search uses a stored key when there is one and the keyless tier otherw
   await provider('tavily', { counts: { tavily: 3 } }).search({ query: 'q', maxResults: 15 })
   assert.equal(calls[0].init.headers['x-tavily-access-mode'], 'keyless')
   assert.equal(JSON.parse(calls[0].init.body).max_results, 3)
-  assert.equal(calls[0].init.headers['user-agent'], 'dsh-search/1.2.0')
+  assert.equal(calls[0].init.headers['user-agent'], 'dsh-search/1.3.0')
 
   await provider('tavily', {}, { TAVILY_API_KEY: 'secret-tavily' }).search({ query: 'q' })
   assert.equal(calls[1].init.headers.authorization, 'Bearer secret-tavily')
@@ -512,8 +516,7 @@ test('the legacy order names follow web.searchProvider: only the picked one, or 
       ...describe(value),
       on: (name, listener) => { if (name === 'settings/document-updated') listeners.push(listener) },
       web: { registerSearchProvider: (p) => found.push(p.id) },
-      tools: { register() {} },
-      commands: { register() {} }
+      tools: { register() {} }
     }, {})
     return { found, onUpdate }
   }
@@ -664,12 +667,11 @@ test('the automatic engine gives each engine only the time left in its budget', 
   assert.deepEqual(limits, [['you', 50000], ['bing', 20000]])
 })
 
-test('names an older bundle still registers are skipped one by one, and the rest still loads', () => {
+test('names an older bundle still registers are skipped one by one, and the rest still loads', async () => {
   const warnings = []
   const existing = new Map([['brave', { id: 'brave' }], ['exa-brave', { id: 'exa-brave' }]])
   const registered = []
   const tools = []
-  const commands = []
   const ctx = {
     get: () => undefined,
     logger: () => ({ warn: (line) => warnings.push(line) }),
@@ -677,13 +679,13 @@ test('names an older bundle still registers are skipped one by one, and the rest
       searchProviders: existing,
       registerSearchProvider: (p) => { if (existing.has(p.id)) throw new Error('duplicate'); existing.set(p.id, p); registered.push(p.id) }
     },
-    tools: { register: (tool) => { if (tool.name === 'brave_search') throw new Error('tool "brave_search" is already registered'); tools.push(tool.name) } },
-    commands: { register: (command) => { if (command.name === 'brave') throw new Error('command "brave" is already registered'); commands.push(command.name) } }
+    tools: { register: (tool) => { if (tool.name === 'brave_search') throw new Error('tool "brave_search" is already registered'); tools.push(tool.name) } }
   }
-  apply(ctx, {})
+  const { routes } = apply(ctx, {})
   assert.ok(!registered.includes('brave') && !registered.includes('exa-brave'))
   assert.ok(registered.includes('exa') && registered.includes('auto') && registered.includes('brave-exa'))
   assert.deepEqual(tools, ['engine_search', 'exa_search'])
-  assert.deepEqual(commands, ['search', 'exa'])
-  assert.equal(warnings.length, 4, warnings.join('\n'))
+  // No `/brave` line without its tool.
+  assert.deepEqual(await menuCommands(routes), ['search', 'exa'])
+  assert.equal(warnings.length, 3, warnings.join('\n'))
 })

@@ -1,8 +1,7 @@
-import { randomUUID } from 'node:crypto'
-import { createText, registerLocalized } from './host-locale.js'
 
 /**
- * The `engine_search` tool and the `/search <engine> <question>` command.
+ * The `engine_search` tool and what the `/search`, `/exa` and `/brave` lines of
+ * the composer's search group (client.js) send.
  *
  * `web_search` answers through whichever provider the profile picks. This
  * module lets the user choose an engine for one request (`/search naver …`,
@@ -17,8 +16,8 @@ import { createText, registerLocalized } from './host-locale.js'
  * raw shape `ctx.tools.register` accepts (JSON Schema subset, output.render).
  *
  * The tool's description, arguments and results are for the model and stay in
- * English. The slash command's description, hint and results are for the user
- * and follow the DSH language (host-locale.js).
+ * English. The command usage and the start notice are for the user and follow
+ * the DSH language (host-locale.js).
  */
 
 export const TOOL_NAME = 'engine_search'
@@ -109,10 +108,13 @@ export function parseToolArgs(args, engines) {
   }
   // `max_results` is accepted for agents used to web_search, then ignored: the
   // user sets how many results each engine returns on the plugin page.
+  // `objective` comes from agents used to search tools that take a goal next to
+  // the query (Parallel, Exa MCP). It only stands in for a missing query.
   for (const key of Object.keys(args)) {
-    if (!['query', 'max_results', 'engine', 'count'].includes(key)) violations.push(`"${key}" is not a known argument`)
+    if (!['query', 'max_results', 'objective', 'engine', 'count'].includes(key)) violations.push(`"${key}" is not a known argument`)
   }
-  const query = typeof args.query === 'string' ? args.query.trim() : ''
+  const objective = typeof args.objective === 'string' ? args.objective.trim() : ''
+  const query = typeof args.query === 'string' && args.query.trim() !== '' ? args.query.trim() : objective
   if (query === '') violations.push('"query" must be a non-empty string')
   let engine = DEFAULT_ENGINE
   if (args.engine !== undefined) {
@@ -196,14 +198,14 @@ export function createEngineSearchTool({ engines, lookup, grants, timeoutMs = 60
   return {
     name: TOOL_NAME,
     description:
-      'Search the web with the Search plugin engines. engine "auto" (the default) tries them in the order the user set; ' +
+      'Search the web with the Search plugin engines. Always write "query" first as a non-empty search string. engine "auto" (the default) tries them in the order the user set; ' +
       'engine "korea" searches Naver and Kakao together (pages both found first, each marked with its engines), "korea-group" lists them engine by engine, "korea-seq" uses Kakao only when Naver fails or finds nothing; any other engine searches that one only. ' +
       'The user sets how many results each engine returns; pass "count" only when a /search instruction names one. Use it when the user names an engine ' +
       `(for example through the /${COMMAND_NAME} command), or when web_search fails. Returns source URLs with snippets.`,
     parameters: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'One search query.' },
+        query: { type: 'string', description: 'Required non-empty search query; write this first.' },
         engine: { type: 'string', enum: engines, description: `Engine to use; "${DEFAULT_ENGINE}" picks automatically.` },
         count: { type: 'string', description: 'Only the count a /search instruction gives, such as "30" or "max". Otherwise leave it out.' }
       },
@@ -268,10 +270,26 @@ export function parseCommandInput(raw, engines) {
   return { engine, count, question: next.rest }
 }
 
-/** The steering text the command hands to the agent. */
-export function commandPrompt(question, engine, count, t = englishText) {
-  const key = count === undefined ? 'steerEngine' : 'steerEngineCount'
-  return `${question}\n\n${t(key, { tool: TOOL_NAME, engine, count })}`
+/** Tag around a search instruction, so the chat can show it as one chip. */
+export const SEARCH_MARK = 'dsh-search'
+
+const attr = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('\n', ' ')
+
+/**
+ * The message a search line sends: the instruction in a marked tag first, then
+ * the question. The chat folds the tag into a "Search · engine" chip.
+ * @param {string} question
+ * @param {string} instruction
+ * @param {{ command: string, engine: string, title: string, count?: number | 'max' }} meta
+ */
+export function wrapPrompt(question, instruction, { command, engine, title, count }) {
+  const attrs = [`command="${attr(command)}"`, `engine="${attr(engine)}"`, `title="${attr(title)}"`, ...(count === undefined ? [] : [`count="${attr(count)}"`])]
+  return `<${SEARCH_MARK} ${attrs.join(' ')}>${instruction}</${SEARCH_MARK}>\n${question}`
+}
+
+/** The search instruction of a `/search` line: engine_search with that engine (and count). */
+export function commandInstruction(engine, count, t = englishText) {
+  return t(count === undefined ? 'steerEngine' : 'steerEngineCount', { tool: TOOL_NAME, engine, count })
 }
 
 /**
@@ -282,37 +300,33 @@ function englishText(key, params) {
   return String(COMMAND_TEXT.en[key]).replace(/\{(\w+)\}/g, (_, name) => String(params?.[name] ?? ''))
 }
 
-/** User-facing text of the slash command, by DSH language. */
+/** User-facing text of the search lines (usage, start notice) and the search instruction, by DSH language. */
 export const COMMAND_TEXT = Object.freeze({
   en: {
-    description: 'Search the web with a chosen engine for this request only (/search auto, /search naver 30)',
-    hint: '<engine> [max|count] <question>',
     usage: 'Usage: /search <engine> [max|count] <question>. Engines: {engines}. A question that starts with a number 1–100 needs a count in front: /search naver 10 3 idiots.',
-    failed: '/search failed: {message}',
     searching: 'Searching with {engine}.',
     searchingCount: 'Searching with {engine}, up to {count} results.',
     searchingMax: 'Searching with {engine}, as many results as each engine allows.',
     searchingCapped: 'Searching with {engine}, at most {count} results (its maximum).',
     singleHint: '[max|count] <question>',
     singleUsage: 'Usage: /{command} [max|count] <question>',
-    singleFailed: '/{command} failed: {message}',
+    unknownCommand: 'Unknown search command /{command}.',
+    searchOff: 'Search is off in this chat. Turn it on with the search button under the composer, then send again.',
     steerEngine: '(Search instruction for this request: do the web searches with the {tool} tool, engine "{engine}", instead of web_search. You may still use web_fetch to read a result.)',
     steerEngineCount: '(Search instruction for this request: do the web searches with the {tool} tool, engine "{engine}" and count "{count}", instead of web_search. You may still use web_fetch to read a result.)',
     steerSingle: '(Search instruction for this request: do the web searches with the {tool} tool, instead of web_search. You may still use web_fetch to read a result.)',
     steerSingleCount: '(Search instruction for this request: do the web searches with the {tool} tool and count "{count}", instead of web_search. You may still use web_fetch to read a result.)'
   },
   ko: {
-    description: '이번 요청만 고른 엔진으로 웹검색해요(/search auto, /search naver 30)',
-    hint: '<엔진> [max|개수] <질문>',
     usage: '사용법: /search <엔진> [max|개수] <질문>. 엔진: {engines}. 1~100 숫자로 시작하는 질문은 앞에 개수를 하나 더 써요: /search naver 10 3 idiots',
-    failed: '/search 실패: {message}',
     searching: '{engine}로 검색해요.',
     searchingCount: '{engine}로 {count}개까지 검색해요.',
     searchingMax: '{engine}로 엔진마다 최대 개수로 검색해요.',
     searchingCapped: '{engine}로 최대 {count}개 검색해요.',
     singleHint: '[max|개수] <질문>',
     singleUsage: '사용법: /{command} [max|개수] <질문>',
-    singleFailed: '/{command} 실패: {message}',
+    unknownCommand: '/{command}는 모르는 검색 명령이에요.',
+    searchOff: '이 대화는 검색이 꺼져 있어요. 입력창 아래 검색 버튼으로 켠 뒤 다시 보내 주세요.',
     steerEngine: '(이번 요청 검색 안내: 웹 검색은 web_search 대신 {tool} 도구로 해 주세요. 엔진: "{engine}". 결과 페이지를 읽을 때는 web_fetch를 써도 돼요.)',
     steerEngineCount: '(이번 요청 검색 안내: 웹 검색은 web_search 대신 {tool} 도구로 해 주세요. 엔진: "{engine}", 개수: "{count}". 결과 페이지를 읽을 때는 web_fetch를 써도 돼요.)',
     steerSingle: '(이번 요청 검색 안내: 웹 검색은 web_search 대신 {tool} 도구로 해 주세요. 결과 페이지를 읽을 때는 web_fetch를 써도 돼요.)',
@@ -329,37 +343,6 @@ export function startText(t, engine, count, max) {
 }
 
 /**
- * Register `/search <engine> <question>`: it sends the question to the agent
- * with an instruction to search through `engine_search` and that engine for this
- * request only. The command is registered again when the DSH language changes.
- * @param {{ engines: string[], titles: Record<string, string>, grants?: ReturnType<typeof createCountGrants>, maxFor?: (engine: string) => number | undefined }} options
- */
-export function registerSearchCommand(ctx, { engines, titles, grants, maxFor = () => undefined }) {
-  const t = createText(ctx, COMMAND_TEXT)
-  return registerLocalized(ctx, (locale) => ctx.commands.register({
-    name: COMMAND_NAME,
-    description: t('description', undefined, locale),
-    input: { hint: t('hint', undefined, locale) },
-    handler: (invocation) => {
-      const { engine, count, question } = parseCommandInput(invocation?.rawInput, engines)
-      if (question === '') return { kind: 'error', text: t('usage', { engines: engines.map(shortEngineName).join(', ') }) }
-      try {
-        invocation.agent.steer(Object.freeze({
-          role: 'user',
-          id: randomUUID(),
-          content: Object.freeze([Object.freeze({ type: 'text', text: commandPrompt(question, engine, count, t) })]),
-          source: Object.freeze({ kind: 'user' })
-        }))
-      } catch (error) {
-        return { kind: 'error', text: t('failed', { message: error instanceof Error ? error.message : String(error) }) }
-      }
-      grants?.set(engine, count)
-      return { kind: 'success', text: startText(t, titles[engine] ?? engine, count, maxFor(engine)) }
-    }
-  }))
-}
-
-/**
  * A tool that searches one engine only, such as `brave_search` and
  * `exa_search`, which the earlier Brave and Exa bundles registered. Same
  * arguments as engine_search without `engine`.
@@ -373,7 +356,7 @@ export function createSingleEngineTool({ toolName, engine, title, provider, gran
     ...base,
     name: toolName,
     description:
-      `Search the web with ${title} only. Use it when the user asks for ${title} (for example through the /${command} command), ` +
+      `Search the web with ${title} only. Always write "query" first as a non-empty search string. Use it when the user asks for ${title} (for example through the /${command} command), ` +
       `or when web_search fails and this engine may still answer. The user sets how many results it returns; pass "count" only when a /${command} instruction names one. ` +
       'Returns source URLs with snippets.',
     parameters: { ...base.parameters, properties },
@@ -389,52 +372,41 @@ export function parseSingleInput(raw) {
   return count === undefined ? { question: text } : { count, question: first.rest }
 }
 
-/** The steering text `/brave` and `/exa` hand to the agent. */
-export function singlePrompt(question, toolName, count, t = englishText) {
-  const key = count === undefined ? 'steerSingle' : 'steerSingleCount'
-  return `${question}\n\n${t(key, { tool: toolName, count })}`
-}
-
-function localized(value, locale) {
-  if (typeof value === 'string') return value
-  return value?.[locale] ?? value?.en ?? ''
+/** The search instruction of an `/exa` or `/brave` line: that engine's own tool (and count). */
+export function singleInstruction(toolName, count, t = englishText) {
+  return t(count === undefined ? 'steerSingle' : 'steerSingleCount', { tool: toolName, count })
 }
 
 /**
- * Register `/<command> [max|count] <question>` for one engine (`/brave`, `/exa`).
- * A registration the Host refuses (the name is already taken, say by an older
- * bundle still installed) goes to `onError` instead of failing the whole bundle.
- * @param {{ commandName: string, toolName: string, engine: string, title: string, description: string | { en: string, ko?: string },
- *   grants?: ReturnType<typeof createCountGrants>, max?: number, onError?: (error: unknown) => void }} options
+ * Turn one search line into the message to send. `command` is `search` or one
+ * engine command (`exa`, `brave`); `rawInput` is what follows it. A line
+ * without a question gives the usage instead. A valid line also records its
+ * count, which the tools then follow for this search only.
+ * @param {{ command: string, rawInput: string, engines: string[], titles: Record<string, string>,
+ *   singles: Record<string, { toolName: string, engine: string, title: string, max?: number }>,
+ *   maxFor?: (engine: string) => number | undefined, grants?: ReturnType<typeof createCountGrants>, t: Function }} options
+ * @returns {{ ok: true, prompt: string, notice: string } | { ok: false, text: string }}
  */
-export function registerSingleEngineCommand(ctx, { commandName, toolName, engine, title, description, grants, max, onError }) {
-  const t = createText(ctx, COMMAND_TEXT)
-  return registerLocalized(ctx, (locale) => {
-    try {
-      return ctx.commands.register({
-        name: commandName,
-        description: localized(description, locale),
-        input: { hint: t('singleHint', undefined, locale) },
-        handler: (invocation) => {
-          const { count, question } = parseSingleInput(invocation?.rawInput)
-          if (question === '') return { kind: 'error', text: t('singleUsage', { command: commandName }) }
-          try {
-            invocation.agent.steer(Object.freeze({
-              role: 'user',
-              id: randomUUID(),
-              content: Object.freeze([Object.freeze({ type: 'text', text: singlePrompt(question, toolName, count, t) })]),
-              source: Object.freeze({ kind: 'user' })
-            }))
-          } catch (error) {
-            return { kind: 'error', text: t('singleFailed', { command: commandName, message: error instanceof Error ? error.message : String(error) }) }
-          }
-          grants?.set(engine, count)
-          return { kind: 'success', text: startText(t, title, count, max) }
-        }
-      })
-    } catch (error) {
-      onError?.(error)
-      return undefined
+export function prepareCommand({ command, rawInput, engines, titles, singles, maxFor = () => undefined, grants, t }) {
+  if (command === COMMAND_NAME) {
+    const { engine, count, question } = parseCommandInput(rawInput, engines)
+    if (question === '') return { ok: false, text: t('usage', { engines: engines.map(shortEngineName).join(', ') }) }
+    const title = titles[engine] ?? engine
+    grants?.set(engine, count)
+    return {
+      ok: true,
+      prompt: wrapPrompt(question, commandInstruction(engine, count, t), { command, engine, title, count }),
+      notice: startText(t, title, count, maxFor(engine))
     }
-  })
+  }
+  const single = Object.hasOwn(singles, command) ? singles[command] : undefined
+  if (single === undefined) return { ok: false, text: t('unknownCommand', { command }) }
+  const { count, question } = parseSingleInput(rawInput)
+  if (question === '') return { ok: false, text: t('singleUsage', { command }) }
+  grants?.set(single.engine, count)
+  return {
+    ok: true,
+    prompt: wrapPrompt(question, singleInstruction(single.toolName, count, t), { command, engine: single.engine, title: single.title, count }),
+    notice: startText(t, single.title, count, single.max)
+  }
 }
