@@ -1,7 +1,6 @@
 // Finds the code search inside a shell command line (grep, rg, find) and the words it looks for.
 // It only reads the text: nothing here runs a command, and a command it cannot make sense of is "not a search".
 
-const OPERATORS = new Set([';', '&&', '||', '|', '&', '\n'])
 const WITH_VALUE = new Set(['-e', '-f', '-m', '-A', '-B', '-C', '-g', '-t', '-T', '-d', '--regexp', '--file', '--max-count',
   '--context', '--after-context', '--before-context', '--include', '--exclude', '--exclude-dir', '--glob', '--type', '--type-not'])
 const GREPS = new Set(['grep', 'egrep', 'fgrep', 'rg', 'ag', 'ack'])

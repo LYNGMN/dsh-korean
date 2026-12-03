@@ -17,7 +17,8 @@ export function openGraph(executable, options, onClose) {
     if (closed) return
     closed = true
     clearTimeout(idle)
-    child.kill('SIGKILL')
+    // An engine that failed to start has no process id yet; killing it would signal this process's own group.
+    if (child.pid > 0) child.kill('SIGKILL')
     for (const call of pending.values()) call.reject(error)
     onClose()
   }

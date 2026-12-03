@@ -90,16 +90,16 @@ DSH 앱 번들에서 확인한 사실: DSH의 상태 색은 6종(business 파랑
 A는 바로 가능(실측과 무관). B는 사용자 작업이 끼므로 A와 병행. C는 B 결과 뒤. D는 C와 독립이라 B 동안 설계 시작 가능. E의 ③은 A의 색 체계에 의존. F는 계속.
 
 ## 수정 파일 (단계 A)
-- `plugins/code-map/lib/engine.js`(`unmappedCode`, `coverage`에 두 숫자), `lib/index.js`(refresh에 연결, 오래된 응답 호환)
-- `plugins/code-map/lib/client.js`(색 변수 5종 재정의, 알약·결론 카드·읽지 못한 범위 두 묶음, 아이콘 한 벌)
-- `plugins/git-stage/src/code-summary.js`, `src/style.css`, `src/client.template.js`(칩 색, 변수 이름 수정) 후 `node scripts/build.mjs`로 `lib/client.js` 재생성
-- 시험: `plugins/code-map/test/view.test.mjs`(상태→색 표 고정, 경고는 코드 공백일 때만), `trust.test.mjs`/`engine.test.mjs`(`unmappedCode`), `plugins/git-stage/test/code-summary.test.mjs`
-- 문서: `plugins/code-map/README.md`(색 표), 루트 `CHANGELOG.md`, 이 계획서를 `plugins/code-map/ROADMAP.md`로 저장
+- `plugins/view-code-map/lib/engine.js`(`unmappedCode`, `coverage`에 두 숫자), `lib/index.js`(refresh에 연결, 오래된 응답 호환)
+- `plugins/view-code-map/lib/client.js`(색 변수 5종 재정의, 알약·결론 카드·읽지 못한 범위 두 묶음, 아이콘 한 벌)
+- `plugins/view-stages/src/code-summary.js`, `src/style.css`, `src/client.template.js`(칩 색, 변수 이름 수정) 후 `node scripts/build.mjs`로 `lib/client.js` 재생성
+- 시험: `plugins/view-code-map/test/view.test.mjs`(상태→색 표 고정, 경고는 코드 공백일 때만), `trust.test.mjs`/`engine.test.mjs`(`unmappedCode`), `plugins/view-stages/test/code-summary.test.mjs`
+- 문서: `plugins/view-code-map/README.md`(색 표), 루트 `CHANGELOG.md`, 이 계획서를 `plugins/view-code-map/ROADMAP.md`로 저장
 - 작업본: `main`에서 새 브랜치 `dsh/feat/code-map-colors` 새 worktree
 
 ## 검증
-- `nice -n 15 node --test --test-concurrency=1 plugins/code-map/test/*.test.mjs plugins/git-stage/test/*.test.mjs`(실제 엔진 시험은 `DSH_CODE_MAP_TEST_ENGINE=~/.local/bin/codebase-memory-mcp`)
-- `ui-visual-qa`로 `plugins/code-map/test/preview.html`의 모든 상태(준비 중·코드 모두 읽음·일부 못 읽음·모름·오류·꺼짐)를 320/375/1280 × 밝음·어두움에서 측정. 대비비를 스크립트로 다시 계산해 표와 일치 확인.
+- `nice -n 15 node --test --test-concurrency=1 plugins/view-code-map/test/*.test.mjs plugins/view-stages/test/*.test.mjs`(실제 엔진 시험은 `DSH_CODE_MAP_TEST_ENGINE=~/.local/bin/codebase-memory-mcp`)
+- `ui-visual-qa`로 `plugins/view-code-map/test/preview.html`의 모든 상태(준비 중·코드 모두 읽음·일부 못 읽음·모름·오류·꺼짐)를 320/375/1280 × 밝음·어두움에서 측정. 대비비를 스크립트로 다시 계산해 표와 일치 확인.
 - 색 구분 점검: 흑백(채도 0) 캡처에서도 상태가 아이콘과 글자로 구분되는지, 같은 색조가 두 뜻에 쓰이지 않는지 목록 대조.
 - 실제 DSH에서 `gas-project`·`gas-exp` 두 세션 화면으로 비교(사용자가 재시작 후 확인).
 - 커밋·푸시·PR·병합은 사용자 승인 뒤에만.

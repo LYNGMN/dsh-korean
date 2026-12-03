@@ -1,9 +1,9 @@
 {
-  "name": "@lyngmn/dsh-code-map",
+  "name": "@dsh-korean/view-code-map",
   "version": "1.2.1",
   "private": true,
   "description": "Adds a Code Map conversation tab with relevant code locations and places to check after a change. Not an official DeepSeek plugin.",
-  "author": "LYNGMN",
+  "author": "이영민 (https://github.com/LYNGMN)",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -26,8 +26,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LYNGMN/dsh-korean.git",
-    "directory": "plugins/code-map"
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/view-code-map"
   },
   "engines": {
     "node": ">=22.15"

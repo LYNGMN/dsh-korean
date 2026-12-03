@@ -70,6 +70,18 @@ test('같은 정의는 한 세션에서 두 번 붙이지 않는다', async () =
   assert.equal(second.additionalContexts, undefined)
 })
 
+test('요청을 시작할 때 이미 건넨 정의는 바로 뒤 검색에 다시 붙이지 않는다', async () => {
+  const { service } = setup({ search: async () => [row('sendResume', 'src/mail.js', 12)] })
+  await service.refresh('session-1', root)
+  const begun = await service.preStep({
+    agent: { session }, turn: 1, step: 1,
+    messages: [{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: 'sendResume 함수를 고쳐 줘' }] }],
+  }, async () => ({ kind: 'enter', messages: [] }))
+  assert.equal(begun.messages.length, 1)
+  const after = await run(service, exec('grep', { pattern: 'sendResume' }))
+  assert.equal(after.additionalContexts, undefined)
+})
+
 test('검색이 아니거나 이름이 없거나 파이프로 받은 grep에는 아무것도 붙이지 않는다', async () => {
   let calls = 0
   const { service } = setup({ search: async () => { calls++; return [row('a', 'a.js', 1)] } })

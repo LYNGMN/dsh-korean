@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, delimiter, isAbsolute, join } from 'node:path'
+import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path'
+import { englishTermsOf } from './glossary.js'
 import { openGraph } from './mcp.js'
 
 export const rootKey = root => createHash('sha256').update(root).digest('hex')
@@ -39,50 +40,75 @@ const extOf = path => {
   return dot > 0 ? name.slice(dot + 1) : ''
 }
 
+let cachedEnvKey = null
+let cachedEnv = null
+const repoCache = new Map()
+const REPO_CACHE_TTL_MS = 15_000
+
 function environment() {
-  const env = Object.fromEntries(textEnv.flatMap(key => process.env[key] ? [[key, process.env[key]]] : []))
-  env.PATH = [...(process.env.PATH ?? process.env.Path ?? '').split(delimiter).filter(isAbsolute),
+  const pathRaw = process.env.PATH ?? process.env.Path ?? ''
+  const key = pathRaw + '\0' + textEnv.map(k => process.env[k] ?? '').join('\0')
+  if (cachedEnv !== null && cachedEnvKey === key) return cachedEnv
+  const env = Object.fromEntries(textEnv.flatMap(k => process.env[k] ? [[k, process.env[k]]] : []))
+  env.PATH = [...pathRaw.split(delimiter).filter(isAbsolute),
     '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', join(homedir(), '.local', 'bin'),
   ].join(delimiter)
   env.GIT_OPTIONAL_LOCKS = '0'
   env.GIT_TERMINAL_PROMPT = '0'
+  cachedEnvKey = key
+  cachedEnv = env
   return env
 }
 
-function run(executable, args, { cwd, env, signal, timeout }) {
+function run(executable, args, { cwd, env, signal, timeout, maxBytes = 128 * 1024 }) {
   return new Promise((resolve, reject) => {
     const control = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout)
     if (control.aborted) return reject(control.reason)
-    const child = spawn(executable, args, { cwd, env, signal: control, killSignal: 'SIGKILL',
-      windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
+    const child = spawn(executable, args, { cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
+    // A program that failed to start (missing folder or file) has no process id until its error is
+    // reported, and killing it then signals this process's whole group. So the abort is handled here
+    // instead of by spawn's own signal option, and only a child that really started is killed.
+    const kill = () => { if (child.pid > 0) child.kill('SIGKILL') }
+    const abort = () => { kill(); reject(control.reason) }
+    control.addEventListener('abort', abort, { once: true })
+    const settled = () => control.removeEventListener('abort', abort)
     const chunks = []
     let size = 0
     child.stdout.on('data', chunk => {
       size += chunk.length
-      if (size > 128 * 1024) child.kill('SIGKILL')
+      if (size > maxBytes) kill()
       else chunks.push(chunk)
     })
     child.stdin.on('error', () => {})
-    child.on('error', reject)
+    child.on('error', error => { settled(); reject(error) })
     child.on('close', code => {
-      if (code === 0 && size <= 128 * 1024) resolve(Buffer.concat(chunks).toString('utf8'))
+      settled()
+      if (code === 0 && size <= maxBytes) resolve(Buffer.concat(chunks).toString('utf8'))
       else reject(new Error('analysis-failed'))
     })
     child.stdin.end()
   })
 }
 
-export function runGit(root, args, signal) {
+export function runGit(root, args, signal, { timeout = 1500, maxBytes = 128 * 1024 } = {}) {
   return run('git', ['-c', 'core.fsmonitor=false', ...args],
-    { cwd: root, env: environment(), signal, timeout: 1500 })
+    { cwd: root, env: environment(), signal, timeout, maxBytes })
 }
 
 export async function repositoryOf(cwd, signal) {
   if (typeof cwd !== 'string' || !isAbsolute(cwd)) return null
+  const cached = repoCache.get(cwd)
+  if (cached && Date.now() - cached.at < REPO_CACHE_TTL_MS) return cached.root
   try {
     const out = await runGit(cwd, ['rev-parse', '--show-toplevel'], signal)
     const root = out.replace(/\r?\n$/, '')
-    return isAbsolute(root) && text(root, 4096) ? await realpath(root) : null
+    const resolved = isAbsolute(root) && text(root, 4096) ? await realpath(root) : null
+    if (resolved !== null) {
+      repoCache.delete(cwd)
+      repoCache.set(cwd, { root: resolved, at: Date.now() })
+      if (repoCache.size > 64) repoCache.delete(repoCache.keys().next().value)
+    }
+    return resolved
   } catch {
     return null
   }
@@ -94,6 +120,11 @@ export function safeFile(value) {
   if (path.split('/').some(part => !part || part === '.' || part === '..' ||
     /^(?:\.env(?:$|\.)|\.git$|\.aws$|\.ssh$|\.npmrc$|credentials(?:$|\.)|secrets?(?:$|\.)|.*\.(?:pem|key|p12)$)/iu.test(part))) return ''
   return path
+}
+
+export function normalizeFile(value) {
+  if (typeof value !== 'string') return ''
+  return safeFile(value.trim().replaceAll('\\', '/').replace(/^(?:\.\/)+/, ''))
 }
 
 function records(table) {
@@ -128,10 +159,39 @@ function patterns(query, auto) {
   const paths = [...new Set(words.map(word => word.replace(/^\.\//, '')).filter(word => safeFile(word) && /[./]/.test(word) && /\p{L}/u.test(word)))].slice(0, 5)
   const names = words.filter(word => !periodOrSlash(word) && /^[\p{L}_$][\p{L}\p{N}_$-]{1,79}$/u.test(word))
   const identifiers = names.filter(word => /[a-z][A-Z]|[_$-]|^[A-Z].*[A-Z]/u.test(word) || query.includes('\x60' + word + '\x60'))
-  return { paths, names: [...new Set(auto ? identifiers : names)].slice(0, 6) }
+  const keywords = [...new Set(
+    words
+      .filter(word => !periodOrSlash(word))
+      .map(word => word.replace(/(?:을|를|이|가|은|는|에서|으로|로|과|와|의|에|도|만)$/u, ''))
+      .filter(word => word.length >= 2 && !/^(?:고쳐|고치|수정|변경|추가|개선|만들|구현|확인|어디|찾아|찾기|분석|점검|오류|버그|조사|해줘|해주세요|알려|보여|코드|함수|파일)$/u.test(word)),
+  )].slice(0, 6)
+  // The engine's text search reads English only; given Korean alone it answers with unrelated rows.
+  const english = keywords.filter(word => /^[\x21-\x7e]+$/.test(word) && /[a-z]/i.test(word))
+  const text = [...new Set([...english, ...englishTermsOf(query)])].slice(0, 10)
+  return { paths, names: [...new Set(auto ? identifiers : names)].slice(0, 6), keywords, text }
+}
+
+/** What a request is sent to the engine's text search as; '' when it has no English word to look up. */
+export function textQueryOf(query, auto = true) {
+  return patterns(query, auto).text.join(' ')
 }
 
 const periodOrSlash = word => /[./]/.test(word)
+
+// How many files of the map the coverage survey pages through. Auto-enable uses the same number, so a
+// repository that turns on by itself can always have its read range checked.
+export const MAX_SURVEY_FILES = 5000
+
+export async function trackedFilesOf(root, signal) {
+  if (signal?.aborted) return null
+  try {
+    const out = await runGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--'],
+      signal, { timeout: 4000, maxBytes: 8 * 1024 * 1024 })
+    return out.split('\0').filter(Boolean)
+  } catch {
+    return null
+  }
+}
 
 // Counts come straight from the index result. A missing field stays null, so
 // the screen can say "unknown" instead of showing a reassuring zero.
@@ -255,31 +315,61 @@ export function createEngine({ executable, cacheDir, runtimeDir } = {}) {
     }
   }
 
-  async function callers(root, project, id, signal) {
-    const graph = await call(root, 'trace_path', { project, function_name: id, direction: 'inbound',
-      depth: 2, limit: 8, include_tests: true, format: 'json' }, { signal })
-    if (!Number.isSafeInteger(graph.callers_total)) throw new Error('analysis-failed')
-    const hits = records(graph.callers).filter(row => text(row.qn, 380)).slice(0, 8)
-    if (!hits.length) return { candidates: [], total: graph.callers_total }
-    const graphRows = await call(root, 'search_graph', { project, format: 'json', limit: 8,
+  async function resolveHits(root, project, hits, signal) {
+    if (!hits.length) return []
+    const graphRows = await call(root, 'search_graph', { project, format: 'json', limit: hits.length,
       qn_pattern: '^(' + hits.map(hit => regex(hit.qn)).join('|') + ')$' }, { signal })
     const byId = new Map(locations(graphRows).map(row => [row.id, row]))
-    return { total: graph.callers_total, candidates: hits.flatMap(hit => {
+    return hits.flatMap(hit => {
       const row = byId.get(hit.qn)
       return row ? [{ ...row, hop: hit.hop }] : []
-    }) }
+    })
+  }
+
+  async function trace(root, project, id, { direction = 'inbound', depth = 2, signal } = {}) {
+    const safeDir = ['inbound', 'outbound', 'both'].includes(direction) ? direction : 'inbound'
+    const safeDepth = Math.min(3, Math.max(1, Number.isInteger(depth) ? depth : 2))
+    const graph = await call(root, 'trace_path', { project, function_name: id, direction: safeDir,
+      depth: safeDepth, limit: 8, include_tests: true, format: 'json' }, { signal })
+    const inHits = safeDir === 'outbound' ? [] : records(graph.callers).filter(row => text(row.qn, 380)).slice(0, 8)
+    const outHits = safeDir === 'inbound' ? [] : records(graph.callees).filter(row => text(row.qn, 380)).slice(0, 8)
+    if (safeDir === 'inbound') {
+      if (!Number.isSafeInteger(graph.callers_total)) throw new Error('analysis-failed')
+      return { direction: safeDir, total: graph.callers_total, candidates: await resolveHits(root, project, inHits, signal) }
+    }
+    const [callersList, calleesList] = await Promise.all([
+      resolveHits(root, project, inHits, signal),
+      resolveHits(root, project, outHits, signal),
+    ])
+    return {
+      direction: safeDir,
+      callersTotal: Number.isSafeInteger(graph.callers_total) ? graph.callers_total : callersList.length,
+      calleesTotal: Number.isSafeInteger(graph.callees_total) ? graph.callees_total : calleesList.length,
+      callers: callersList,
+      callees: calleesList,
+      total: safeDir === 'outbound'
+        ? (Number.isSafeInteger(graph.callees_total) ? graph.callees_total : calleesList.length)
+        : (Number.isSafeInteger(graph.callers_total) ? graph.callers_total : callersList.length),
+      candidates: safeDir === 'outbound' ? calleesList : callersList,
+    }
+  }
+
+  async function callers(root, project, id, signal) {
+    const result = await trace(root, project, id, { direction: 'inbound', depth: 2, signal })
+    return { total: result.total, candidates: result.candidates }
   }
 
   // Which tracked files the map holds: every tracked path, the paths and extensions the map has.
-  // null means it could not be worked out (large repo, git or engine failure).
-  async function survey(root, project, signal) {
+  // null means it could not be worked out (more than MAX_SURVEY_FILES in the map, git or engine failure).
+  // given: a file list the caller has just read, so the repository is not listed twice.
+  async function survey(root, project, signal, given) {
       try {
-        const tracked = (await runGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--'], signal))
-          .split('\0').filter(Boolean)
+        const tracked = Array.isArray(given) ? given : await trackedFilesOf(root, signal)
+        if (!tracked) return null
         const files = new Set()
         const exts = new Set()
         for (let offset = 0; ; offset += 500) {
-          if (offset >= 3000) return null
+          if (offset >= MAX_SURVEY_FILES) return null
           const page = await call(root, 'search_graph', { project, label: 'File', format: 'json', limit: 500, offset,
             max_output_tokens: 60000 }, { signal, timeout: 10_000 })
           for (const row of records(page)) if (typeof row.file === 'string') { files.add(row.file); exts.add(extOf(row.file)) }
@@ -303,15 +393,16 @@ export function createEngine({ executable, cacheDir, runtimeDir } = {}) {
       }
       return { ...result, coverage: coverageOf(result) }
     },
-    async search(root, project, query, { auto = false, signal, limit } = {}) {
+    async search(root, project, query, { auto = false, signal, limit, trackedFiles } = {}) {
       const terms = patterns(query, auto)
       const common = { project, limit: 8, max_output_tokens: 2400, format: 'json' }
       const options = { signal }
       const rows = []
-      if (terms.paths.length) {
-        const result = await call(root, 'search_graph', { ...common,
-          file_pattern: '(^|/)(' + terms.paths.map(regex).join('|') + ')$' }, options)
-        rows.push(...locations(result))
+      // The engine reads file_pattern as a substring, not a regular expression, so each path is looked
+      // up as written and the anchoring is done here: "a.js" must not bring in "data.js".
+      for (const path of terms.paths) {
+        const result = await call(root, 'search_graph', { ...common, file_pattern: path }, options)
+        rows.push(...locations(result).filter(row => row.file === path || row.file.endsWith('/' + path)))
       }
       if (terms.names.length) {
         const result = await call(root, 'search_graph', { ...common,
@@ -319,8 +410,83 @@ export function createEngine({ executable, cacheDir, runtimeDir } = {}) {
         }, options)
         rows.push(...locations(result))
       }
+      // No name or path matched: look the request's words up as text, Korean ones through their English
+      // names, then fall back to file paths that contain them.
+      if (!rows.length && (terms.text.length || terms.keywords.length)) {
+        if (terms.text.length) {
+          const found = await call(root, 'search_graph', { ...common, query: terms.text.join(' ') }, options).catch(() => null)
+          if (found) rows.push(...locations(found))
+        }
+        if (!rows.length && Array.isArray(trackedFiles) && trackedFiles.length) {
+          const words = [...new Set([...terms.keywords, ...terms.text])].map(word => word.toLowerCase())
+          const hits = trackedFiles
+            .map(file => ({ file, score: words.filter(word => file.toLowerCase().includes(word)).length }))
+            .filter(item => item.score > 0 && safeFile(item.file))
+            .sort((a, b) => b.score - a.score || a.file.localeCompare(b.file))
+            .slice(0, 3)
+          for (const item of hits) {
+            rows.push({ id: item.file, file: item.file, name: basename(item.file), kind: 'File' })
+          }
+        }
+      }
       return uniqueLocations(rows).slice(0, limit ?? (auto ? 3 : 8))
     },
+    async hubs(root, project, signal) {
+      const tables = await Promise.all(['Function', 'Method'].map(label => call(root, 'search_graph',
+        { project, label, min_degree: 2, limit: 20, max_output_tokens: 3200, format: 'json' }, { signal }).catch(() => null)))
+      const rows = tables.filter(Boolean).flatMap(locations)
+      const byFile = new Map()
+      for (const row of rows) {
+        if (isTestPath(row.file)) continue
+        const refs = row.callers ?? 0
+        const current = byFile.get(row.file)
+        if (!current) byFile.set(row.file, { file: row.file, name: row.name, line: row.line, refs, count: 1 })
+        else {
+          current.count += 1
+          if (refs > current.refs) { current.name = row.name; current.line = row.line; current.refs = refs }
+        }
+      }
+      return [...byFile.values()]
+        .sort((a, b) => b.refs - a.refs || b.count - a.count || a.file.localeCompare(b.file))
+        .slice(0, 6)
+    },
+    async outline(root, project, file, signal) {
+      const rel = normalizeFile(file)
+      if (!rel) throw new Error('invalid-file')
+      const result = await call(root, 'get_file_outline', { project, file_path: rel, format: 'json', limit: 60 }, { signal, timeout: 5000 })
+      const symbols = records(result).flatMap(row => {
+        const id = text(row.qn, 380)
+        const name = text(row.name, 120)
+        const kind = text(row.label, 40)
+        const parts = String(row.lines ?? '').split('-')
+        const line = Number.parseInt(parts[0], 10)
+        const endLine = Number.parseInt(parts[1] ?? parts[0], 10)
+        return id && name ? [{ id, name, kind, ...(line > 0 && { line }), ...(endLine > 0 && { endLine }) }] : []
+      })
+      return { file: rel, symbols }
+    },
+    async snippet(root, project, qualifiedName, { startLine, maxLines = 120, signal } = {}) {
+      const qn = text(qualifiedName, 380)
+      if (!qn) throw new Error('invalid-symbol')
+      const args = { project, qualified_name: qn, format: 'json', max_lines: Math.min(160, Math.max(10, Number(maxLines) || 120)) }
+      if (Number.isInteger(startLine) && startLine > 0) args.start_line = startLine
+      const result = await call(root, 'get_code_snippet', args, { signal, timeout: 5000 })
+      const rawPath = typeof result.file_path === 'string' ? result.file_path : ''
+      const rel = rawPath && isAbsolute(rawPath) ? relative(root, rawPath).split(sep).join('/') : rawPath
+      const file = safeFile(rel)
+      if (!file) throw new Error('analysis-failed')
+      const source = typeof result.source === 'string' ? result.source.slice(0, 6000) : ''
+      return {
+        id: text(result.qualified_name || qn, 380),
+        name: text(result.name || qn.split('.').at(-1), 120),
+        kind: text(result.label, 40),
+        file,
+        startLine: Number.isSafeInteger(result.start_line) ? result.start_line : undefined,
+        endLine: Number.isSafeInteger(result.end_line) ? result.end_line : undefined,
+        source,
+      }
+    },
+    trace,
     // What the map knows about one file right now: parsed fully, partly, or not at all.
     async fileStatus(root, project, file, signal) {
       if (safeFile(file) !== file || !file) throw new Error('analysis-failed')
@@ -342,8 +508,8 @@ export function createEngine({ executable, cacheDir, runtimeDir } = {}) {
       return unmappedOf(await survey(root, project, signal))
     },
     // Both answers from one survey of the repository.
-    async gaps(root, project, signal) {
-      const found = await survey(root, project, signal)
+    async gaps(root, project, signal, { trackedFiles } = {}) {
+      const found = await survey(root, project, signal, trackedFiles)
       return { unknownFormats: formatsOf(found), unmapped: unmappedOf(found) }
     },
     async scopedImpact(root, project, files, signal) {

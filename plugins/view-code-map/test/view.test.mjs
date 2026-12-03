@@ -255,3 +255,69 @@ test('빠진 것이 없으면 설명을 붙이지 않고 코드는 모두 들어
   assert.doesNotMatch(text, /파일 안 일부 줄을 못 읽었어요/)
   assert.match(render(withFiles, hostWith([])).text, /파일 안 일부 줄을 못 읽었어요/)
 })
+
+test('프로젝트 한눈에 보기·기억과 주의점·AI 도움 요약이 5색 규칙을 지키며 그려진다', () => {
+  const rich = {
+    ...allRead,
+    root: '/repo',
+    overview: {
+      summary: '테스트 저장소 요약입니다.',
+      totalFiles: 12,
+      areas: [{ path: 'src', files: 8, role: '핵심 동작 코드' }],
+      hubs: [{ file: 'src/core.js', name: 'runCore', line: 10, refs: 6 }],
+    },
+    memories: [{ id: 'm1', kind: 'caution', text: '핵심 로직 임의 변경 금지', files: ['src/core.js'] }],
+    assists: {
+      promptHints: 1, memoryHints: 1, toolNotes: 0, toolCalls: 2,
+      recent: [{ kind: 'tool', label: 'code_outline: src/core.js', files: ['src/core.js'], at: 1000 }],
+    },
+  }
+  const { text, nodes } = render(rich, hostWith([]))
+  assert.match(text, /프로젝트 한눈에 보기/)
+  assert.match(text, /테스트 저장소 요약입니다/)
+  assert.match(text, /자주 쓰이는 중심 파일/)
+  assert.match(text, /목차 보기/)
+  assert.match(text, /프로젝트 기억과 주의점/)
+  assert.match(text, /핵심 로직 임의 변경 금지/)
+  assert.match(text, /이번 대화에서 AI에게 코드 위치·메모를 4번 알려 줬어요/)
+  assert.match(text, /이번 대화에서 AI에게 알려 준 내역/)
+  for (const node of nodes) {
+    const tone = node.props?.['data-tone']
+    if (tone !== undefined) assert.ok(TONES.includes(tone), tone)
+  }
+})
+
+test('큰 저장소여서 자동 켜기가 보류되면 직접 켜기 안내를 보여 준다', () => {
+  const { text } = render({ state: 'off', enabled: false, tooLarge: true, totalFiles: 6200, focus: [] })
+  assert.match(text, /큰 저장소에서 코드 지도 사용하기/)
+  assert.match(text, /6200개/)
+})
+
+test('지도를 다시 읽는 동안에도 이번 요청의 결과는 가리지 않는다', () => {
+  const rereading = { ...allRead, state: 'indexing', requestImpact: { status: 'ready', files: ['a.js', 'b.js'], candidates: [], analyzing: true } }
+  const { text, nodes } = render(rereading)
+  assert.match(text, /이번 요청에서 파일 2개를 고쳤어요/)
+  assert.match(text, /지도를 다시 읽고 있어요/)
+  assert.doesNotMatch(text, /지도를 읽는 중이에요/)
+  assert.doesNotMatch(text, /지도가 코드를 모두 읽었어요/, '다시 읽는 중에는 다 읽었다고 말하지 않는다')
+  assert.equal(toneOf(nodes, 'dcm-summary'), 'wait')
+  assert.equal(toneOf(nodes, 'dcm-state'), 'wait')
+
+  const first = render({ state: 'indexing', enabled: true, focus: [] })
+  assert.match(first.text, /지도를 읽는 중이에요/, '처음 읽을 때는 보여 줄 결과가 없다')
+})
+
+test('기억 저장·지우기 알림은 기억 구역 안에 자리가 있다', () => {
+  const { nodes } = render({ ...allRead, memories: [] })
+  const spots = nodes.filter(node => node.props?.role === 'status' && /dcm-status/.test(node.props?.className ?? ''))
+  assert.equal(spots.filter(node => /dcm-mem-status/.test(node.props.className)).length, 1)
+  assert.equal(spots.length, 2, '기억 구역 하나와 화면 맨 아래 하나')
+})
+
+test('목차와 안내 글에 개발자용 영어 표기를 그대로 쓰지 않는다', () => {
+  assert.doesNotMatch(client, /\(HEAD\)/)
+  assert.doesNotMatch(client, /'Symbol'/)
+  assert.doesNotMatch(client, /' · L' \+/)
+  assert.match(client, /Function: '함수'/)
+  assert.match(client, /Method: '메서드'/)
+})

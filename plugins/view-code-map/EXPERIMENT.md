@@ -70,7 +70,7 @@ DSH 설정 화면의 MCP 항목으로도 같은 서버를 추가할 수 있어�
 ## 4. 재기
 
 ```bash
-node ~/Dev/worktrees/dsh-korean/dsh-feat-code-map-measure/plugins/code-map/scripts/measure-sessions.mjs --cwd gas-exp --since 2026-11-18 --rows
+node ~/Dev/worktrees/dsh-korean/dsh-feat-code-map-measure/plugins/view-code-map/scripts/measure-sessions.mjs --cwd gas-exp --since 2026-11-18 --rows
 ```
 
 - 방식 칸: `none`(도구 없음), `cbm`, `trail`, `plugin`(이 키트의 코드 지도 플러그인이 덧붙임을 붙인 세션)으로 나와요. **`plugin`이 보이면 코드 지도가 켜진 폴더에서 돌린 거라 "도구 없음" 기준선이 아니에요.** 작업 폴더가 `gas-exp`인지 다시 확인하세요.

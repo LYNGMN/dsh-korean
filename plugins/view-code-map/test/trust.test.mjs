@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { EXTRA_EXTENSIONS, coverageOf, hasIdentifier } from '../lib/engine.js'
@@ -43,14 +44,24 @@ test('부분 파싱만 있어도 일부 코드 준비됨으로 알린다', async
   assert.equal(service.snapshot('session-1', rootPath).partial, true)
 })
 
-test('한국어 문장 요청은 억지로 찾지 않고 이유를 남긴다', async () => {
-  const service = configured({ search: async () => { throw new Error('should not match prose') } })
+test('찾아볼 낱말이 없는 한국어 문장은 이름이 없어서 못 찾았다고 남긴다', async () => {
+  const service = configured({ search: async () => [] })
   await service.refresh('session-1', rootPath)
-  const step = userStep('로그인 오류를 고쳐 줘 코드가 이상해')
+  const step = userStep('코드가 이상해 고쳐 줘')
   await service.preStep(step, async () => ({ kind: 'enter', messages: step.messages }))
   const view = service.snapshot('session-1', rootPath)
   assert.deepEqual(view.focus, [])
   assert.equal(view.focusNote, 'no-identifier')
+})
+
+test('한국어 낱말로 찾아봤는데 맞는 위치가 없으면 못 찾았다고 남긴다', async () => {
+  let asked = 0
+  const service = configured({ search: async () => { asked++; return [] } })
+  await service.refresh('session-1', rootPath)
+  const step = userStep('로그인 오류를 고쳐 줘 코드가 이상해')
+  await service.preStep(step, async () => ({ kind: 'enter', messages: step.messages }))
+  assert.equal(asked, 1)
+  assert.equal(service.snapshot('session-1', rootPath).focusNote, 'no-match')
 })
 
 test('이름은 있는데 맞는 위치가 없으면 그 사실을 남긴다', async () => {
@@ -68,7 +79,7 @@ test('턴이 끝나도 요청 범위의 안내는 유지된다', async () => {
   const step = userStep('로그인 오류를 고쳐 줘 코드가 이상해')
   await service.preStep(step, async () => ({ kind: 'enter', messages: step.messages }))
   await service.turnEnded(step.agent.session, { type: 'turn/end', data: { turn: 1 } })
-  assert.equal(service.snapshot('session-1', rootPath).focusNote, 'no-identifier')
+  assert.equal(service.snapshot('session-1', rootPath).focusNote, 'no-match')
 })
 
 test('바뀐 파일이 없고 지도가 최근 것이면 다시 색인하지 않는다', async () => {
@@ -171,4 +182,82 @@ test('엔진이 알려 주는 일부만 읽은 파일과 읽지 못한 파일의
   assert.equal(coverage.partialFiles.more, true)
   assert.deepEqual(JSON.parse(JSON.stringify(coverage.unusableFiles)), { files: [{ file: 'rss-bot/Settings_DebugReport.html' }], more: false })
   assert.equal(coverageOf({}).partialFiles, null, '목록을 모르면 없다고 하지 않고 null')
+})
+
+function listing(files) {
+  const calls = { reads: 0, given: [] }
+  const engine = {
+    index: async () => ({ project: 'kit', status: 'indexed', coverage: coverageOf({}) }),
+    gaps: async (_root, _project, _signal, options) => {
+      calls.given.push(options?.trackedFiles)
+      return { unknownFormats: [], unmapped: { look: 0, tests: 0, quiet: 1, lookTop: [] } }
+    },
+    impact: async () => ({ changed: 0, files: [], total: 0, candidates: [] }),
+  }
+  return { calls, engine, trackedFilesOf: async () => { calls.reads++; return files } }
+}
+
+test('지도를 한 번 갱신할 때 파일 목록은 한 번만 읽고 범위 조사와 프로젝트 요약이 함께 쓴다', async () => {
+  const files = ['src/a.js', 'src/b.js', 'README.md']
+  const { calls, engine, trackedFilesOf } = listing(files)
+  const service = createCodeMap({ rootOf: async () => rootPath, preferences: { has: async () => true }, engine, trackedFilesOf })
+  await service.refresh('session-1', rootPath)
+  assert.equal(calls.reads, 1)
+  assert.deepEqual(calls.given, [files], '범위 조사가 같은 목록을 받는다')
+  assert.equal(service.snapshot('session-1', rootPath).overview.totalFiles, 3)
+  await service.refresh('session-1', rootPath)
+  assert.equal(calls.reads, 2, '다시 갱신하면 새로 한 번 읽는다')
+})
+
+test('자동으로 켜면서 방금 읽은 파일 목록은 첫 갱신에서 다시 읽지 않는다', async () => {
+  const { calls, engine, trackedFilesOf } = listing(['src/a.js', 'README.md'])
+  let clock = 1_000
+  const service = createCodeMap({ rootOf: async () => rootPath, preferences: { stateOf: async () => 'unset' }, engine, trackedFilesOf, now: () => clock })
+  await service.view('session-1', rootPath)
+  await service.refresh('session-1', rootPath)
+  assert.equal(calls.reads, 1, '켤지 정하려고 읽은 목록을 그대로 쓴다')
+  assert.equal(service.snapshot('session-1', rootPath).overview.totalFiles, 2)
+  clock += 60_000
+  await service.refresh('session-1', rootPath)
+  assert.equal(calls.reads, 2, '시간이 지난 목록은 다시 읽는다')
+})
+
+test('파일 목록을 읽지 못해도 갱신은 끝나고 범위 조사는 엔진이 스스로 한다', async () => {
+  const { calls, engine } = listing([])
+  const service = createCodeMap({ rootOf: async () => rootPath, preferences: { has: async () => true }, engine, trackedFilesOf: async () => null })
+  await service.refresh('session-1', rootPath)
+  assert.deepEqual(calls.given, [undefined])
+  assert.equal(service.snapshot('session-1', rootPath).state, 'ready')
+})
+
+// Runs in its own process group: before the fix this scenario sent SIGKILL to the whole group it ran in.
+function isolated(script) {
+  return new Promise(resolve => {
+    const child = spawn(process.execPath, ['--input-type=module', '-e', script], { detached: true, stdio: ['ignore', 'pipe', 'ignore'] })
+    let out = ''
+    child.stdout.on('data', chunk => { out += chunk })
+    child.on('close', (code, signal) => resolve({ code, signal, out }))
+  })
+}
+
+test('뜨지 못한 프로그램을 중단해도 자기 프로세스 묶음을 죽이지 않는다', async () => {
+  const engineUrl = new URL('../lib/engine.js', import.meta.url).href
+  const git = await isolated(`
+    import { runGit } from ${JSON.stringify(engineUrl)}
+    const stop = new AbortController()
+    const result = runGit('/no/such/folder-for-code-map-test', ['status'], stop.signal).then(() => 'resolved', () => 'rejected')
+    stop.abort()
+    console.log(await result)
+  `)
+  assert.deepEqual(git, { code: 0, signal: null, out: 'rejected\n' })
+
+  const mcpUrl = new URL('../lib/mcp.js', import.meta.url).href
+  const graph = await isolated(`
+    import { openGraph } from ${JSON.stringify(mcpUrl)}
+    const worker = openGraph('/no/such/code-map-engine', { cwd: '/no/such/folder-for-code-map-test' }, () => {})
+    worker.close()
+    await new Promise(resolve => setTimeout(resolve, 50))
+    console.log('alive')
+  `)
+  assert.deepEqual(graph, { code: 0, signal: null, out: 'alive\n' })
 })

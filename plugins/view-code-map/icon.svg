@@ -1,0 +1,17 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Lucide "waypoints" (ISC License, https://lucide.dev/icons/waypoints). -->
+  <!-- 광학 보정(2026-12-03): 보이는 크기를 빈틈을 메운 넓이·잉크 폭·높이·가장 멀리 뻗은 길이를 함께 본 값(√(√(넓이×폭·높이)×가장 긴 쪽))으로 재어 키트 기준(19.96px)에 맞추고, 어느 방향이든 22px 키라인 안에 두었다(48px 칸 여백 13px 이상). 0.96배로 놓고 선 굵기는 보정 전과 같게 보이도록 되돌렸다. 보정 전 1.01 → 1.00, 잉크 21.20×21.20px, 눈에 보이는 중심 어긋남 0.00·0.00px. -->
+  <g transform="translate(18 18) scale(0.96) translate(-12 -12)" stroke="url(#dsh-view-code-map-icon)" stroke-width="2.084" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m10.586 5.414-5.172 5.172M18.586 13.414l-5.172 5.172M6 12h12" />
+    <circle cx="12" cy="20" r="2" />
+    <circle cx="12" cy="4" r="2" />
+    <circle cx="20" cy="12" r="2" />
+    <circle cx="4" cy="12" r="2" />
+  </g>
+  <defs>
+    <linearGradient id="dsh-view-code-map-icon" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3D94EE" />
+      <stop offset="1" stop-color="#3F77D8" />
+    </linearGradient>
+  </defs>
+</svg>
