@@ -18,6 +18,7 @@ DeepSeek Harness(DSH) Desktop 대화 머리의 보기 탭에 **작업 단계** �
 - 화면 글자는 한국어 해요체, `word-break: keep-all`입니다. 단계 칸은 같은 폭 격자(넓으면 6칸, 좁으면 3칸 두 줄)입니다.
 - 화면을 바꾸면 `test/preview.html`을 `ui-visual-qa`로 320·375·1280, 밝음·어두움에서 잽니다(`--theme-attr data-theme --open ".dgs-chip"`).
 - 플러그인 카드 아이콘·한국어 설명과 이름 규칙은 키트 루트 `AGENTS.md`를 따릅니다.
+- `skills/git-message-writing/`은 공용 선반의 `git-message-writing` 스킬과 원칙 문서의 **사본**입니다. 여기서 고치지 않고 원본을 고친 뒤 키트 루트 `npm run sync`로 맞춥니다. 공개판에 맞지 않는 문구는 `scripts/sync-skill.mjs`의 표대로 바뀌고, 키트 루트 `test/skill-copy.test.mjs`가 원본과 같은지·금지 문구가 없는지 봅니다. 스킬은 `lib/skill.js`가 `ctx.inject(['skills'])`로 올리고, 읽지 못해도 탭은 그대로 둡니다.
 
 ## 자주 쓰는 명령
 

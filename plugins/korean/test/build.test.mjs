@@ -159,13 +159,19 @@ test('카드 문구를 바꿀 수 없는 앱에서도 사전은 등록하고 경
   assert.match(warnings[0], /plugin cards/)
 })
 
-test('글꼴 고르기를 필요한 서비스가 준비될 때만 도는 하위 플러그인으로 붙인다', () => {
+test('글꼴 고르기와 제작자 구역을 필요한 서비스가 준비될 때만 도는 하위 플러그인으로 붙인다', () => {
   const picker = `function fontPicker(require) { return { inject: ['slots', 'theme'], apply: (inner) => { inner.applied = require('react') } } }`
-  const { plugin, warnings } = load(render({ template, korean: { common: { ok: '확인' } }, fontPicker: picker, packVersion: '1.2.3', appVersion: '0.2.2' }))
+  const section = `function maker(require) { return { inject: ['slots', 'locale'], apply: (inner) => { inner.maker = require('react') } } }`
+  const { plugin, warnings } = load(render({ template, korean: { common: { ok: '확인' } }, fontPicker: picker, maker: section, packVersion: '1.2.3', appVersion: '0.2.2' }))
   const context = fakeContext({ addLanguage: () => () => {}, register: () => () => {} })
   plugin.factory((name) => `module:${name}`).apply(context)
 
-  assert.equal(context.plugins.length, 1)
+  assert.equal(context.plugins.length, 2)
+  assert.equal(context.plugins[1].name, 'dsh-korean:maker')
+  assert.deepEqual([...context.plugins[1].inject], ['slots', 'locale'])
+  const makerInner = {}
+  context.plugins[1].apply(makerInner)
+  assert.equal(makerInner.maker, 'module:react')
   assert.equal(context.plugins[0].name, 'dsh-korean:font-picker')
   assert.deepEqual([...context.plugins[0].inject], ['slots', 'theme'])
   const inner = {}

@@ -1,0 +1,52 @@
+{
+  "name": "@dsh-korean/input-command-keys",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Run plan, goal, compact, permission and model from the keyboard, and see plan mode and the current goal right in the composer. Not an official DeepSeek plugin.",
+  "author": "이영민 (https://github.com/LYNGMN)",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "docs/DETAIL.md",
+    "README.md",
+    "LICENSE",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/input-command-keys"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-shortcuts",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  }
+}

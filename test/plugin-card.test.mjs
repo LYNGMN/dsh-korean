@@ -21,6 +21,14 @@ const notOfficialEn = (names) => {
   const list = all.length === 1 ? all[0] : `${all.slice(0, -1).join(', ')} or ${all.at(-1)}`
   return `\n\nNot an official ${list} plugin.`
 }
+
+// 공식 아님 문장은 첫 소개 문단 바로 아래(첫 `## ` 앞)에 한 번만 둔다. 맨 끝에 두면 제작자·라이선스 절에 붙은 말처럼 읽힌다.
+function assertNotOfficialUnderIntro(lines, sentence, where = '') {
+  const firstSection = lines.findIndex((line) => line.startsWith('## '))
+  const intro = (firstSection === -1 ? lines : lines.slice(0, firstSection)).filter((line) => line.trim() !== '')
+  assert.equal(intro.at(-1), sentence, `${where}공식 아님 문장은 첫 소개 문단 바로 아래(첫 ## 앞)에 둔다`)
+  assert.equal(lines.filter((line) => line.trim() === sentence).length, 1, `${where}공식 아님 문장은 한 번만 쓴다`)
+}
 // docs/plugin-detail-template.md의 필수 구간 순서와 제한 사항 점검표 열 가지.
 const DETAIL_SECTIONS = ['## 어떻게 쓰나요', '## 할 수 있는 것', '## 제한 사항']
 const LIMITS = ['수량·크기', '호출 제한', '로그인·권한', '데이터 시점', '안 되는 기능', '서비스 상태', '비용', '개인정보·저장', '지역·언어', '네트워크']
@@ -90,8 +98,7 @@ for (const folder of PLUGINS) {
       const end = after.findIndex((line) => line.startsWith('## '))
       const limits = (end === -1 ? after : after.slice(0, end)).join('\n')
       for (const name of LIMITS) assert.match(limits, new RegExp(`^- \\*\\*${name}\\*\\*: \\S`, 'm'), `제한 사항 "${name}"이 없거나 비었다`)
-      const last = lines.filter((line) => line.trim() !== '').at(-1)
-      assert.equal(last, notOfficialKo(PLATFORMS[folder] ?? []).trim(), '맺음말은 카드 설명 끝 문장과 같다')
+      assertNotOfficialUnderIntro(lines, notOfficialKo(PLATFORMS[folder] ?? []).trim())
     })
   }
 }
@@ -112,5 +119,30 @@ for (const folder of PLUGINS) {
     }
     const heading = existsSync(join(ROOT, 'plugins', folder, 'README.md')) && read(folder, 'README.md').match(/^# (.+)$/m)?.[1]
     if (heading) assert.equal(heading, JSON.parse(read(folder, 'locale/ko.json')).meta.title, 'plugins/<폴더>/README.md 첫 제목')
+    const readme = heading && read(folder, 'README.md')
+    if (readme && readme.includes('공식 플러그인이 아니에요.')) assertNotOfficialUnderIntro(readme.split('\n'), notOfficialKo(PLATFORMS[folder] ?? []).trim(), 'plugins/<폴더>/README.md: ')
   })
 }
+
+test('README에는 제작자 바로 위에 DSH Korean 절을 두고 GitHub 단체와 빈 Discord 줄을 둔다', () => {
+  for (const [file, header, maker] of [['README.md', '| 서비스 | 계정 |', '## 제작자'], ['README.en.md', '| Service | Account |', '## Maker']]) {
+    const text = readFileSync(join(ROOT, file), 'utf8')
+    const start = text.search(/^## DSH Korean$/m)
+    assert.ok(start >= 0, `${file} DSH Korean 절`)
+    const section = text.slice(start).split(/^## (?!DSH Korean)/m)[0]
+    assert.ok(text.slice(start + section.length).startsWith(maker), `${file} 제작자 바로 위`)
+    assert.ok(section.includes(header), `${file} 표 머리`)
+    assert.ok(section.includes('| GitHub | [@dsh-korean](https://github.com/dsh-korean) |'), `${file} GitHub`)
+    assert.match(section, /^\| Discord \| \|$/m, `${file} Discord 자리`)
+  }
+})
+
+test('README 제작자 절은 언어에 맞는 이름과 서비스·계정 표에 GitHub·X·Bluesky만 둔다', () => {
+  for (const [file, header, name] of [['README.md', '| 서비스 | 계정 |', '**이영민** (李榮敏)'], ['README.en.md', '| Service | Account |', '**Youngmin Lee** (이영민)']]) {
+    const text = readFileSync(join(ROOT, file), 'utf8')
+    const section = text.slice(text.search(/^## (제작자|Maker)$/m)).split(/^## (?!제작자|Maker)/m)[0]
+    assert.ok(section.includes(name), `${file} 이름`)
+    assert.ok(section.includes(header), `${file} 표 머리`)
+    assert.deepEqual([...section.matchAll(/^\| (GitHub|X|Bluesky|[^|]+?) \| \[/gm)].map((m) => m[1]), ['GitHub', 'X', 'Bluesky'], file)
+  }
+})

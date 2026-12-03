@@ -4,7 +4,7 @@
 
 # Korean DeepSeek Harness Kit
 
-**DeepSeek Harness in Korean, and on your phone.**<br>18 plugins, including a Korean language pack, installed with one command.
+**DeepSeek Harness in Korean, and on your phone.**<br>20 plugins, including a Korean language pack, installed with one command.
 
 <p>
   <a href="https://github.com/dsh-korean/dsh-korean/actions/workflows/check.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/dsh-korean/dsh-korean/check.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=check"></a>
@@ -30,7 +30,7 @@
 
 </div>
 
-A collection of plugins for using DeepSeek Harness (DSH) in Korean. It bundles 18 plugins by 이영민 (LYNGMN), including a Korean language pack, and installs them all with one command. This is not an official DeepSeek project.
+A collection of plugins for using DeepSeek Harness (DSH) in Korean. It bundles 20 plugins by Youngmin Lee (이영민), including a Korean language pack, and installs them all with one command. This is not an official DeepSeek project.
 
 Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plugins screen, where you can turn it on or off.
 
@@ -67,7 +67,7 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <tr>
 <td align="center"><img src="plugins/view-stages/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>Work Stages</strong></td>
-<td>Adds a Work Stages tab to the conversation views that shows where the session's Git work stands, from branch to deploy, and what needs your approval next.</td>
+<td>Adds a Work Stages tab to the conversation views that shows where the session's Git work stands, from branch to deploy, and what needs your approval next. Also bundles a skill that writes and checks commit and PR messages.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/view-code-map/icon.svg" width="40" height="40" alt=""></td>
@@ -88,6 +88,11 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <td align="center"><img src="plugins/input-enter-keys/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>Enter Keys</strong></td>
 <td>Choose whether Enter sends or starts a new line in the composer, and send Korean text with a single Enter while composing.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/input-command-keys/icon.svg" width="40" height="40" alt=""></td>
+<td><strong>Command Keys</strong></td>
+<td>Run plan ⌘⇧P, goal ⌘⇧G, compact ⌘⇧C, permission ⌘⌥P, model ⌘⇧M and search ⌘⇧S from the keyboard (Ctrl on Windows), and see plan mode and the current goal in the composer.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/input-skill-hints/icon.svg" width="40" height="40" alt=""></td>
@@ -128,6 +133,11 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <td align="center"><img src="plugins/auto-review-recovery/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>Auto Review Recovery</strong></td>
 <td>Retries an Auto review that hit a rate limit, then asks for your approval if it still fails.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/tool-call-repair/icon.svg" width="40" height="40" alt=""></td>
+<td><strong>Tool Call Repair</strong></td>
+<td>Fixes tool calls an AI sends with a missing or misplaced argument before they run, and learns from mistakes that repeat.</td>
 </tr>
 </tbody>
 </table>
@@ -222,7 +232,7 @@ Shows what the installer would do without changing anything: which plugins it wo
 
 ### 4. Check
 
-Quit DSH completely (⌘Q) and reopen it. If the plugins screen shows 18 cards with icons, the install worked. To switch DSH to Korean, choose Korean under **Settings → General → Language**.
+Quit DSH completely (⌘Q) and reopen it. If the plugins screen shows 20 cards with icons, the install worked. To switch DSH to Korean, choose Korean under **Settings → General → Language**.
 
 ### Installing a single plugin
 
@@ -265,23 +275,22 @@ To turn off just one plugin, switch off its card on the DSH plugins screen.
 
 If that doesn't help, open an [issue](https://github.com/dsh-korean/dsh-korean/issues) describing the problem and your DSH version. Don't include personal details such as tokens, email addresses or your phone address.
 
-## For contributors
+## DSH Korean
 
-- Architecture: [docs/architecture.md](docs/architecture.md)
-- Contribution rules: [AGENTS.md](AGENTS.md) (in Korean)
-- Run all tests: `npm install && npm test`
-- Check translations: `npm run check`
+| Service | Account |
+|---|---|
+| GitHub | [@dsh-korean](https://github.com/dsh-korean) |
+| Discord | |
 
 ## Maker
 
-**이영민** (LYNGMN)
+**Youngmin Lee** (이영민)
 
-| Where | Link |
+| Service | Account |
 |---|---|
-| GitHub | [github.com/LYNGMN](https://github.com/LYNGMN) |
+| GitHub | [@LYNGMN](https://github.com/LYNGMN) |
 | X | [@LYNGMN](https://x.com/LYNGMN) |
 | Bluesky | [@dev.youngmin.kr](https://bsky.app/profile/dev.youngmin.kr) |
-| Discord | A community is on the way. The invite link will go here. |
 
 ## Contributors
 

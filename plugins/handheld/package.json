@@ -12,6 +12,17 @@
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
+  "files": [
+    "server",
+    "shared",
+    "web/dist",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "LICENSE",
+    "docs/setup-cloudflare.md",
+    "docs/setup-cloudflare.en.md"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

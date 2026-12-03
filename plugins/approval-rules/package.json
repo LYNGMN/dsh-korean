@@ -18,6 +18,7 @@
     "store.js",
     "skill-roots.js",
     "host-locale.js",
+    "mcp-servers.js",
     "lib",
     "cordis.patch.yml",
     "locale/*.json",

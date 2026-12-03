@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Command Keys",
+    "description": "Run plan, goal, compact, permission and model from the keyboard, and see plan mode and the current goal right in the composer.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.md"
+  }
+}

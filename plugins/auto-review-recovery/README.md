@@ -32,10 +32,10 @@ DSH 플러그인 화면의 **플러그인 추가**에서 이 폴더의 절대 �
 | 키 | 기본값 | 뜻 |
 |---|---|---|
 | `enabled` | `true` | `false`면 플러그인이 아무 것도 하지 않습니다. |
-| `maxRetries` | `3` | 첫 시도 뒤에 더 해 볼 횟수(0~10). |
+| `maxRetries` | `3` | 첫 시도 뒤에 더 해 볼 횟수(0\~10). |
 | `initialDelayMs` | `500` | 첫 재시도 간격(ms). |
 | `maxDelayMs` | `8000` | 재시도 간격 상한(ms). |
-| `jitterRatio` | `0.2` | 간격에 더하는 무작위 비율(0~1). |
+| `jitterRatio` | `0.2` | 간격에 더하는 무작위 비율(0\~1). |
 | `askOnFailure` | `true` | 재시도 소진 시 직접 승인을 묻습니다. |
 | `fallback` | 없음 | 선택. `{ provider, model }`을 넣으면 지정한 시도부터 다른 모델로 검토합니다. |
 | `fallbackAfter` | `2` | 몇 번째 재시도부터 fallback을 쓸지. |

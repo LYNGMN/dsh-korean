@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tool Call Repair",
+    "description": "Fixes tool calls an AI sends with a missing or misplaced argument before they run, tells it how to fix the ones it cannot, and learns from mistakes that repeat.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,6 +1,7 @@
 // 서버(Host) 쪽: 인증 울타리 안 주소 하나(/api/dsh-git-stage)를 연다. 화면은 세션 id만 보내고,
 // 작업 폴더는 여기서 세션 기록으로 찾는다(화면이 보낸 경로로 명령을 돌리지 않는다). 작업 폴더가 저장소 묶음이면 고른 저장소 이름(?repo=)만 받는다.
 import { createGitReader } from './git-read.js'
+import { loadSkill } from './skill.js'
 
 export const name = 'dsh-git-stage'
 export const inject = ['connection', 'sessionQuery']
@@ -137,4 +138,13 @@ export function apply(ctx) {
   ctx.effect(() => ctx.connection.fetch.register({
     path: ROUTE_PATH, methods: ['GET'], requestBody: 'buffered', fetch: handler,
   }), 'dsh-git-stage: route')
+  // 커밋·PR 글쓰기 스킬: 스킬 서비스가 있을 때만 올린다. 스킬 파일이 깨져도 작업 단계 탭은 그대로 둔다.
+  ctx.inject(['skills'], (scope) => {
+    let skill
+    try { skill = loadSkill() } catch (error) {
+      logger?.warn?.(`[dsh-git-stage] 커밋·PR 글쓰기 스킬을 읽지 못했어요: ${error.message}`)
+      return
+    }
+    scope.skills.register(skill)
+  })
 }

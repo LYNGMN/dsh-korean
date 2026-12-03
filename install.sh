@@ -90,10 +90,8 @@ INSTALLED="$(installed_names)"
 has() { printf '%s\n' "$INSTALLED" | grep -qxF "$1"; }
 
 # 폴더 이름을 바꾸거나 합친 플러그인의 예전 폴더 이름들(공백으로 나눔).
-# search-free는 무료만이 아니라서 search로 바꿈. search-brave·search-exa·search-fallback은
-# 2026-11-18 search로 합침(그 전 이름은 brave-search·exa-search).
-# 2026-12-03 비슷한 종류끼리 앞에 종류를 붙임(view-·render-·input-·commands-).
-# 2026-12-03 패키지 앞부분을 @lyngmn/dsh-에서 GitHub 단체 이름 @dsh-korean/으로 바꿈(옛 이름은 LEGACY).
+# search-free·search-brave·search-exa·search-fallback(그 전 이름 brave-search·exa-search)은 search 하나로 합쳤다.
+# 비슷한 종류끼리는 폴더 앞에 종류(view-·render-·input-·commands-)를 붙였다. 옛 패키지 앞부분은 LEGACY에 있다.
 previous_folders() {
   case "$1" in
     search) echo search-free search-brave search-exa search-fallback brave-search exa-search ;;
@@ -108,6 +106,8 @@ previous_folders() {
     input-skill-hints) echo skill-hints ;;
     auto-review-recovery) echo auto-review-resilience ;;
     model-spare-keys) echo model-key-failover ;;
+    input-command-keys) echo command-keys ;;
+    tool-call-repair) echo tool-arg-hints ;;
   esac
 }
 

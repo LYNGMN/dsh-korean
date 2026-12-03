@@ -17,8 +17,9 @@ export function packageTextOf({ english = {}, korean = {} } = {}) {
 
 // 시험에서 글꼴 고르기 없이 틀만 볼 때 쓰는 빈 대역.
 const NO_FONT_PICKER = 'function fontPicker() { return { inject: [], apply() {} } }'
+const NO_MAKER = 'function maker() { return { inject: [], apply() {} } }'
 
-export function render({ template, korean, packages, fontPicker = NO_FONT_PICKER, packVersion, appVersion }) {
+export function render({ template, korean, packages, fontPicker = NO_FONT_PICKER, maker = NO_MAKER, packVersion, appVersion }) {
   const dictionaries = Object.fromEntries(
     Object.keys(korean).sort().filter((name) => Object.keys(korean[name]).length > 0).map((name) => [name, korean[name]])
   )
@@ -26,6 +27,7 @@ export function render({ template, korean, packages, fontPicker = NO_FONT_PICKER
     .replace('__PACK__', () => JSON.stringify({ version: packVersion, appVersion }))
     .replace('__DICTIONARIES__', () => JSON.stringify(dictionaries, null, 2).replace(/\n/g, '\n    '))
     .replace('__FONT_PICKER__', () => fontPicker.trimEnd().replace(/\n/g, '\n    '))
+    .replace('__MAKER__', () => maker.trimEnd().replace(/\n/g, '\n    '))
     .replace('__PACKAGE_TEXT__', () => JSON.stringify(packageTextOf(packages), null, 2).replace(/\n/g, '\n    '))
 }
 
@@ -38,6 +40,7 @@ export function build({ root = ROOT, allowIncomplete = false } = {}) {
     korean: project.korean,
     packages: project.packages,
     fontPicker: readFileSync(join(root, 'src/font-picker.js'), 'utf8'),
+    maker: readFileSync(join(root, 'src/maker.js'), 'utf8'),
     packVersion: JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version,
     appVersion: project.version
   })

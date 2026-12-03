@@ -1,0 +1,54 @@
+{
+  "name": "@dsh-korean/tool-call-repair",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Fixes tool calls an AI sends with a missing or misplaced argument before they run, tells it how to fix the ones it cannot, and learns from mistakes that repeat. Not an official DeepSeek plugin.",
+  "author": "이영민 (https://github.com/LYNGMN)",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "core.js",
+    "repair.js",
+    "learn.js",
+    "host-locale.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/DETAIL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/tool-call-repair"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-input-trigger",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

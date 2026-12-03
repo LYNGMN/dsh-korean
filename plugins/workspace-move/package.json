@@ -15,10 +15,10 @@
   },
   "files": [
     "index.js",
-    "src",
+    "src/host",
     "lib",
     "cordis.patch.yml",
-    "docs",
+    "docs/DETAIL.md",
     "locale/*.json",
     "icon.svg",
     "README.md",

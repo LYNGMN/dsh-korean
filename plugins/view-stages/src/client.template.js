@@ -16,7 +16,7 @@ window.__ModuleLoader__.load({
 
     // ── 세션별 Git 사실 ───────────────────────────────────────
 
-    // 작업 폴더가 저장소 묶음(예: ~/Dev)일 때 사람이 고른 저장소. 세션마다 이 기기에 기억한다.
+    // 작업 폴더가 저장소 묶음(예: ~/code)일 때 사람이 고른 저장소. 세션마다 이 기기에 기억한다.
     const PICK_KEY = 'dsh-git-stage:repo:'
     function readPick(sessionId) {
       try { return window.localStorage.getItem(PICK_KEY + sessionId) || null } catch { return null }

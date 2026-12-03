@@ -57,29 +57,7 @@ DSH의 플러그인 화면에서 "한국어 언어팩"을 끄거나 제거합니
 
 ## 번역 고치기
 
-번역이 어색하거나 틀린 곳을 발견하면 `ko/<네임스페이스>.json`에서 해당 문구를 고칩니다. 플러그인 카드의 이름·설명은 `packages/ko.json`에 있습니다. 문체는 [STYLE.md](STYLE.md), 용어는 [glossary.json](glossary.json)을 따릅니다.
-
-```bash
-node scripts/check.mjs
-```
-
-```bash
-node scripts/build.mjs
-```
-
-```bash
-node --test test/*.test.mjs
-```
-
-검사기는 영어 원문과 대조해 빠진 키, 원문에 없는 키, 플레이스홀더 불일치, 빈 값, 보이지 않는 문자, 번역되지 않은 값, 용어집과 다른 번역어, 줄표를 찾습니다. 검사를 통과해야 `lib/client.js`가 만들어집니다.
-
-## 새 DSH 버전에 맞추기
-
-```bash
-node scripts/extract.mjs
-```
-
-설치된 앱에서 영어 원문을 다시 뽑아 `source/<버전>/`에 저장합니다. 앱에는 아무것도 쓰지 않습니다. 그다음 `node scripts/check.mjs`가 새로 생긴 키와 없어진 키를 알려 줍니다.
+번역이 어색하거나 틀린 곳을 발견하면 [이슈](https://github.com/dsh-korean/dsh-korean/issues)에 그 화면과 문구를 적어 주세요.
 
 ## 라이선스
 

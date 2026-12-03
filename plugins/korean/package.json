@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/korean",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Adds Korean (한국어) to Settings → General → Language, and a font picker for text, code and terminal fonts. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
   "icon": "./icon.svg",
@@ -21,7 +21,8 @@
     "README.md",
     "README.en.md",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "docs/untranslated.md"
   ],
   "scripts": {
     "extract": "node scripts/extract.mjs",

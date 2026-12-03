@@ -137,7 +137,7 @@ window.__ModuleLoader__.load({
         // here-document처럼 줄을 고르지 않고 통째로 넣어야 하는 블록
         block: heredoc,
         runnable: !script && commands.length > 0,
-        // 채울 자리가 있으면 실행하지 않고 넣기만 한다(2026-12-02 사용자 결정).
+        // 채울 자리가 있으면 실행하지 않고 넣기만 한다.
         placeholders: heredoc ? findPlaceholders(raw, raw.slice(0, 1)) : findPlaceholders(commands, commands),
         pasteText: heredoc ? text : commands.join('\n'),
         copyText: prompted ? commands.join('\n') : text,
@@ -150,7 +150,7 @@ window.__ModuleLoader__.load({
     const NOT_CHAINABLE = /^(if|for|while|until|case|select|function|do|then|else|elif|fi|done|esac|[{}()])(\s|$|;)|(\b(do|then|else)|[{(|&;]|\|\||&&)\s*$/
 
     /**
-     * 터미널에 써 넣을 글자. 늘 Enter까지 보내 바로 실행한다(2026-11-25 사용자 결정: 여러 줄도 실제로 실행).
+     * 터미널에 써 넣을 글자. 늘 Enter까지 보내 바로 실행한다(여러 줄도 실제로 실행한다).
      * - 한 줄: 그대로.
      * - 여러 줄: ` && `로 이어 한 줄로 만든다. 위에서부터 차례로 돌고, 하나가 실패하면 거기서 멈춘다.
      *   줄마다 따로 써 넣으면 앞 명령이 뒤 줄을 자기 입력으로 삼켜 버린다(로그인 물음 등).
@@ -1032,7 +1032,7 @@ window.__ModuleLoader__.load({
           if (busy) return
           // 앞 명령이 돌고 있는 터미널에 또 쓰면 그 글자가 돌고 있는 프로그램으로 들어간다.
           if (state.busy) return setStatus({ text: t('status.busy'), tone: 'warn' })
-          // 이미 실행한 블록은 한 번 더 물어, 실수로 두 번 실행하지 않게 한다(2026-11-25 사용자 결정).
+          // 이미 실행한 블록은 한 번 더 물어, 실수로 두 번 실행하지 않게 한다.
           if (state.runs > 0 && !confirming) return setConfirming(true)
           start()
         }
@@ -1117,7 +1117,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // 밝은 테마에서도 늘 어두운 터미널 창으로 그린다(2026-11-25 사용자 결정).
+    // 밝은 테마에서도 늘 어두운 터미널 창으로 그린다.
     // 딥시크 브랜드 파란색 계열은 브랜드·초점·상호작용·강조에만 쓰고 본문은 중립 회색을 유지한다(글자 대비 모두 4.5:1 이상).
     const STYLE_TEXT = `
 .dshtr{container-type:inline-size;box-sizing:border-box;border:1px solid #30363d;border-radius:var(--dsw-radius-lg,12px);overflow:hidden;background:#0d1117;color:#d0d7de;color-scheme:dark;font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif);word-break:keep-all;text-align:left}

@@ -8,6 +8,7 @@ flowchart LR
   Host -- "apply(ctx)" --> Server["lib/index.js<br/>라우트 /api/dsh-git-stage"]
   Server -- "observeSession" --> SQ["sessionQuery<br/>작업 폴더 · 명령 기록"]
   Server -- "execFile git · gh" --> Git["lib/git-read.js"]
+  Host -- "inject skills" --> Skill["lib/skill.js<br/>skills/git-message-writing"]
   Host -- "/plugins 번들" --> Bundle["lib/client.js"]
   Bundle -- "fetch api/dsh-git-stage?sessionId=" --> Server
   Bundle -- "slots.register" --> Slot["conversation.view<br/>(… 메뉴·보기 탭)"]
@@ -23,7 +24,8 @@ flowchart LR
 | 부품 | 이어지는 곳 | 방법 |
 |---|---|---|
 | `package.json`·`cordis.patch.yml` | DSH Host | `main`(서버)과 `dsh.client`(platform `web`) 선언 |
-| `lib/index.js` | DSH Host | `inject: ['connection', 'sessionQuery']`, `ctx.connection.fetch.register`로 GET 라우트 하나 |
+| `lib/index.js` | DSH Host | `inject: ['connection', 'sessionQuery']`, `ctx.connection.fetch.register`로 GET 라우트 하나. 스킬 서비스가 있으면 `ctx.inject(['skills'])` 안에서 `skills.register`로 스킬 하나 |
+| `skills/git-message-writing/` | 공용 선반 스킬·원칙 문서 | 사본. 키트 루트 `npm run sync`(`scripts/sync-skill.mjs`)가 정해 둔 문구만 바꿔 복사하고 `test/skill-copy.test.mjs`가 같은지 봄 |
 | `lib/client.js` | DSH 화면 | `window.__ModuleLoader__.load`로 등록, `inject: ['slots']`. 공용 모듈은 `react`·`react-dom`만 받음. 세션 자리의 표준 속성 `inputActions`(`captureInsertion`·`insertText`)로 입력창에 글을 넣음 |
 | 휴대폰 앱 | `plugins/handheld` | `src/stages.js`(화면·알림 서버 두 벌)·`lib/git-read.js`의 복사본을 씀. 루트 `npm run sync`로 맞추고 키트 루트 테스트가 같은지 봄 |
 
@@ -36,6 +38,7 @@ flowchart LR
 | `src/source.js` | 라우트 부르기, 구독 중에만 10초마다 다시 읽기, 겹친 요청 합치기, 실패 때 직전 사실 유지 | 화면 |
 | `lib/git-read.js` | 읽기 전용 `git`·`gh` 명령 → Git 사실, `gh` 오류 분류, PR 30초 캐시. 작업 폴더가 저장소가 아니면 `findRepos`로 안의 저장소를 최근 활동 순으로 찾아(파일만 봄, 세 단계까지) 고른 것 → 세션 명령이 가리킨 것(`repoOfCommands`) → 가장 최근 것 순으로 읽음. 올라갈 저장 기록(최대 20개)·바뀐 파일 수·저장 안 된 변경 목록. PR 검사·검토 상태(`checksOf`). 이 저장소에서 마지막으로 통과한 검증 명령과 그 뒤 파일 고침(`verifyRunOf`). 맨 위 파일로 배포 방식(`deployKindOf`) | 단계 판단 |
 | `lib/index.js` | 세션 id 확인 → 작업 폴더와 최근 명령(`commandsOf`: `bash`·`pwsh`·`terminal_open`과 결과의 `meta.cwd`·성공 여부·시각, 마지막 600개 이벤트)·파일 고침(`editsOf`: `edit`·`write`) 찾기 → 사실 JSON. 성공 여부는 결과의 오류 표시와 끝의 `[exit code: N]`으로 봄(`resultOkOf`). 400·404·500 응답 | Git 해석 |
+| `lib/skill.js` | 실은 `SKILL.md` 머리말(`name`·`description`)과 본문 → DSH 런타임 스킬 정의(`source: plugin`, `resourceBase`는 스킬 폴더) | 스킬 내용(사본), 등록 시점 |
 | `src/activity.js` | `edit`/`write` 도구 호출을 세는 대화 대상과 rev 스냅샷 | 파일 읽기 |
 | `StageView`·`Stepper`·`StageDetail`·`Glossary`·`Foot` | 탭 그리기(머리 → 저장소 줄 → 지금 카드 → 단계 줄 → 고른 단계 설명 → 용어 안내 → 바닥 줄), 단계 고르기(키보드 포함), 바닥 줄의 읽은 시각·다시 읽기 | 데이터 모으기 |
 | `NowCard` | 지금 단계 한곳 모으기: 배지(에이전트 작업 중·승인 필요·검사 실패·로그인 필요), 쉬운 뜻, 하는 일·상태·올라가는 것(펼침)·다음(이름 칸은 가장 긴 이름 폭), 요청 문장. 탭과 칩 창이 같이 씀. 지금 단계를 고른 동안에는 이 카드가 설명 칸이고, 다른 단계를 고를 때만 `StageDetail`이 붙어 같은 말을 두 번 하지 않음 | 데이터 모으기 |
@@ -87,6 +90,7 @@ sequenceDiagram
 - 화면이 고른 저장소는 이름으로만 오고, 서버가 찾은 목록 밖의 이름(`../..`, 절대 경로)은 무시합니다.
 - Git·GitHub 상태를 바꾸지 않습니다. 네트워크를 타는 `git` 명령도 없습니다(원격 정보는 마지막으로 받아 둔 로컬 참조만 봄).
 - DSH 공식 자리·서비스만 씁니다. DSH가 만든 DOM을 건드리지 않습니다.
+- 실은 스킬은 사본입니다. 스킬 파일을 읽지 못하면 경고만 남기고 탭·칩은 그대로 둡니다.
 - 입력창에는 `insertText`로 글을 넣기만 합니다. 보내기(`submit`)는 부르지 않습니다. 사람이 읽고 고쳐서 보냅니다.
 - 단계 규칙은 `src/stages.js`에만 있습니다. 휴대폰 앱 사본(키트 루트 `npm run sync`로 맞춤)이 이 규칙을 따릅니다. 작업 단계 보기는 DSH 안(Desktop 탭, 휴대폰 띠)에만 둡니다.
 

@@ -62,6 +62,9 @@ window.__ModuleLoader__.load({
     // 글꼴 고르기(src/font-picker.js). 빌드할 때 아래 자리에 함수가 통째로 들어온다.
     __FONT_PICKER__
 
+    // 제작자 구역(src/maker.js). 빌드할 때 아래 자리에 함수가 통째로 들어온다.
+    __MAKER__
+
     return {
       inject: ['locale'],
       apply(ctx) {
@@ -104,6 +107,13 @@ window.__ModuleLoader__.load({
             ctx.plugin({ name: 'dsh-korean:font-picker', inject: picker.inject, apply: (inner) => picker.apply(inner) })
           } catch (error) {
             failed.push('font picker')
+          }
+          // 키트 플러그인 상세 화면 맨 아래에 제작자 구역을 더한다.
+          try {
+            const section = maker(require)
+            ctx.plugin({ name: 'dsh-korean:maker', inject: section.inject, apply: (inner) => section.apply(inner) })
+          } catch (error) {
+            failed.push('maker')
           }
         }
 

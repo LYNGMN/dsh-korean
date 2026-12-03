@@ -4,7 +4,7 @@
 
 # 한국어 DeepSeek Harness 키트
 
-**DeepSeek Harness를 한국어로, 휴대폰에서도.**<br>한국어 언어팩을 비롯한 플러그인 18개를 명령 한 번으로 설치합니다.
+**DeepSeek Harness를 한국어로, 휴대폰에서도.**<br>한국어 언어팩을 비롯한 플러그인 20개를 명령 한 번으로 설치합니다.
 
 <p>
   <a href="https://github.com/dsh-korean/dsh-korean/actions/workflows/check.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/dsh-korean/dsh-korean/check.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=check"></a>
@@ -30,7 +30,7 @@
 
 </div>
 
-DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다. 한국어 언어팩을 비롯해 이영민이 만든 플러그인 18개가 들어 있고, 명령 한 번으로 모두 설치합니다. DeepSeek 공식 키트가 아닙니다.
+DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다. 한국어 언어팩을 비롯해 이영민이 만든 플러그인 20개가 들어 있고, 명령 한 번으로 모두 설치합니다. DeepSeek 공식 키트가 아닙니다.
 
 플러그인 이름은 모두 `@dsh-korean/<이름>`입니다. DSH 플러그인 화면에 플러그인마다 카드가 생기고, 하나씩 켜고 끌 수 있습니다.
 
@@ -67,7 +67,7 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <tr>
 <td align="center"><img src="plugins/view-stages/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>작업 단계</strong></td>
-<td>대화 보기 방식에 '작업 단계' 탭을 더해 작업실 만들기부터 배포까지 Git 작업이 어디쯤인지, 다음에 무엇을 승인해야 하는지 보여 줘요.</td>
+<td>대화 보기 방식에 '작업 단계' 탭을 더해 작업실 만들기부터 배포까지 Git 작업이 어디쯤인지, 다음에 무엇을 승인해야 하는지 보여 줘요. 커밋·PR 글을 원칙대로 쓰고 검사하는 스킬도 함께 실어요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/view-code-map/icon.svg" width="40" height="40" alt=""></td>
@@ -88,6 +88,11 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <td align="center"><img src="plugins/input-enter-keys/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>엔터 키</strong></td>
 <td>입력창에서 엔터 키를 누르면 바로 보낼지 줄을 바꿀지 골라요. 한글을 치다가 누른 엔터 키도 한 번에 처리해요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/input-command-keys/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>명령 단축키</strong></td>
+<td>계획 ⌘⇧P·목표 ⌘⇧G·압축 ⌘⇧C·권한 ⌘⌥P·모델 ⌘⇧M·검색 ⌘⇧S를 키보드로 바로 써요(Windows는 Ctrl). 입력창에서 계획 모드와 지금 목표를 보여 줘요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/input-skill-hints/icon.svg" width="40" height="40" alt=""></td>
@@ -128,6 +133,11 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <td align="center"><img src="plugins/auto-review-recovery/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>자동 검토 복구</strong></td>
 <td>자동 검토가 레이트 리밋으로 실패하면 다시 시도하고, 그래도 안 되면 직접 승인을 물어요.</td>
+</tr>
+<tr>
+<td align="center"><img src="plugins/tool-call-repair/icon.svg" width="40" height="40" alt=""></td>
+<td nowrap><strong>도구 호출 복구</strong></td>
+<td>AI가 도구를 잘못된 인자로 부르면 실행 전에 고치고, 되풀이되는 실수는 기억해 다음부터 피하게 해요.</td>
 </tr>
 </tbody>
 </table>
@@ -218,7 +228,7 @@ cd ~/dsh-korean && ./install.sh --dry-run
 
 ### 4. 확인
 
-DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 18개가 아이콘과 한국어 제목으로 보이면 설치된 것입니다. 화면이 한국어가 아니면 **설정 → 일반 → 언어**에서 한국어를 고릅니다.
+DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 20개가 아이콘과 한국어 제목으로 보이면 설치된 것입니다. 화면이 한국어가 아니면 **설정 → 일반 → 언어**에서 한국어를 고릅니다.
 
 ### 하나만 설치하기
 
@@ -261,23 +271,22 @@ cd ~/dsh-korean && ./install.sh --remove
 
 해결되지 않으면 [이슈](https://github.com/dsh-korean/dsh-korean/issues)에 증상과 DSH 판을 적어 주세요. 토큰·이메일·주소 같은 개인 값은 적지 않습니다.
 
-## 만드는 사람을 위해
+## DSH Korean
 
-- 구조: [docs/architecture.md](docs/architecture.md)
-- 작업 규칙: [AGENTS.md](AGENTS.md)
-- 전체 시험: `npm install && npm test`
-- 번역 검사: `npm run check`
-
-## 만든이
-
-**이영민** (LYNGMN)
-
-| 어디 | 주소 |
+| 서비스 | 계정 |
 |---|---|
-| GitHub | [github.com/LYNGMN](https://github.com/LYNGMN) |
+| GitHub | [@dsh-korean](https://github.com/dsh-korean) |
+| Discord | |
+
+## 제작자
+
+**이영민** (李榮敏)
+
+| 서비스 | 계정 |
+|---|---|
+| GitHub | [@LYNGMN](https://github.com/LYNGMN) |
 | X | [@LYNGMN](https://x.com/LYNGMN) |
 | Bluesky | [@dev.youngmin.kr](https://bsky.app/profile/dev.youngmin.kr) |
-| Discord | 커뮤니티를 준비하고 있어요. 열면 여기에 초대 링크를 둘게요. |
 
 ## 기여자
 

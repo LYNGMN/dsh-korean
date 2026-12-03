@@ -27,7 +27,7 @@
         skillReadPreset: true
         # "바이브 코딩"에서 현재 작업 공간 밖 파일 수정을 물어볼지 정한다. false면 일반 코드 수정은 폴더 제한 없이 통과한다.
         workspaceBoundary: true
-        # "바이브 코딩"에서 작업 공간 밖이라도 승인 없이 코드를 수정할 추가 폴더 목록 (예: ['~/Dev']).
+        # "바이브 코딩"에서 작업 공간 밖이라도 승인 없이 코드를 수정할 추가 폴더 목록 (예: ['~/code']).
         extraWritableRoots: []
         # "위험만 묻기"에서 연결된 바깥 도구(MCP) 호출도 묻는다.
         # true(모두 묻기), 'write-only'(쓰기·알 수 없는 MCP만 묻기), false(묻지 않음)

@@ -29,21 +29,9 @@ To install only this pack:
 
 The pack can only change DSH's UI dictionaries. The macOS menu bar, tray menu, update and welcome windows, raw Host error messages, built-in plugin card titles, other plugins' UI, and `dsh` CLI output remain in English. See [docs/untranslated.md](docs/untranslated.md).
 
-## Development
+## Reporting translations
 
-```bash
-node scripts/extract.mjs
-```
-
-```bash
-node scripts/check.mjs
-```
-
-```bash
-node scripts/build.mjs
-```
-
-`extract` reads the English dictionaries from the installed app without unpacking or writing to it. `check` validates `ko/*.json` and `packages/ko.json` (titles and descriptions of built-in plugin cards) against that snapshot (missing or unknown keys, placeholder mismatches, empty values, invisible characters, untranslated values, glossary terms). `build` writes `lib/client.js` only when the check passes.
+If a translation reads oddly or is wrong, open an [issue](https://github.com/dsh-korean/dsh-korean/issues) with the screen and the text.
 
 ## Font picker
 

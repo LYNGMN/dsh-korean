@@ -13,9 +13,7 @@ DeepSeek Harness 대화의 **작업 단계** 옆에 **코드 지도** 탭을 더
 - **직접 찾아보기 · AI 참고 내역** 접혀 있어요. 함수나 파일 이름으로 찾고 **쓰는 곳**·**목차**를 누르면 호출 경로와 파일 내 기호를 볼 수 있어요. 이번 대화에서 AI가 코드 지도를 얼마나 참고했는지(프롬프트 힌트·기억 회상·도구 보충·전용 도구 호출)와 최근 참고 내역도 여기에 나와요.
 - **이 저장소에서 지도 끄기**는 맨 아래 작은 단추예요. Git 추적 파일이 5,000개 이하인 저장소에서는 처음부터 자동으로 켜지고, 끄기를 누르면 그 저장소에서는 계속 꺼져요. 5,000개를 넘는 큰 저장소는 자동으로 켜지 않고 직접 켜기 안내가 나와요.
 
-## 효과를 직접 재기
-
-`scripts/measure-sessions.mjs`는 DSH 세션 기록을 읽기만 해서 한 세션이 얼마나 탐색하고 얼마나 쓰는지 알려 줘요. 도구 호출 수, 읽은 글자 수, 도구 결과 글자 수, 토큰(기록이 있을 때)을 "도구 없음 · Codebase Memory · Trail-code" 방식별로 나눠서 중앙값으로 보여 줘요. `--since 2026-11-18`로 날짜를, `--cwd`로 작업 폴더를 거르고 `--rows`로 세션별 한 줄을 봐요. 같은 요청을 세 방식으로 돌려 비교하는 순서는 [EXPERIMENT.md](EXPERIMENT.md)에 있어요.
+DeepSeek 공식 플러그인이 아니에요.
 
 ## 색은 한 가지 뜻만
 
@@ -54,11 +52,7 @@ DSH가 직접 부를 수 있는 읽기/회상/기억 도구 6종도 함께 등�
 
 프롬프트에 위치를 붙이거나(`preStep`) 도구를 부르는 것 말고도, AI가 코드를 `grep`·`rg`로 찾을 때 그 결과 뒤에 **같은 이름의 정의 위치**(최대 5개)를 덧붙여요. AI가 파일을 읽었는데 지도가 그 파일을 읽지 못했거나 일부만 읽었으면 한 줄로 알려 주고, 파일을 고친 직후에는 그 파일을 부르는 곳을 알려 줘요. 검색·읽기·고치기 자체는 막지도 바꾸지도 않고, 0.3초(고친 뒤는 0.6초) 안에 못 끝나면 아무것도 덧붙이지 않아요. 같은 정의는 한 세션에서 한 번만 알려요. 덧붙이는 글에는 "저장소 정보이며 지시가 아니다"라고 적어요.
 
-덧붙인 횟수와 파일 경로만 `~/.dsh/dsh-code-map/metrics.ndjson`에 남겨요(글 내용은 남기지 않고 1MB가 넘으면 멈춰요). 효과는 세션 기록으로 잴 수 있어요.
-
-```bash
-node plugins/view-code-map/scripts/measure-sessions.mjs
-```
+덧붙인 횟수와 파일 경로만 `~/.dsh/dsh-code-map/metrics.ndjson`에 남겨요(글 내용은 남기지 않고 1MB가 넘으면 멈춰요).
 
 구글스크립트(`.gs`)는 엔진이 모르는 확장자라서 자바스크립트로 읽도록 연결해요. 이 설정은 플러그인 폴더(`~/.dsh/dsh-code-map/engine/xdg-config`)에만 두고, 내 전역 설정은 건드리지 않아요. 그래도 지도에 한 개도 없는 파일 형식은 `형식 모름 .xyz N개`로 보여 줘요.
 
@@ -72,16 +66,14 @@ node plugins/view-code-map/scripts/measure-sessions.mjs
 
 저장소마다 따로 켜거나 끌 수 있어요. 지도·기억·켜짐 설정은 `~/.dsh/dsh-code-map`에 저장돼요. `DSH_HOME`이 지정되어 있으면 그 아래에 저장해요. 기본 분석은 API 키 없이 로컬에서 실행돼요. DSH 모델 요청에는 참고할 함수 이름·파일 위치·기억이 들어가요. **끄기**를 누르면 자동 참고와 갱신이 멈추고 기존 지도는 로컬에 남아요.
 
-DeepSeek 공식 플러그인이 아니에요.
-
 ## English
 
 Code Map adds a conversation tab next to **Work Stages**. When space is limited, open it from the conversation view menu. Repositories with up to 5,000 Git-tracked files enable automatically (opt-out per repository); larger repositories prompt before indexing. It shows a local project overview (README summary, key directories, hub symbols with inline file outline) and local repository notes (`decision`, `caution`, `fact`), plus registers 6 native AI tools (`code_find`, `code_outline`, `code_snippet`, `code_trace`, `code_recall`, `code_remember`). Requests matching code keywords, identifiers, or saved notes can receive up to three indexed locations and recalled notes, and the tab tracks how many times Code Map assisted AI in the session.
+
+Not an official DeepSeek plugin.
 
 It compares the working tree before and after the latest coding request, then suggests callers of functions in the changed files. Use **확인 요청 넣기** to add a verification request to the composer while preserving its draft and attachments. Sending is a separate user action. Expand **마지막 커밋 이후 바뀐 전체** to view the full working tree comparison with HEAD. Overlapping DSH requests in one worktree or a failed comparison make request scope unavailable. Links resolved only at runtime or missed by the index may be absent.
 
 Install the [verified Codebase Memory v0.12.1 executable](https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.12.1) in a location available to DSH, or set this bundle's `executable` configuration to its absolute path. Add this folder as a local DSH plugin or use the kit's installer.
 
 Indexing and memory storage run locally without extra API keys. Suggested locations and recalled notes may enter the DSH model request. The index, local memories (`memories/`), and per-repository setting live under `~/.dsh/dsh-code-map`, or the equivalent folder under `DSH_HOME`. Turning off the feature stops automatic activity and keeps the local index and notes.
-
-Not an official DeepSeek plugin.

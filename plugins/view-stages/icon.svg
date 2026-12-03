@@ -1,6 +1,5 @@
 <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Git logo mark by Jason Long (CC BY 3.0, https://git-scm.com/downloads/logos). 마름모는 로고 바깥 테두리를 2px 선으로, 로고에서 하얗게 빠진 가지(점 셋·선 셋)는 채워 다른 아이콘처럼 배경을 칠하지 않았다. -->
-  <!-- 광학 보정(2026-12-03): 보이는 크기를 빈틈을 메운 넓이·잉크 폭·높이·가장 멀리 뻗은 길이를 함께 본 값(√(√(넓이×폭·높이)×가장 긴 쪽))으로 재어 키트 기준(19.96px)에 맞추고, 어느 방향이든 22px 키라인 안에 두었다(48px 칸 여백 13px 이상). 0.169배로 놓고 선 굵기는 보정 전과 같게 보이도록 되돌렸다. 보정 전 1.01 → 1.00, 잉크 21.40×21.30px, 눈에 보이는 중심 어긋남 0.01·0.00px. -->
   <g transform="translate(17.9 18.08) scale(0.169) translate(-56.965 -57.051)">
     <path d="M111.78 51.977 62.035 2.238a7.335 7.335 0 0 0-10.374 0L2.15 51.747a7.339 7.339 0 0 0 0 10.378l49.742 49.74a7.338 7.338 0 0 0 10.376 0L111.78 62.36a7.341 7.341 0 0 0 0-10.379z" stroke="url(#dsh-view-stages-icon)" stroke-width="11.781" stroke-linejoin="round" />
     <g stroke="url(#dsh-view-stages-icon)" stroke-width="7.656">
