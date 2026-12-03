@@ -8,7 +8,7 @@
 # use. A failover changes ACME_ACTIVE_KEY only, never the main key.
 - insert:
     - id: model-key-failover
-      name: '@lyngmn/dsh-model-key-failover'
+      name: '@dsh-korean/model-spare-keys'
       config:
         # How many spare keys one provider may hold.
         spareSlots: 4

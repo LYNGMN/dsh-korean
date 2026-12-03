@@ -134,10 +134,12 @@ export function discoverProviders(descriptors, options = normalizeOptions(), dir
  */
 export function nextUsableSlot(values, current, isResting = () => false) {
   const count = values.length
+  const failedValue = current >= 0 ? values[current] : undefined
   for (let step = 1; step <= count; step += 1) {
     const index = (((current < 0 ? -1 : current) + step) % count + count) % count
     if (index === current) continue
-    if (typeof values[index] === 'string' && values[index].length > 0 && !isResting(index)) return index
+    const candidate = values[index]
+    if (typeof candidate === 'string' && candidate.length > 0 && candidate !== failedValue && !isResting(index)) return index
   }
   return -1
 }
@@ -154,9 +156,14 @@ export function classifyFailure(failure) {
   if (failure.kind === 'aborted') return undefined
   const code = String(failure.failure?.code ?? '')
   const message = String(failure.failure?.message ?? '')
-  if (code === 'AUTH' || /\b401\b|\b403\b|unauthori[sz]ed|forbidden|invalid.*(api.?)?key/i.test(message)) return REASON_LABELS.AUTH
-  if (code === 'QUOTA' || /quota|insufficient.*(balance|credit)|payment required|\b402\b/i.test(message)) return REASON_LABELS.QUOTA
-  if (code === 'RATE_LIMIT' || /\b429\b|rate.?limit|too many requests/i.test(message)) return REASON_LABELS.RATE_LIMIT
+  const status = Number(failure.failure?.status)
+  // An exhausted balance is a key problem even when the adapter files it under
+  // INVALID_REQUEST: River answers `402 … Billing: insufficient_funds` so.
+  if (code === 'QUOTA' || code === 'ACCOUNT_QUOTA' || status === 402
+      || /quota|insufficient.?(funds|balance|credit)|billing|out of credits?|credit balance|payment required|\b402\b/i.test(message)) return REASON_LABELS.QUOTA
+  if (code === 'AUTH' || status === 401 || status === 403
+      || /\b401\b|\b403\b|unauthori[sz]ed|forbidden|invalid.*(api.?)?key/i.test(message)) return REASON_LABELS.AUTH
+  if (code === 'RATE_LIMIT' || status === 429 || /\b429\b|rate.?limit|too many requests/i.test(message)) return REASON_LABELS.RATE_LIMIT
   if (code === 'TRANSPORT' || code === 'TIMEOUT' || code === 'STREAM_CLOSED') return REASON_LABELS.NETWORK
   return undefined
 }
