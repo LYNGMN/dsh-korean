@@ -9,12 +9,6 @@
   "workspaces": [
     "plugins/*"
   ],
-  "scripts": {
-    "test": "node --test test/*.test.mjs && npm test --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present",
-    "check": "npm run check --workspace plugins/korean",
-    "sync": "node scripts/sync-copies.mjs && node scripts/sync-skill.mjs"
-  },
   "engines": {
     "node": ">=22.15"
   }
