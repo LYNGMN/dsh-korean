@@ -1,0 +1,53 @@
+{
+  "name": "@dsh-korean/approval-rules",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Keeps allowing commands you approved and passes read-only checks without asking, while deletes, merges, deploys and secrets always ask. Not an official DeepSeek plugin.",
+  "author": "이영민 (https://github.com/LYNGMN)",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "core.js",
+    "store.js",
+    "skill-roots.js",
+    "host-locale.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/approval-rules"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-approval",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-input-trigger",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  }
+}

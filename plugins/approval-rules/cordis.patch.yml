@@ -1,0 +1,66 @@
+# 승인 규칙 번들.
+# 승인 요청이 왔을 때 사용자가 저장한 규칙이나 읽기 전용 기본 묶음에 맞으면 묻지 않고 통과시킨다.
+# 삭제·기본 브랜치 Push·병합·배포·비밀값·외부 쓰기는 규칙이 있어도 항상 사람에게 묻는다.
+# 규칙은 ~/.dsh/dsh-approval-rules/rules.json에 저장되고 /allow 명령으로 다룬다.
+- insert:
+    - id: approval-rules
+      name: '@dsh-korean/approval-rules'
+      config:
+        # false면 이 플러그인이 아무 것도 하지 않는다.
+        enabled: true
+        # 읽기 전용 조회(git status/log/diff/fetch, gh pr view, GitHub API GET 등)를 묻지 않고 통과시킨다.
+        readOnlyPreset: true
+        # curl GET을 묻지 않고 통과시킬 호스트. https만 통과한다.
+        curlHosts:
+          - api.github.com
+        # 승인 창에 "항상 허용" 버튼을 더한다. false면 /allow 명령으로만 저장한다.
+        alwaysButton: true
+        # 권한 메뉴의 "위험만 묻기" 줄에 아이콘을 그린다.
+        presetIcon: true
+        # true면 항상 묻는 목록의 명령도 저장한 규칙으로 통과시킨다. 권하지 않는다.
+        allowDangerRules: false
+        # 스킬이 쓰는 폴더(~/.gstack, ~/.agents, ~/.dsh/skills, 바로가기가 가리키는 실제 스킬 폴더)를
+        # "작업 공간 쓰기"와 "바이브 코딩"에서도 승인 없이 쓸 수 있게 한다.
+        skillFolders: true
+        # 플러그인·스킬 폴더(~/.dsh/skills, ~/.dsh/plugins, ~/.agents, ~/.claude/skills, ~/.codex/skills 등)의
+        # 읽기 전용 조회(read 도구 및 읽기 bash 명령)는 쓰기 권한 없이도 승인 창을 띄우지 않고 통과시킨다.
+        skillReadPreset: true
+        # "바이브 코딩"에서 현재 작업 공간 밖 파일 수정을 물어볼지 정한다. false면 일반 코드 수정은 폴더 제한 없이 통과한다.
+        workspaceBoundary: true
+        # "바이브 코딩"에서 작업 공간 밖이라도 승인 없이 코드를 수정할 추가 폴더 목록 (예: ['~/Dev']).
+        extraWritableRoots: []
+        # "위험만 묻기"에서 연결된 바깥 도구(MCP) 호출도 묻는다.
+        # true(모두 묻기), 'write-only'(쓰기·알 수 없는 MCP만 묻기), false(묻지 않음)
+        guardMcpTools: true
+        # 사용자가 설치한 MCP(mcp-manager 설정, 로컬/사용자 플러그인 번들의 MCP)는 묻지 않고 통과시킨다.
+        allowInstalledMcp: true
+        # 항상 승인 없이 통과시킬 MCP 서버 이름 목록 (예: ['melon', 'exa']).
+        trustedMcpServers: []
+
+# 권한 메뉴를 바이브코딩 흐름에 맞춰 단계별로 분리한다.
+# 1) 읽기 전용 → 2) 작업 공간 쓰기 → 3) 바이브 코딩(프로젝트 안 자율 + 밖·배포·비밀값 확인)
+# → 4) 위험만 묻기(전체 접근 + 위험 명령만 확인) → 5) 전체 접근
+# 모델 검토(자동 검토)는 돌지 않으며, 묻는 일은 위 승인 규칙 플러그인이 맡는다.
+# 패치는 presets 표를 통째로 바꾸므로 DSH 기본 세 항목(dsh-base의 permission 줄)을 그대로 다시 적는다.
+- id: permission
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      vibe-coding:
+        sandbox: danger-full-access
+        approval: ask
+        name: 바이브 코딩
+        description: 프로젝트 안 개발·패키지 설치·빌드 정리·읽기 MCP는 바로 실행하고, 프로젝트 밖 수정·소스 삭제·배포·비밀값·외부 쓰기만 물어요.
+      ask-risky:
+        sandbox: danger-full-access
+        approval: ask
+        name: 위험만 묻기
+        description: 전체 접근으로 실행하고, 삭제·기본 브랜치 Push·병합·배포·비밀값·외부 쓰기만 승인을 물어요.
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
