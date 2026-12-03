@@ -2819,7 +2819,7 @@ window.__ModuleLoader__.load({
     function createSearchSource({ t, menu, options, send }) {
       const rowOf = (command) => (command === COMMAND
         ? { name: COMMAND, label: t('menu.search'), description: t('menu.searchDetail'), hint: t('menu.searchHint'), icon: MenuSearchIcon, drill: true }
-        : { name: command, label: command === 'exa' ? 'Exa' : 'Brave', description: t('menu.single', { title: command === 'exa' ? 'Exa' : 'Brave' }), hint: t('menu.singleHint'), icon: MenuSearchIcon })
+        : { name: command, label: command === 'exa' ? 'Exa' : 'Brave', description: t('menu.single', { title: command === 'exa' ? 'Exa' : 'Brave' }), hint: t('menu.singleHint'), icon: command === 'exa' ? MenuExaIcon : MenuBraveIcon })
 
       const claimFor = (session, command, engine) => ({
         name: command,
@@ -2922,6 +2922,22 @@ window.__ModuleLoader__.load({
       return h('svg', { viewBox: '0 0 16 16', width: size, height: size, className, 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1 },
         h('circle', { cx: 6.59, cy: 6.49, r: 5.37 }),
         h('path', { d: 'M10.3 10.39l4.48 4.48' }))
+    }
+
+    // The `/exa` and `/brave` rows carry the marks kept in icons/exa.svg and icons/brave.svg, placed on the
+    // menu's 16-unit grid and drawn in the text colour like the menu's other icons, so they follow the theme:
+    // visible size 0.97 of the magnifier's (the kit's rule for filled logos) and the visible centre on the
+    // grid's centre, measured with measure-icon-optics.
+    /** Exa logomark (exa.ai/brand). */
+    function MenuExaIcon({ size = 16, className }) {
+      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, className, 'aria-hidden': true, focusable: 'false' },
+        h('path', { fill: 'currentColor', fillRule: 'evenodd', transform: 'translate(2.6302 0.95) scale(0.0775)', d: 'M150.5 14.1064C150.5 14.3356 150.421 14.5579 150.277 14.736L88.4766 91L150.277 167.264C150.421 167.442 150.5 167.664 150.5 167.894V181C150.5 181.552 150.052 182 149.5 182H1C0.44772 182 0 181.552 0 181V0.999995C0 0.44771 0.447715 0 1 0H149.5C150.052 0 150.5 0.447715 150.5 1V14.1064ZM30.4059 162.719H121.728L76.0664 106.326L30.4059 162.719ZM19.2949 100.261V145.787L56.1572 100.261H19.2949ZM19.2949 80.9801H55.5434L19.2949 36.2121V80.9801ZM76.0664 75.6731L121.728 19.281H30.4059L76.0664 75.6731Z' }))
+    }
+
+    /** Brave mark (SuperTinyIcons, cropped to the shield): the shield with the lion left open. */
+    function MenuBraveIcon({ size = 16, className }) {
+      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, className, 'aria-hidden': true, focusable: 'false' },
+        h('path', { fill: 'currentColor', fillRule: 'evenodd', transform: 'translate(-1.3689 -1.2481) scale(0.0365)', d: 'M416 158l9-23c-24-25-33-43-72-34l-35-40H194l-35 40c-38-3-45 6-72 34l10 23-12 34 39 150c8 32 14 45 37 61l72 49c7 4 16 12 23 12 8 0 16-8 23-12l72-49c23-16 29-29 37-61l40-150zM308 343c8-7-13-16-22-20-10-5-20-8-30-11-10 2-20 6-30 11-9 5-30 11-22 20 15 11 34 27 52 39l52-39m35-216-43 7c-5 0-17-5-27-8s-17-3-17-3-7 0-17 3-22 8-27 8l-43-7s-45 54-45 66c0 16 32 42 45 57 17 13-7 31 3 51 7 12 18 20 25 19 17-5 48-21 55-41-2-15-38-20-45-35 0-15 18-27 17-44-2-15-45-22-59-29-2-2-1-3 6-3 21-3 47-4 66 8 8 19-16 63-3 71 19 3 26 5 45 0 13-3-8-55-4-71 14-11 49-10 66-8 8 0 8 1 6 3-15 5-51 15-59 29-1 13 17 31 17 44-2 14-42 18-44 36 2 19 40 32 55 40 7 1 18-7 24-19 9-16-14-35 3-51 15-15 42-36 45-57 0-12-45-66-45-66' }))
     }
 
     function createSearchReference(t) {

@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
     const { useSyncExternalStore, useLayoutEffect, useRef } = React
-    const VERSION = "1.1.0"
+    const VERSION = "1.2.0"
     const STYLE_TEXT = "/* 입력창 아래 줄 오른쪽의 목표 표시와 계획 칩. 크기·색·켜짐 움직임은 옆 검색 칩(dsh-search)과 맞춘다. */\n.dsh-command-keys-entry {\n  position: relative;\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n}\n\n.dsh-command-keys-chip {\n  position: relative;\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 4px;\n  height: 28px;\n  margin: 0;\n  padding: 0 7px;\n  border: none;\n  border-radius: var(--dsw-radius-sm, 6px);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #374151);\n  font: inherit;\n  font-size: 13px;\n  font-weight: 500;\n  line-height: 20px;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color .18s ease, color .18s ease;\n}\n\n/* 누르는 자리를 위아래로 넓혀 44px를 맞춘다(보이는 높이는 28px 그대로). */\n.dsh-command-keys-chip::before {\n  content: '';\n  position: absolute;\n  inset: -8px 0;\n}\n\n.dsh-command-keys-chip[data-state='on'] {\n  background: var(--dsw-alias-state-business-tertiary, rgba(61, 123, 224, .12));\n  color: color-mix(in srgb, var(--dsw-alias-state-business-primary, #3d7be0) 75%, var(--dsw-alias-label-primary, #1f1f1f));\n}\n\n/* 계획·목표 켜짐: 색만으로 알리지 않도록 오른쪽 위에 채운 점을 단다. 사람이 켤 때(data-motion) 칩이 살짝 튀고 점이 커지며 계획은 체크 획이 그려진다.\n   꺼질 때는 배경·색만 부드럽게 빠진다. 검색 칩도 같은 움직임이다. */\n.dsh-command-keys-chip[data-motion][data-state='on'] {\n  animation: dsh-command-keys-pop .26s ease-out;\n}\n\n.dsh-command-keys-chip[data-state='on']::after {\n  content: '';\n  position: absolute;\n  top: 2px;\n  right: 2px;\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: currentColor;\n}\n\n.dsh-command-keys-chip[data-motion][data-state='on']::after {\n  animation: dsh-command-keys-dot .22s ease-out .12s both;\n}\n\n.dsh-command-keys-plan[data-motion][data-state='on'] .dsh-command-keys-tick {\n  stroke-dasharray: 9;\n  animation: dsh-command-keys-draw .3s ease-out .06s both;\n}\n\n.dsh-command-keys-plan[data-motion][data-state='on'] .dsh-command-keys-tick + .dsh-command-keys-tick {\n  animation-delay: .16s;\n}\n\n/* 목표 표시: 모양·움직임은 계획 칩과 같다(진행 중·쓰는 중은 켜짐, 멈춤·막힘은 꺼짐에 글자). 목표 글은 한 줄로 줄이고 전체는 설명·화면 읽기 이름에 둔다. */\n.dsh-command-keys-goal {\n  flex: 0 1 auto;\n  max-width: 320px;\n}\n\n/* 줄이 좁아도 목표 글이 말줄임표 조각만 남지 않게 세 글자 폭은 남긴다(\"목표\" 두 글자뿐인 쓰는 중은 빼고). */\n.dsh-command-keys-goal:not([data-phase='draft']) .dsh-command-keys-label {\n  min-width: 3em;\n}\n\n.dsh-command-keys-goal .dsh-command-keys-label {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* 멈춤·막힘은 목표 글 뒤 작은 글자로 붙인다. */\n.dsh-command-keys-badge {\n  flex: none;\n  color: var(--dsw-alias-label-secondary, #374151);\n  font-size: 12px;\n}\n\n/* 막힘은 DSH 경고 색(두 테마 모두 밝은 호박색)을 글자 색 쪽으로 섞어 두 테마 모두 4.5:1을 넘긴다. */\n.dsh-command-keys-goal[data-phase='blocked'] .dsh-command-keys-badge {\n  color: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #f59e0b) 45%, var(--dsw-alias-label-primary, #1f1f1f));\n}\n\n@keyframes dsh-command-keys-pop {\n  0% { transform: scale(.94); }\n  55% { transform: scale(1.05); }\n  100% { transform: scale(1); }\n}\n\n@keyframes dsh-command-keys-dot {\n  from { transform: scale(0); }\n  to { transform: scale(1); }\n}\n\n@keyframes dsh-command-keys-draw {\n  from { stroke-dashoffset: 9; }\n  to { stroke-dashoffset: 0; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dsh-command-keys-chip,\n  .dsh-command-keys-chip::after,\n  .dsh-command-keys-chip * {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n\n@media (hover: hover) {\n  .dsh-command-keys-chip:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .05));\n  }\n\n  .dsh-command-keys-chip[data-state='on']:hover:not(:disabled) {\n    background: color-mix(in srgb, var(--dsw-alias-state-business-tertiary, rgba(61, 123, 224, .12)), var(--dsw-alias-state-business-primary, #3d7be0) 6%);\n  }\n}\n\n.dsh-command-keys-chip:focus-visible {\n  z-index: 1;\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #3d7be0));\n}\n\n.dsh-command-keys-chip:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.dsh-command-keys-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n  width: 14px;\n  height: 14px;\n}\n\n.dsh-command-keys-glyph {\n  display: block;\n}\n\n.dsh-command-keys-label {\n  white-space: nowrap;\n}\n\n/* 실패 한 줄은 줄 배치를 밀지 않도록 계획 칩 위에 칩 오른쪽 끝을 맞춰 띄운다. 비어 있으면 보이지 않는다(알림 자리는 남김). */\n.dsh-command-keys-status {\n  position: absolute;\n  bottom: calc(100% + 8px);\n  right: 0;\n  z-index: 2;\n  width: max-content;\n  max-width: min(260px, calc(100vw - 16px));\n  padding: 6px 10px;\n  border: .5px solid var(--dsw-alias-border-l1, rgba(0, 0, 0, .12));\n  border-radius: var(--dsw-radius-sm, 6px);\n  background: var(--dsw-specific-menu, var(--dsw-alias-card-fill, #fff));\n  box-shadow: 0 4px 16px rgba(0, 0, 0, .12);\n  color: var(--dsw-alias-state-error-primary, #b91c1c);\n  font-size: 12px;\n  line-height: 18px;\n  word-break: keep-all;\n  overflow-wrap: break-word;\n}\n\n.dsh-command-keys-status:empty {\n  padding: 0;\n  border: 0;\n  box-shadow: none;\n}\n\n/* 조금 좁은 입력창: 목표 글은 숨기고 아이콘(멈춤·막힘 표시는 남김)만 둔다. 전체 목표는 설명·화면 읽기 이름에 있다. */\n@container (max-width: 640px) {\n  .dsh-command-keys-goal .dsh-command-keys-label {\n    position: absolute;\n    width: 1px;\n    min-width: 0;\n    height: 1px;\n    overflow: hidden;\n    clip: rect(0 0 0 0);\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n}\n\n/* 좁은 입력창: 검색 칩처럼 글자를 숨기고 아이콘만 둔다(화면 읽기용 이름은 남김). */\n@container (max-width: 460px) {\n  .dsh-command-keys-chip {\n    justify-content: center;\n    width: 28px;\n    padding: 0;\n  }\n\n  .dsh-command-keys-chip::before {\n    inset: -8px;\n  }\n\n  .dsh-command-keys-label {\n    position: absolute;\n    width: 1px;\n    min-width: 0;\n    height: 1px;\n    overflow: hidden;\n    clip: rect(0 0 0 0);\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n\n  /* 목표는 멈춤·막힘 표시를 남겨 글자로도 알린다. */\n  .dsh-command-keys-goal[data-phase='paused'],\n  .dsh-command-keys-goal[data-phase='blocked'] {\n    width: auto;\n    padding: 0 6px;\n  }\n}"
 
     const SUPPORTED_LOCALES = ['ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
@@ -26,6 +26,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: '권한 고르기',
         shortcutModel: '모델 고르기',
         shortcutSearch: '웹 검색 켜기·끄기',
+        shortcutTheme: '밝게·어둡게 바꾸기',
         planLabel: '계획',
         planOffAction: '계획 모드 켜기',
         planOnAction: '계획 모드 끄기',
@@ -62,6 +63,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: 'Choose permission',
         shortcutModel: 'Choose model',
         shortcutSearch: 'Toggle web search',
+        shortcutTheme: 'Switch light/dark theme',
         planLabel: 'Plan',
         planOffAction: 'Turn on plan mode',
         planOnAction: 'Turn off plan mode',
@@ -98,6 +100,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: '选择权限',
         shortcutModel: '选择模型',
         shortcutSearch: '切换网页搜索',
+        shortcutTheme: '切换浅色/深色主题',
         planLabel: '计划',
         planOffAction: '开启计划模式',
         planOnAction: '关闭计划模式',
@@ -134,6 +137,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: '権限を選択',
         shortcutModel: 'モデルを選択',
         shortcutSearch: 'Web 検索の切り替え',
+        shortcutTheme: 'ライト/ダークテーマの切り替え',
         planLabel: 'プラン',
         planOffAction: 'プランモードをオンにする',
         planOnAction: 'プランモードをオフにする',
@@ -170,6 +174,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: 'Elegir permiso',
         shortcutModel: 'Elegir modelo',
         shortcutSearch: 'Activar o desactivar búsqueda web',
+        shortcutTheme: 'Cambiar tema claro/oscuro',
         planLabel: 'Plan',
         planOffAction: 'Activar modo plan',
         planOnAction: 'Desactivar modo plan',
@@ -206,6 +211,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: 'Choisir l’autorisation',
         shortcutModel: 'Choisir le modèle',
         shortcutSearch: 'Activer/désactiver la recherche web',
+        shortcutTheme: 'Basculer thème clair/sombre',
         planLabel: 'Plan',
         planOffAction: 'Activer le mode plan',
         planOnAction: 'Désactiver le mode plan',
@@ -242,6 +248,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: 'Berechtigung wählen',
         shortcutModel: 'Modell wählen',
         shortcutSearch: 'Websuche umschalten',
+        shortcutTheme: 'Hell/Dunkel umschalten',
         planLabel: 'Plan',
         planOffAction: 'Planmodus einschalten',
         planOnAction: 'Planmodus ausschalten',
@@ -278,6 +285,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: 'Выбрать права доступа',
         shortcutModel: 'Выбрать модель',
         shortcutSearch: 'Переключить веб-поиск',
+        shortcutTheme: 'Переключить светлую/тёмную тему',
         planLabel: 'План',
         planOffAction: 'Включить режим плана',
         planOnAction: 'Выключить режим плана',
@@ -314,6 +322,7 @@ window.__ModuleLoader__.load({
         shortcutPermission: 'Escolher permissão',
         shortcutModel: 'Escolher modelo',
         shortcutSearch: 'Alternar pesquisa na web',
+        shortcutTheme: 'Alternar tema claro/escuro',
         planLabel: 'Plano',
         planOffAction: 'Ativar modo plano',
         planOnAction: 'Desativar modo plano',
@@ -363,6 +372,8 @@ window.__ModuleLoader__.load({
       { action: 'permission', key: 'shortcutPermission', label: MESSAGES.ko.shortcutPermission, aliases: ['permission', 'access', '권한', '权限', '権限'], binding: { code: 'KeyP', modifiers: ['primary', 'alt'] } },
       { action: 'model', key: 'shortcutModel', label: MESSAGES.ko.shortcutModel, aliases: ['model', 'llm', '모델', '模型', 'モデル'], binding: { code: 'KeyM', modifiers: ['primary', 'shift'] } },
       { action: 'search', key: 'shortcutSearch', label: MESSAGES.ko.shortcutSearch, aliases: ['search', 'web search', '검색', '웹 검색', '搜索', '検索'], binding: { code: 'KeyS', modifiers: ['primary', 'shift'] } },
+      // 테마는 입력창과 상관없이 앱 전체를 바꾼다. 키는 Dark의 D.
+      { action: 'theme', key: 'shortcutTheme', label: MESSAGES.ko.shortcutTheme, aliases: ['theme', 'dark mode', 'light mode', 'appearance', '테마', '다크 모드', '라이트 모드', '밝게', '어둡게', '主题', 'テーマ'], binding: { code: 'KeyD', modifiers: ['primary', 'shift'] }, global: true },
     ]
     
     const SHORTCUT_PREFIX = 'dsh-command-keys.'
@@ -373,6 +384,10 @@ window.__ModuleLoader__.load({
     
     function shortcutDefaultsOf({ binding, linux = binding }) {
       return { 'desktop:macos': binding, 'desktop:windows': binding, 'desktop:linux': linux }
+    }
+    
+    function nextThemeOf(snapshot) {
+      return snapshot?.active?.colorScheme === 'dark' ? 'light' : 'dark'
     }
     
     function planOn(plan) {
@@ -853,6 +868,14 @@ window.__ModuleLoader__.load({
           return picked === null ? null : targets.get(picked.sessionId)
         }
 
+        // 테마 키가 쓰는 DSH 테마 기능(설정 → 화면 모드와 같은 것). 없으면 테마 키는 DSH에 넘긴다.
+        let theme = null
+        const resolveTheme = (context) => {
+          if (typeof theme?.setTheme !== 'function') return { status: 'pass' }
+          if (modalBlocks(context?.modal)) return { status: 'blocked', reason: locale.t('modalOpen') }
+          return { status: 'handled', run: () => { theme.setTheme(nextThemeOf(theme.getTheme?.())) } }
+        }
+
         // 단축키 서비스가 없는 DSH(웹 헤드리스 등)에서도 칩은 그대로 쓴다.
         const withShortcuts = (scope) => {
           scope.effect(() => catalog.attach(scope.shortcuts.catalog), `${PLUGIN}: shortcut catalog`)
@@ -871,7 +894,7 @@ window.__ModuleLoader__.load({
               defaults: shortcutDefaultsOf(shortcut),
               regions: ['page', 'editable'],
               modals: [],
-              resolve: (context) => {
+              resolve: shortcut.global ? resolveTheme : (context) => {
                 const target = currentTarget()
                 if (target === null) return { status: 'pass' }
                 if (modalBlocks(context?.modal)) return { status: 'blocked', reason: locale.t('modalOpen') }
@@ -884,6 +907,13 @@ window.__ModuleLoader__.load({
           ctx.inject(['locale'], (scope) => {
             if (!scope?.locale) return
             scope.effect(() => locale.attach(scope.locale), `${PLUGIN}: locale`)
+          })
+          ctx.inject(['theme'], (scope) => {
+            if (!scope?.theme) return
+            scope.effect(() => {
+              theme = scope.theme
+              return () => { if (theme === scope.theme) theme = null }
+            }, `${PLUGIN}: theme`)
           })
           ctx.inject(['shortcuts'], withShortcuts)
         }

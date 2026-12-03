@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "GPSM-Befehle",
-    "description": "Fügt dem /-Menü eine GPSM-Gruppe hinzu: Wähle eine Rolle (Review, Test, Design usw.), um den Leitfaden einzufügen, und die KI empfiehlt den passenden Skill aus gstack, pstack, superpowers oder matt.\n\nKein offizielles DeepSeek-Plug-in.",
+    "description": "Fügt dem /-Menü eine GPSM-Gruppe hinzu: Wähle eine Rolle (Review, Test, Design usw.), um den Leitfaden einzufügen, und die KI empfiehlt den passenden Skill aus gstack, pstack, superpowers oder matt. Führe zuerst /gpsm-setup aus, um die vier Pakete in DSH zu installieren.\n\nKein offizielles DeepSeek-Plug-in.",
     "detail": "docs/DETAIL.de.md"
   }
 }

@@ -15,10 +15,10 @@
 
 | 功能 | 说明 | 工具 / 路径 |
 |---|---|---|
-| 灰色提示与选项补全 | 在韩语界面显示 `/技能名` 后的 `argument-hint`，按 **Tab** / **→** 补全 `--` 选项与子命令。 | `--dsh-composer-hint`、合成 `paste` |
+| 灰色提示与选项补全 | 在全部 9 种 DSH 语言界面显示对应语言的 `argument-hint`，按 **Tab** / **→** 补全 `--` 选项与子命令。 | `--dsh-composer-hint`、合成 `paste` |
 | 语言同步与重启提示 | 启动与切换语言时运行 `~/.agents/bin/dsh-sync-skills --apply`，如有更新则弹出重启提示条。 | `sync.js`、`/api/dsh-skill-hints` |
-| AI 可调用标注与摘要 | 移除 9 种语言的“仅用户 · ”前缀，为 AI 可调用技能标注“AI 可调用”（韩语下显示韩语摘要）。 | `SKILL_ROW`、`skill-hints.json` |
-| 说明关键词与初声搜索 | 在 `/` 菜单中按韩语词、输入法字素、2+ 韩语初声或 2+ 英文词搜索技能说明。 | `installSkillSearch` |
+| AI 可调用标注与多语言摘要 | 移除 9 种语言的“仅用户 · ”前缀，在不改动原始 `SKILL.md` 的前提下为仅用户及 AI 可调用技能展示当前语言的简短摘要（含 6 个内置技能）。 | `SKILL_ROW`、`skill-hints.json` |
+| 说明关键词与初声搜索 | 在 `/` 菜单中按韩语、中文/日文/西里尔等多语言词或 2+ 英文词搜索当前语言的技能简短说明。 | `installSkillSearch` |
 | 状态查看与同步命令 | 显示语言、可调用技能数、缺失韩语摘要数（最多列出 20 个）及同步状态，或立即执行同步。 | `/skill-hints`、`/skill-hints sync` |
 | 命令输出一键复制 | 为展开的斜杠命令输出框右上角添加吸顶 **复制** 按钮（排除文件预览与 Markdown 栏）。 | `installCommandCopy` |
 
@@ -30,11 +30,11 @@
 - **调用限制**：不适用。不访问外部接口，仅读取本地文件与 `/api/dsh-skill-hints`。
 - **登录与权限**：无需账号或 API 密钥；自动同步要求存在并可执行（`X_OK`）`~/.agents/bin/dsh-sync-skills`。
 - **数据时效**：提示读取 2 秒内的本地文件状态；重写封装文件后需完全退出（`⌘Q`）并重启 DSH 才能在 `/` 菜单看到新说明。
-- **不支持的功能**：灰色输入提示（`hintsFor`）与韩语菜单摘要（`labelsFor`）仅在 DSH 语言为韩语（`ko`）时启用；选项补全仅针对 `[…]` 中小写英文选项/子命令，不补全占位符；菜单打开、输入法组合中或光标不在末尾时不拦截 **Tab** / **→**；不覆盖 DSH 原生命令提示；缺少 `dsh-sync-skills` 时跳过自动同步。
-- **服务状态**：因 DSH 在切换工作模式时会重载技能文件，故菜单说明依赖 `~/.dsh/skills/*.md`。若 DSH 更新变更 `/` 菜单 DOM 选择器或 `--dsh-composer-hint`，部分界面增强可能失效。
+- **不支持的功能**：若 `skill-hints.json` 中某技能缺少对应语言的 `translations` 条目，则保留原 `SKILL.md` 描述；选项补全仅针对 `[…]` 中小写英文选项/子命令，不补全占位符；菜单打开、输入法组合中或光标不在末尾时不拦截 **Tab** / **→**；不覆盖 DSH 原生命令提示；缺少 `dsh-sync-skills` 时跳过自动同步。
+- **服务状态**：磁盘封装同步依赖 `~/.dsh/skills/*.md`，而 `/` 菜单中的多语言摘要与输入提示可通过 `/api/dsh-skill-hints` 实时切换。若 DSH 更新变更 `/` 菜单 DOM 选择器或 `--dsh-composer-hint`，部分界面增强可能失效。
 - **费用**：免费。
 - **隐私与存储**：不向外部发送任何数据。本地读取 `~/.dsh/skills`、`~/.agents/skills` 与 `~/.agents/skill-hints.json`；重启提示关闭状态仅保存在 `sessionStorage`（`dsh-skill-hints:restart-dismissed`）。
-- **地区与语言**：无地区限制。`/skill-hints`、重启提示、复制按钮与“AI 可调用”标签支持 DSH 全部 9 种语言；灰色输入提示与韩语摘要仅用于韩语界面。
+- **地区与语言**：无地区限制。`/skill-hints`、重启提示、复制按钮、“AI 可调用”标签、6 个内置技能与 `skill-hints.json` 简短摘要及输入提示全面支持 DSH 全 9 种语言（`ko`、`en`、`zh`、`ja`、`es`、`fr`、`de`、`ru`、`pt`）。
 - **网络**：无需网络，支持离线使用。
 
 ## 配置与路径

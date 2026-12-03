@@ -1,9 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-/** gpsm 안내 스킬 원본 묶음(`~/.agents/skills/gpsm/<이름>/SKILL.md`). */
+/** 만든이처럼 안내를 직접 고쳐 쓰는 사람의 묶음(`~/.agents/skills/gpsm/<이름>/SKILL.md`). 있으면 이쪽이 먼저다. */
 export const DEFAULT_ROOT = join(homedir(), '.agents', 'skills', 'gpsm')
+/** 플러그인에 든 안내. 위 묶음이 없는 사람은 이것을 쓴다. */
+export const BUNDLED_ROOT = join(dirname(fileURLToPath(import.meta.url)), 'guides')
 /** 메뉴 한 줄 요약(`summary`)을 가져오는 한국어 힌트 목록. */
 export const DEFAULT_OVERLAY = join(homedir(), '.agents', 'skill-hints.json')
 
@@ -110,7 +113,8 @@ export function readGuides(root = DEFAULT_ROOT, overlayPath = DEFAULT_OVERLAY) {
   const guides = []
   for (const entry of entries) {
     if (entry.name.startsWith('.') || !(entry.isDirectory() || entry.isSymbolicLink())) continue
-    const text = read(join(root, entry.name, 'SKILL.md'))
+    const file = join(root, entry.name, 'SKILL.md')
+    const text = read(file)
     const guide = text === undefined ? null : parseGuide(text)
     if (guide === null || seen.has(guide.name)) continue
     seen.add(guide.name)
@@ -121,7 +125,17 @@ export function readGuides(root = DEFAULT_ROOT, overlayPath = DEFAULT_OVERLAY) {
       summary: String(extra.summary ?? '').trim() || guide.description,
       hint: guide.hint || String(extra.hint ?? '').trim(),
       body: guide.body,
+      file,
     })
   }
   return orderGuides(guides)
+}
+
+/** 앞의 묶음부터 읽어 안내가 하나라도 있는 첫 묶음을 쓴다. */
+export function readFirstGuides(roots, overlayPath = DEFAULT_OVERLAY) {
+  for (const root of roots) {
+    const guides = readGuides(root, overlayPath)
+    if (guides.length > 0) return guides
+  }
+  return []
 }

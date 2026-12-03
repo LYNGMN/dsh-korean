@@ -92,7 +92,7 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <tr>
 <td align="center"><img src="plugins/input-command-keys/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>Command Keys</strong></td>
-<td>Run plan ⌘⇧P, goal ⌘⇧G, compact ⌘⇧C, permission ⌘⌥P, model ⌘⇧M and search ⌘⇧S from the keyboard (Ctrl on Windows), and see plan mode and the current goal in the composer.</td>
+<td>Run plan ⌘⇧P, goal ⌘⇧G, compact ⌘⇧C, permission ⌘⌥P, model ⌘⇧M, search ⌘⇧S and light/dark theme ⌘⇧D from the keyboard (Ctrl on Windows), and see plan mode and the current goal in the composer.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/input-skill-hints/icon.svg" width="40" height="40" alt=""></td>
@@ -112,7 +112,7 @@ Every plugin is named `@dsh-korean/<name>` and gets its own card on the DSH plug
 <tr>
 <td align="center"><img src="plugins/commands-gpsm/icon.svg" width="40" height="40" alt=""></td>
 <td><strong>GPSM Commands</strong></td>
-<td>Adds a GPSM group to the <code>/</code> menu: pick a role to insert its guide and get gstack, pstack, superpowers or matt skill recommendations that fit the task.</td>
+<td>Adds a GPSM group to the <code>/</code> menu: pick a role to insert its guide and get gstack, pstack, superpowers or matt skill recommendations that fit the task. Run <code>/gpsm-setup</code> first to install the four packs into DSH.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/workspace-sort/icon.svg" width="40" height="40" alt=""></td>
@@ -241,7 +241,7 @@ Quit DSH completely (⌘Q) and reopen it. If the plugins screen shows 20 cards w
 Add one plugin by its GitHub address. `<folder>` is the folder name under `plugins/`.
 
 ```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.3.0&path:plugins/korean"
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.4.0&path:plugins/korean"
 ```
 
 ### Recommended fonts

@@ -48,7 +48,7 @@
 - **까다로운 버그·성능·구조 정리, 낯선 코드 이해** → `pstack` 흐름(`/pstack-poteto-mode`, Claude Code · Codex 전용)
 - **질문 공세로 생각을 깎아 명세·일감·TDD로 만들기** → `matt` 흐름(`/matt-grill-with-docs` → `/matt-to-spec` → `/matt-to-tickets` → `/matt-implement` → `/matt-code-review` → `/matt-pr`)
 
-`matt` 안에서 무엇을 쓸지 고르려면 `/matt-ask-matt`, 저장소 할 일 목록·용어집·결정 기록(ADR) 구조를 처음 잡을 때는 `/matt-setup`을 쓰세요. 네 묶음의 전체 비교표는 `~/.agents/skill-packs-guide-ko.md`(영어판 `skill-packs-guide-en.md`)에 있습니다.
+`matt` 안에서 무엇을 쓸지 고르려면 `/matt-ask-matt`, 저장소 할 일 목록·용어집·결정 기록(ADR) 구조를 처음 잡을 때는 `/matt-setup`을 쓰세요.
 
 ## 어려운 말 쉬운 풀이
 
@@ -69,22 +69,46 @@
 [^bash]: **bash 스크립트**: 사람이 매번 터미널 명령을 외워 치지 않도록, 실행할 명령을 차례대로 묶어 둔 자동 안내 파일입니다.
 [^branch]: **브랜치 (작업 갈래)**: 원본 코드를 건드리지 않고, 새 기능이나 수정을 따로 안전하게 만들어 보기 위해 복사해 떼어 낸 작업 줄기입니다.
 
+## 처음 쓸 때: `/gpsm-setup`
+
+GPSM 안내는 `/gstack-review`처럼 **`<묶음>-<이름>`** 꼴 이름으로 스킬을 부릅니다. DeepSeek Harness 안에서는 이 이름을 기준으로 씁니다. 네 묶음을 공식 방법대로 깔면 이름이 이렇게 되지 않고(gstack은 `review`, Claude Code 플러그인은 `superpowers:brainstorming`), DSH는 `~/.dsh/skills`와 `~/.agents/skills` 바로 아래만 읽습니다. 그래서 이 플러그인이 DSH에 `<묶음>-<이름>` 이름을 더하자고 제안하고, 승인하면 맞춰 줍니다.
+
+1. 입력창에 `/gpsm-setup`을 치면 묶음마다 준비된 스킬 수, 원래 이름(`/review`)으로만 있는 스킬 수, 빠진 스킬 수와 원본 위치를 보여 줍니다.
+2. `/gpsm-setup 설치`를 치면 빠진 것을 채웁니다. `설치` 대신 `install`, `安装`, `インストール`처럼 DSH 언어의 낱말을 써도 됩니다. GPSM 안내를 쓰다가 빠진 스킬이 있으면 AI가 `gpsm_setup` 도구로 같은 설치를 제안합니다. 이때 DSH 승인 창이 뜨고, 권한 설정과 상관없이 사용자가 직접 눌러야 설치됩니다.
+   - **원본**: 이미 있는 곳을 먼저 씁니다. 찾는 차례는 `~/.agents/sources/<만든이>/<저장소>`, Claude Code에 깐 gstack(`~/.claude/skills/gstack`), Claude Code·Codex 플러그인 사본(`~/.claude/plugins/cache`, `~/.codex/plugins/cache`)입니다. 어디에도 없으면 아래 표의 고정 커밋 하나만 `~/.agents/sources/<만든이>/<저장소>`에 받습니다. 그 자리에 다른 폴더가 있으면 `~/.dsh/dsh-gpsm/sources`에 받습니다.
+   - **감싸개**: DSH에 `<묶음>-<이름>` 이름이 없는 스킬마다 `~/.dsh/skills/<묶음>-<이름>.md`를 만듭니다. 원래 이름(`/review`)으로만 있던 스킬도 이때 `/gstack-review`가 생기고, 감싸개는 이미 있는 그 원본을 가리킵니다. 감싸개는 원본 `SKILL.md`를 읽고 따르라는 짧은 안내입니다. 사람이 고를 때만 쓰이고, AI가 스스로 부르지 않습니다.
+   - **이미 있는 파일은 그대로**: 같은 이름 파일이 있으면 건드리지 않습니다. 원래 이름 스킬도 지우거나 고치지 않으므로, 그런 스킬은 `/` 메뉴에 두 이름으로 보일 수 있습니다.
+3. 새 스킬이 `/` 메뉴에 바로 안 보이면 DeepSeek Harness를 ⌘Q로 끄고 다시 켭니다.
+
+| 묶음 | 받는 곳 | 고정 커밋 | 라이선스 |
+| --- | --- | --- | --- |
+| gstack | `github.com/garrytan/gstack` | `9a550bc` | MIT |
+| superpowers | `github.com/obra/superpowers` | `22f0b46` | MIT |
+| pstack | `github.com/backnotprop/pstack` | `2a56216` | MIT |
+| matt | `github.com/mattpocock/skills` (정식 27개) | `6f7f783` | MIT |
+
+DSH에서 일부러 빼는 스킬: `codex`·`claude-code`(gstack), `using-superpowers`, `poteto-mode`·`poteto-help`(pstack). 안내에는 `DSH에서 쓰지 않음`으로 보입니다.
+
+### 제한
+
+- 원본을 받으려면 `git`과 인터넷 연결이 필요합니다. 네 묶음을 모두 받으면 디스크를 약 150MB 씁니다(대부분 gstack). 받는 데는 보통 수십 초면 됩니다.
+- 받은 코드는 실행하지 않습니다. gstack의 `bin/` 도구나 브라우저(`browse`)가 필요한 단계는 gstack 공식 설치(`./setup`, bun 필요)를 따로 해야 됩니다. 공식대로 `~/.claude/skills/gstack`에 깔아 두면 그 사본을 그대로 씁니다.
+- 원본을 새 버전으로 올리지는 않습니다. 고정 커밋은 이 플러그인 버전이 오를 때 함께 바뀝니다.
+- 지우려면 `~/.dsh/skills`에서 첫 줄 아래에 `@dsh-korean/commands-gpsm가 만든 파일` 표시가 있는 파일과 `~/.dsh/dsh-gpsm` 폴더를 지웁니다. `~/.agents/sources`에 받은 묶음은 다른 도구도 쓸 수 있어 직접 확인한 뒤 지웁니다.
+
 ## 안내는 어디서 오나
 
-- `~/.agents/skills/gpsm/<이름>/SKILL.md`(이름이 `gpsm`으로 시작하는 것)를 읽습니다. 제목은 본문 첫 줄 `# gpsm-review · 리뷰`의 가운뎃점 뒤, 메뉴 설명은 `~/.agents/skill-hints.json`의 `summary`(없으면 `description`)와 `argument-hint`입니다.
+- 플러그인에 든 `guides/<이름>/SKILL.md`(역할별 안내 17개)를 읽습니다. `~/.agents/skills/gpsm/<이름>/SKILL.md`가 있으면 그쪽이 먼저입니다(안내를 직접 고쳐 쓰는 사람용).
+- 제목은 본문 첫 줄 `# gpsm-review · 리뷰`의 가운뎃점 뒤, 메뉴 설명은 `~/.agents/skill-hints.json`의 `summary`(없으면 `description`)와 `argument-hint`입니다.
 - 순서는 목록 안내(`gpsm`)가 맨 앞이고, 그다음은 목록 안내 표에 적힌 차례입니다.
+- 보낼 때마다 본문을 이 컴퓨터에 맞춥니다. 「실행 파일」 표의 경로를 실제 파일로 채웁니다. 스킬 이름은 늘 `<묶음>-<이름>` 그대로 둡니다. 원래 이름으로만 있는 스킬에는 `이 컴퓨터에서는 아직 /review`를 붙이고(지금 파일로 실행은 됨), 없는 스킬에는 `설치 안 됨`을 붙여 AI가 추천하지 않게 합니다. 둘 중 하나라도 있으면 AI가 안내를 마친 뒤 `gpsm_setup` 도구로 설치를 한 번 제안합니다. 메뉴 줄에도 그 수가 보입니다.
 - 메뉴를 열 때와 보낼 때마다 파일을 다시 읽으므로 안내를 고치면 DSH를 다시 켜지 않아도 바로 반영됩니다.
-- 본문을 메시지에 직접 넣기 때문에, AI가 작업 폴더 밖의 안내 파일을 따로 읽을 필요가 없습니다. 고른 스킬을 실행할 때만 안내문의 「실행 파일」 표에 적힌 파일을 읽습니다.
-- 폴더가 없으면 GPSM 묶음은 비어 있어 메뉴에 나오지 않습니다.
-
-## DSH 스킬 묶음과의 관계
-
-같은 안내가 DSH 스킬 묶음(`~/.dsh/skills/gpsm*.md`)에도 있으면 `/` 메뉴에 두 번 보입니다. `dsh-sync-skills`는 `gpsm` 묶음을 감싸개로 만들지 않습니다(이 플러그인이 맡음). Claude Code·Codex에서는 그대로 `/gpsm-review` 같은 스킬로 씁니다.
+- 본문을 메시지에 직접 넣기 때문에, AI가 작업 폴더 밖의 안내 파일을 따로 읽을 필요가 없습니다. 고른 스킬을 실행할 때만 「실행 파일」 표에 적힌 파일을 읽습니다.
 
 ## 설치
 
 한국어 DSH 키트의 다른 플러그인과 함께 저장소 루트에서 `./install.sh`로 설치합니다.
-이 플러그인만 넣으려면 DSH 플러그인 화면 → **플러그인 추가**에 이 폴더의 절대 경로(`<키트 폴더>/plugins/commands-gpsm`)를 넣습니다.
+이 플러그인만 넣으려면 DSH 플러그인 화면 → **플러그인 추가**에 이 폴더의 절대 경로(`<키트 폴더>/plugins/commands-gpsm`)를 넣습니다. 그다음 입력창에서 `/gpsm-setup`을 칩니다.
 
 ## 시험
 

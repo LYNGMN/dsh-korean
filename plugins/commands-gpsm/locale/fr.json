@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Commandes GPSM",
-    "description": "Ajoute un groupe GPSM au menu / : choisissez un rôle (revue, test, design, etc.) pour insérer son guide, et l’IA recommande la compétence gstack, pstack, superpowers ou matt adaptée.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "description": "Ajoute un groupe GPSM au menu / : choisissez un rôle (revue, test, design, etc.) pour insérer son guide, et l’IA recommande la compétence gstack, pstack, superpowers ou matt adaptée. Lancez d’abord /gpsm-setup pour installer les quatre packs dans DSH.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
     "detail": "docs/DETAIL.fr.md"
   }
 }

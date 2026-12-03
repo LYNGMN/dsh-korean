@@ -15,10 +15,10 @@ Kein offizielles DeepSeek-Plug-in.
 
 | Aktion | Beschreibung | Werkzeug / Pfad |
 |---|---|---|
-| Eingabehinweis & Vervollständigung | Zeigt `argument-hint` nach `/skill` (Koreanisch-UI) und ergänzt `--`-Optionen/Unterbefehle per **Tab** / **→**. | `--dsh-composer-hint`, synthetisches `paste` |
+| Eingabehinweis & Vervollständigung | Zeigt übersetzte `argument-hint` in allen 9 DSH-Sprachen nach `/skill` und ergänzt `--`-Optionen/Unterbefehle per **Tab** / **→**. | `--dsh-composer-hint`, synthetisches `paste` |
 | Sprachabgleich & Neustart-Hinweis | Führt `~/.agents/bin/dsh-sync-skills --apply` beim Start und Sprachwechsel aus und warnt bei Änderungen zum Neustart. | `sync.js`, `/api/dsh-skill-hints` |
-| KI-aufrufbar-Markierung | Entfernt „Nur für Benutzer · “ in 9 Sprachen und markiert von KI nutzbare Skills. | `SKILL_ROW`, `skill-hints.json` |
-| Beschreibungssuche | Durchsucht Kurzbeschreibungen im `/`-Menü nach koreanischen Wörtern, Jamo, 2+ Initialen oder 2+ ASCII-Zeichen. | `installSkillSearch` |
+| KI-aufrufbar & Sprach-Kurzinfos | Entfernt „Nur für Benutzer · “ in 9 Sprachen und zeigt kurze `translations`-Beschreibungen sowie 6 integrierte DSH-Skills ohne Änderung der Original-`SKILL.md`. | `SKILL_ROW`, `skill-hints.json` |
+| Beschreibungssuche | Durchsucht Kurzbeschreibungen im `/`-Menü nach Koreanisch, Nicht-ASCII-Text (CJK, Kyrillisch, Umlaute) oder 2+ ASCII-Zeichen. | `installSkillSearch` |
 | Status- & Sync-Befehl | Zeigt Sprache, Skill-Anzahl, fehlende koreanische Zusammenfassungen (max. 20 Namen) und Sync-Status. | `/skill-hints`, `/skill-hints sync` |
 | Kopieren für Befehlsausgaben | Fügt aufgeklappten Slash-Befehlsausgaben einen **Kopieren**-Button hinzu (ohne Dateivorschauen). | `installCommandCopy` |
 
@@ -30,11 +30,11 @@ Dateien werden nur verändert, wenn `~/.agents/bin/dsh-sync-skills --apply` die 
 - **Aufruflimits**: Nicht zutreffend. Keine externen APIs; nutzt nur lokale Dateien und `/api/dsh-skill-hints`.
 - **Anmeldung & Rechte**: Kein Konto oder Schlüssel nötig. Automatischer Abgleich setzt ein ausführbares `~/.agents/bin/dsh-sync-skills` (`X_OK`) voraus.
 - **Datenaktualität**: Hinweise spiegeln lokale Dateien innerhalb von 2 s wider; nach Wrapper-Änderungen muss DSH vollständig beendet (`⌘Q`) und neu geöffnet werden.
-- **Nicht unterstützte Funktionen**: Graue Hinweise (`hintsFor`) und koreanische Zusammenfassungen (`labelsFor`) erscheinen nur bei DSH-Sprache Koreanisch (`ko`). Vervollständigung greift nur für kleingeschriebene englische Optionen/Unterbefehle in `[…]` (keine Platzhalter) und reicht **Tab** / **→** bei offenem Menü, IME-Komposition oder Cursor vor Ende durch. Überspringt Auto-Sync, wenn `dsh-sync-skills` fehlt.
-- **Dienststatus**: Basiert auf `~/.dsh/skills/*.md`-Wrappern und DSH-DOM-Selektoren (`dsh-slash-option-skill-*`, `--dsh-composer-hint`); nach DSH-Updates prüfen.
+- **Nicht unterstützte Funktionen**: Skills ohne `translations[locale]`-Eintrag in `skill-hints.json` zeigen die ursprüngliche `SKILL.md`-Beschreibung. Vervollständigung greift nur für kleingeschriebene englische Optionen/Unterbefehle in `[…]` (keine Platzhalter) und reicht **Tab** / **→** bei offenem Menü, IME-Komposition oder Cursor vor Ende durch. Überspringt Auto-Sync, wenn `dsh-sync-skills` fehlt.
+- **Dienststatus**: Die Wrapper-Synchronisation nutzt `~/.dsh/skills/*.md`, während Kurzinfos und Eingabehinweise im `/`-Menü live über `/api/dsh-skill-hints` umschalten. Nach DSH-Updates DOM-Selektoren prüfen.
 - **Kosten**: Kostenlos.
 - **Datenschutz & Speicherung**: Sendet nichts nach außen. Liest lokal `~/.dsh/skills`, `~/.agents/skills` und `~/.agents/skill-hints.json`; ausgeblendeter Neustart-Hinweis liegt nur in `sessionStorage` (`dsh-skill-hints:restart-dismissed`).
-- **Region & Sprache**: Keine Einschränkungen. `/skill-hints`, Hinweisbanner, Kopier-Button und KI-Markierung unterstützen alle 9 DSH-Sprachen; Eingabehinweise und koreanische Zusammenfassungen gelten nur für Koreanisch.
+- **Region & Sprache**: Keine Einschränkungen. `/skill-hints`, Hinweisbanner, Kopier-Button, KI-Markierung, 6 integrierte DSH-Skills sowie `skill-hints.json`-Zusammenfassungen und -Hinweise unterstützen alle 9 DSH-Sprachen (`ko`, `en`, `zh`, `ja`, `es`, `fr`, `de`, `ru`, `pt`).
 - **Netzwerk**: Offline nutzbar.
 
 ## Einstellungen & Pfade

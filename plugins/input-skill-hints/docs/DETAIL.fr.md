@@ -15,10 +15,10 @@ Ceci n'est pas un plug-in officiel de DeepSeek.
 
 | Action | Détails | Outil / Chemin |
 |---|---|---|
-| Indice gris et complétion | Affiche `argument-hint` après `/compétence` (en coréen) et complète options `--` et sous-commandes avec **Tab** / **→**. | `--dsh-composer-hint`, `paste` synthétique |
+| Indice gris et complétion | Affiche `argument-hint` dans les 9 langues DSH et complète options `--` et sous-commandes avec **Tab** / **→**. | `--dsh-composer-hint`, `paste` synthétique |
 | Synchro langue et alerte | Exécute `~/.agents/bin/dsh-sync-skills --apply` au démarrage et au changement de langue ; affiche un bandeau de redémarrage si modifié. | `sync.js`, `/api/dsh-skill-hints` |
-| Badge appelable par l'IA | Supprime le préfixe « utilisateur uniquement · » dans 9 langues et marque les compétences accessibles à l'IA. | `SKILL_ROW`, `skill-hints.json` |
-| Recherche par description | Recherche dans les descriptions courtes de `/` par mots coréens, Jamo, 2+ initiales ou 2+ caractères ASCII. | `installSkillSearch` |
+| Badge IA et résumés | Supprime « utilisateur uniquement · » dans 9 langues et affiche les résumés courts traduits (`translations` et 6 skills intégrés) sans modifier les `SKILL.md`. | `SKILL_ROW`, `skill-hints.json` |
+| Recherche par description | Recherche dans `/` par mots coréens, termes non ASCII (CJK, cyrillique, accentués) ou 2+ caractères ASCII. | `installSkillSearch` |
 | Commande d'état et synchro | Affiche langue, nombre de compétences, résumés manquants (max 20 noms) et état de synchro, ou synchronise. | `/skill-hints`, `/skill-hints sync` |
 | Copie de sortie de commande | Ajoute un bouton **Copier** sur les sorties de commandes `/` dépliées (hors aperçus de fichiers). | `installCommandCopy` |
 
@@ -30,11 +30,11 @@ L'écriture disque n'a lieu que lorsque `~/.agents/bin/dsh-sync-skills --apply` 
 - **Limites d'appels** : Sans objet. Aucun service externe ; lit uniquement les fichiers locaux et `/api/dsh-skill-hints`.
 - **Connexion et autorisations** : Aucun compte ni clé requis. La synchro requiert `~/.agents/bin/dsh-sync-skills` exécutable (`X_OK`).
 - **Fraîcheur des données** : Reflète les fichiers locaux à 2 s près ; après réécriture des enveloppes, quittez complètement DSH (`⌘Q`) et relancez-le pour actualiser le menu `/`.
-- **Fonctions non prises en charge** : Les indices gris (`hintsFor`) et résumés coréens (`labelsFor`) ne s'appliquent qu'en langue coréenne (`ko`). La complétion ne remplit que les options/sous-commandes anglaises en minuscules entre `[…]` (pas les paramètres génériques) et laisse passer **Tab** / **→** si un menu est ouvert, l'IME compose ou le curseur n'est pas en fin de ligne. Ignore la synchro auto si `dsh-sync-skills` est absent.
-- **État du service** : Dépend des enveloppes `~/.dsh/skills/*.md` et des sélecteurs DOM DSH (`dsh-slash-option-skill-*`, `--dsh-composer-hint`) ; à revérifier après mise à jour DSH.
+- **Fonctions non prises en charge** : Les compétences sans entrée `translations[locale]` dans `skill-hints.json` gardent la description d'origine de `SKILL.md`. La complétion ne remplit que les options/sous-commandes anglaises en minuscules entre `[…]` (pas les paramètres génériques) et laisse passer **Tab** / **→** si un menu est ouvert, l'IME compose ou le curseur n'est pas en fin de ligne. Ignore la synchro auto si `dsh-sync-skills` est absent.
+- **État du service** : La synchro disque repose sur `~/.dsh/skills/*.md`, tandis que les résumés et indices du menu `/` basculent instantanément via `/api/dsh-skill-hints`. À revérifier après mise à jour DSH.
 - **Coût** : Gratuit.
 - **Confidentialité et stockage** : Aucun envoi externe. Lit localement `~/.dsh/skills`, `~/.agents/skills` et `~/.agents/skill-hints.json` ; la fermeture du bandeau est enregistrée uniquement dans `sessionStorage` (`dsh-skill-hints:restart-dismissed`).
-- **Région et langue** : Aucune restriction. `/skill-hints`, le bandeau, le bouton Copier et le badge IA gèrent les 9 langues DSH ; les indices d'entrée et résumés coréens visent le mode coréen.
+- **Région et langue** : Aucune restriction. `/skill-hints`, le bandeau, le bouton Copier, le badge IA, 6 skills intégrés et les résumés et indices de `skill-hints.json` gèrent les 9 langues DSH (`ko`, `en`, `zh`, `ja`, `es`, `fr`, `de`, `ru`, `pt`).
 - **Réseau** : Fonctionne hors ligne.
 
 ## Configuration et chemins

@@ -15,10 +15,10 @@ Não é um plug-in oficial da DeepSeek.
 
 | Ação | Detalhes | Ferramenta / Caminho |
 |---|---|---|
-| Dica cinza e preenchimento | Mostra `argument-hint` (em UI coreana) e preenche opções `--` e subcomandos com **Tab** / **→**. | `--dsh-composer-hint`, `paste` sintético |
+| Dica cinza e preenchimento | Mostra `argument-hint` traduzido nos 9 idiomas do DSH e preenche opções `--` e subcomandos com **Tab** / **→**. | `--dsh-composer-hint`, `paste` sintético |
 | Sincronização e aviso | Executa `~/.agents/bin/dsh-sync-skills --apply` ao iniciar e ao trocar idioma, exibindo aviso de reinício se houver mudanças. | `sync.js`, `/api/dsh-skill-hints` |
-| Selo chamável por IA | Remove "somente usuário · " em 9 idiomas e marca skills invocáveis pela IA. | `SKILL_ROW`, `skill-hints.json` |
-| Busca por descrição | Busca nas descrições do menu `/` por palavras coreanas, Jamo, 2+ iniciais ou 2+ caracteres ASCII. | `installSkillSearch` |
+| Selo IA e resumos | Remove "somente usuário · " em 9 idiomas e exibe resumos curtos traduzidos (`translations` e 6 skills integradas) sem alterar os arquivos `SKILL.md`. | `SKILL_ROW`, `skill-hints.json` |
+| Busca por descrição | Busca nas descrições do menu `/` por coreano, termos não ASCII (CJK, cirílico, acentuados) ou 2+ caracteres ASCII. | `installSkillSearch` |
 | Comando de status e sync | Mostra idioma, contagem de skills, resumos em falta (até 20 nomes) e estado de sincronização. | `/skill-hints`, `/skill-hints sync` |
 | Copiar saída de comando | Adiciona botão **Copiar** em caixas expandidas de saída de comandos `/` (exceto pré-visualização de arquivos). | `installCommandCopy` |
 
@@ -30,11 +30,11 @@ Arquivos em disco só são alterados quando `~/.agents/bin/dsh-sync-skills --app
 - **Limites de chamadas**: Não se aplica. Sem serviços externos; lê apenas arquivos locais e `/api/dsh-skill-hints`.
 - **Login e permissões**: Não exige conta nem chave. A sincronização automática requer `~/.agents/bin/dsh-sync-skills` executável (`X_OK`).
 - **Atualidade dos dados**: As dicas refletem arquivos locais em até 2 s; após reescrever wrappers, é preciso encerrar completamente o DSH (`⌘Q`) e reabri-lo para atualizar o menu `/`.
-- **Recursos indisponíveis**: Dicas cinzas (`hintsFor`) e resumos coreanos (`labelsFor`) aplicam-se apenas quando o DSH está em coreano (`ko`). O autocompletar preenche apenas opções/subcomandos em inglês minúsculo dentro de `[…]` (nunca marcadores) e repassa **Tab** / **→** se o menu estiver aberto, o IME estiver compondo ou o cursor não estiver no fim. Pula a sincronização automática se `dsh-sync-skills` não existir.
-- **Estado do serviço**: Depende dos wrappers `~/.dsh/skills/*.md` e seletores DOM do DSH (`dsh-slash-option-skill-*`, `--dsh-composer-hint`); revalidar após atualizações do DSH.
+- **Recursos indisponíveis**: Skills sem entrada `translations[locale]` em `skill-hints.json` mantêm a descrição original de `SKILL.md`. O autocompletar preenche apenas opções/subcomandos em inglês minúsculo dentro de `[…]` (nunca marcadores) e repassa **Tab** / **→** se o menu estiver aberto, o IME estiver compondo ou o cursor não estiver no fim. Pula a sincronização automática se `dsh-sync-skills` não existir.
+- **Estado do serviço**: A sincronização em disco depende de `~/.dsh/skills/*.md`, enquanto os resumos e dicas do menu `/` alternam em tempo real via `/api/dsh-skill-hints`. Revalidar após atualizações do DSH.
 - **Custo**: Gratuito.
 - **Privacidade e armazenamento**: Nada é enviado externamente. Lê localmente `~/.dsh/skills`, `~/.agents/skills` e `~/.agents/skill-hints.json`; o fechamento do aviso fica apenas em `sessionStorage` (`dsh-skill-hints:restart-dismissed`).
-- **Região e idioma**: Sem restrições. `/skill-hints`, aviso, botão copiar e selo IA suportam os 9 idiomas do DSH; dicas de entrada e resumos coreanos são exclusivos do idioma coreano.
+- **Região e idioma**: Sem restrições. `/skill-hints`, aviso, botão copiar, selo IA, 6 skills integradas e resumos/dicas de `skill-hints.json` suportam todos os 9 idiomas do DSH (`ko`, `en`, `zh`, `ja`, `es`, `fr`, `de`, `ru`, `pt`).
 - **Rede**: Funciona offline.
 
 ## Configurações e caminhos

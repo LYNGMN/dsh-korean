@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Comandos GPSM",
-    "description": "Adiciona um grupo GPSM ao menu /: escolha uma função (revisão, teste, design e mais) para inserir seu guia, e a IA recomenda a skill adequada de gstack, pstack, superpowers ou matt.\n\nNão é um plug-in oficial da DeepSeek.",
+    "description": "Adiciona um grupo GPSM ao menu /: escolha uma função (revisão, teste, design e mais) para inserir seu guia, e a IA recomenda a skill adequada de gstack, pstack, superpowers ou matt. Execute primeiro /gpsm-setup para instalar os quatro pacotes no DSH.\n\nNão é um plug-in oficial da DeepSeek.",
     "detail": "docs/DETAIL.pt.md"
   }
 }

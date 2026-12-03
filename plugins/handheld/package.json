@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/handheld",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Follow sessions and send messages from an app installed on your phone. Approval requests arrive as notifications for you to allow or deny, and you can review changed code. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -44,7 +44,7 @@
     "dev": "node scripts/dev.mjs"
   },
   "dependencies": {
-    "ws": "8.22.1"
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "d2coding": "1.3.2",

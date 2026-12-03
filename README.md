@@ -92,7 +92,7 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <tr>
 <td align="center"><img src="plugins/input-command-keys/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>명령 단축키</strong></td>
-<td>계획 ⌘⇧P·목표 ⌘⇧G·압축 ⌘⇧C·권한 ⌘⌥P·모델 ⌘⇧M·검색 ⌘⇧S를 키보드로 바로 써요(Windows는 Ctrl). 입력창에서 계획 모드와 지금 목표를 보여 줘요.</td>
+<td>계획 ⌘⇧P·목표 ⌘⇧G·압축 ⌘⇧C·권한 ⌘⌥P·모델 ⌘⇧M·검색 ⌘⇧S·밝게/어둡게 ⌘⇧D를 키보드로 바로 써요(Windows는 Ctrl). 입력창에서 계획 모드와 지금 목표를 보여 줘요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/input-skill-hints/icon.svg" width="40" height="40" alt=""></td>
@@ -112,7 +112,7 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <tr>
 <td align="center"><img src="plugins/commands-gpsm/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>GPSM 명령</strong></td>
-<td><code>/</code> 메뉴에 GPSM 묶음을 더해요. 리뷰·테스트·디자인 같은 역할을 고르면 안내문이 칩으로 들어가고, 상황에 맞는 gstack·pstack·superpowers·matt 스킬을 추천해요.</td>
+<td><code>/</code> 메뉴에 GPSM 묶음을 더해요. 리뷰·테스트·디자인 같은 역할을 고르면 안내문이 칩으로 들어가고, 상황에 맞는 gstack·pstack·superpowers·matt 스킬을 추천해요. 처음엔 <code>/gpsm-setup</code>으로 네 묶음을 DSH에 깔아요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/workspace-sort/icon.svg" width="40" height="40" alt=""></td>
@@ -237,7 +237,7 @@ DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 20
 GitHub 주소로 하나만 넣습니다. `<폴더>`는 `plugins/` 아래 폴더 이름입니다.
 
 ```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.3.0&path:plugins/korean"
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.4.0&path:plugins/korean"
 ```
 
 ### 추천 글꼴
