@@ -1,5 +1,5 @@
-// 옮길 작업공간을 고르는 대화상자. shell.overlay에 살고, 요청이 없으면 아무것도 그리지 않는다.
-// 열려 있는 대화는 호스트가 원본을 보관하고 대상 작업공간에 복사본을 만든 뒤, 그 복사본을 열어 준다.
+// 옮길 작업 공간을 고르는 대화상자. shell.overlay에 살고, 요청이 없으면 아무것도 그리지 않는다.
+// 열려 있는 대화는 호스트가 원본을 보관하고 대상 작업 공간에 복사본을 만든 뒤, 그 복사본을 열어 준다.
 function MoveDialog({ useWorkspaces }) {
   const request = React.useSyncExternalStore(moveRequest.subscribe, moveRequest.get, moveRequest.get)
   if (request === null) return null

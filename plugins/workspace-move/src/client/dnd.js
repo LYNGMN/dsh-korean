@@ -1,5 +1,5 @@
-// 사이드바에서 대화 줄을 다른 작업공간 줄 위로 끌어다 놓으면 옮긴다.
-// 공식 끌어놓기는 같은 작업공간 안의 순서만 바꾸므로, 다른 작업공간 위에 있을 때만 개입한다.
+// 사이드바에서 대화 줄을 다른 작업 공간 줄 위로 끌어다 놓으면 옮긴다.
+// 공식 끌어놓기는 같은 작업 공간 안의 순서만 바꾸므로, 다른 작업 공간 위에 있을 때만 개입한다.
 export function parseRowKey(key) {
   if (typeof key !== 'string') return { kind: 'other' }
   if (key === 'empty') return { kind: 'empty' }
@@ -9,7 +9,7 @@ export function parseRowKey(key) {
   return { kind: 'other' }
 }
 
-/** 행 키 목록에서 각 행이 속한 작업공간(그룹)을 문서 순서대로 계산한다. */
+/** 행 키 목록에서 각 행이 속한 작업 공간(그룹)을 문서 순서대로 계산한다. */
 export function groupMapOf(keys) {
   let group = null
   const map = new Map()
@@ -21,7 +21,7 @@ export function groupMapOf(keys) {
   return map
 }
 
-/** 지금 가리키는 행이 옮겨도 되는 다른 작업공간이면 그 id를, 아니면 null을 돌려준다. */
+/** 지금 가리키는 행이 옮겨도 되는 다른 작업 공간이면 그 id를, 아니면 null을 돌려준다. */
 export function dropTargetFor(key, sourceGroup, groups) {
   const parsed = parseRowKey(key)
   let group = null
@@ -122,7 +122,7 @@ function installDragMove() {
 
 async function moveByDrop(sessionId, targetWorkspaceId) {
   try {
-    // 열린 대화는 바로 옮길 수 없다. 메뉴로 보내지 않고, 대상 작업공간을 미리 고른 확인 창을 연다.
+    // 열린 대화는 바로 옮길 수 없다. 메뉴로 보내지 않고, 대상 작업 공간을 미리 고른 확인 창을 연다.
     const info = await moveApi({ action: 'preflight', sessionId })
     if (info.blocked !== null && info.blocked !== undefined) {
       showToast(errorText(info.blocked), 'error', 8000)
@@ -135,7 +135,7 @@ async function moveByDrop(sessionId, targetWorkspaceId) {
     showToast('옮기는 중…', 'progress', 0)
     await moveWithRetry({ action: 'move', sessionId, targetWorkspaceId })
     void refreshPending()
-    showToast('다른 작업공간으로 옮겼어요.', 'success', 7000)
+    showToast('다른 작업 공간으로 옮겼어요.', 'success', 7000)
   } catch (failure) {
     showToast(errorText(failure), 'error', 8000)
   }

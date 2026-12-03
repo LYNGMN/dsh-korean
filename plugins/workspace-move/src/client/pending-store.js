@@ -47,7 +47,7 @@ export async function refreshPending() {
     const completed = applyPendingStatus(value)
     if (completed.length > 0) {
       for (const entry of completed) {
-        showToast(`‘${entry.targetTitle}’ 작업공간으로 이동을 마쳤어요.`, 'success', 9000)
+        showToast(`‘${entry.targetTitle}’ 작업 공간으로 이동을 마쳤어요.`, 'success', 9000)
       }
       await moveApi({ action: 'ack', ids: completed.map(entry => entry.sessionId) }).catch(() => {})
     }
@@ -67,7 +67,7 @@ function usePendingTarget(sessionId) {
 function MoveBadge({ sessionId }) {
   const target = usePendingTarget(sessionId)
   if (target === null || target === undefined) return null
-  const label = `다음 시작 때 ${target} 작업공간으로 이동 예약됨`
+  const label = `다음 시작 때 ${target} 작업 공간으로 이동 예약됨`
   return h('span', {
     className: 'dwm-badge',
     title: label,

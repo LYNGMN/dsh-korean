@@ -18,7 +18,7 @@ async function eventsOf(world, id) {
   }
 }
 
-test('세션을 다른 작업공간으로 옮기고 기록·소유·파일을 맞춘다', async () => {
+test('세션을 다른 작업 공간으로 옮기고 기록·소유·파일을 맞춘다', async () => {
   const world = await makeWorld()
   try {
     const { id, events, originalDir } = await seedSession(world)
@@ -63,7 +63,7 @@ test('작업 폴더를 바꾼 기록이 있으면 마지막에 대상 경로로 
   }
 })
 
-test('하위 에이전트 세션과 같은 작업공간, 없는 폴더는 거절한다', async () => {
+test('하위 에이전트 세션과 같은 작업 공간, 없는 폴더는 거절한다', async () => {
   const world = await makeWorld()
   try {
     const sub = await seedSession(world, { header: { origin: 'subagent' } })
@@ -115,7 +115,7 @@ test('새 로그를 쓰다 실패하면 원래 상태로 되돌린다', async ()
   }
 })
 
-test('레지스트리 갱신이 실패하면 원래 작업공간으로 되돌린다', async () => {
+test('레지스트리 갱신이 실패하면 원래 작업 공간으로 되돌린다', async () => {
   const world = await makeWorld()
   try {
     const { id } = await seedSession(world)
@@ -378,7 +378,7 @@ test('예약을 취소하면 대기열에서 빠진다', async () => {
   }
 })
 
-test('대화를 삭제하면 작업공간에서 빼고 로그를 휴지통으로 옮긴다', async () => {
+test('대화를 삭제하면 작업 공간에서 빼고 로그를 휴지통으로 옮긴다', async () => {
   const world = await makeWorld()
   try {
     const { id, originalDir } = await seedSession(world)
