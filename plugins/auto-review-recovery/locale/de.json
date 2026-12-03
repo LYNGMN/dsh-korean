@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Auto-Review-Wiederherstellung",
+    "description": "Wiederholt ein fehlgeschlagenes Auto-Review bei Ratenbegrenzung oder vorübergehendem Fehler und bittet um manuelle Genehmigung, falls es weiterhin fehlschlägt.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

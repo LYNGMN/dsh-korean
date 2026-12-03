@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Eingabetaste",
+    "description": "Wähle, ob Enter im Eingabefeld sendet oder eine neue Zeile beginnt, sende koreanischen Text während der Eingabe mit einem Enter und behalte Text hinter dem Cursor beim Auswählen im /-Menü.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Touche Entrée",
+    "description": "Choisissez si Entrée envoie ou passe à la ligne dans la zone de saisie, envoie le texte coréen en une seule touche Entrée pendant la saisie et conserve le texte après le curseur lors du choix dans le menu /.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

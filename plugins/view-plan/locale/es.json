@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vista de plan",
+    "description": "Añade la pestaña Plan en la vista de conversación para mantener en una sola pantalla la lista de tareas y los planes enviados.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

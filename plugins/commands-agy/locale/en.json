@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Antigravity Commands",
-    "description": "Antigravity-style /agy commands for plans, goals, interviews, boosts, teamwork, learning, debugging, code reviews, and deep agents.\n\nNot an official Antigravity or DeepSeek plugin."
+    "description": "Antigravity-style /agy commands for plans, goals, interviews, boosts, teamwork, learning, debugging, code reviews, and deep agents.\n\nNot an official Antigravity or DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

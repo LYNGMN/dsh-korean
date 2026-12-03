@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "GPSM Commands",
-    "description": "Adds a GPSM group to the / menu: pick a role (review, test, design and more) to insert its guide, and the AI recommends the gstack, pstack, superpowers or matt skill that fits.\n\nNot an official DeepSeek plugin."
+    "description": "Adds a GPSM group to the / menu: pick a role (review, test, design and more) to insert its guide, and the AI recommends the gstack, pstack, superpowers or matt skill that fits.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Koreanisches Sprachpaket",
+    "description": "Fügt Koreanisch (한국어) unter Einstellungen → Allgemein → Sprache sowie eine Schriftarten-Auswahl für Text, Code und Terminal hinzu.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

@@ -6,8 +6,8 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
     const { useEffect, useRef, useState, useId } = React
-    const VERSION = "1.1.0"
-    const STYLE_TEXT = "/* 일반 설정의 \"Enter를 누르면\" 줄. DSH 설정 줄과 같은 색 토큰을 쓰고, 토큰이 없으면 괄호 안 값으로 그린다. */\n.dek-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px 16px;\n  padding: 16px 0;\n  border-bottom: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.08));\n  word-break: keep-all;\n  overflow-wrap: break-word;\n}\n.dek-text {\n  flex: 1 1 240px;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.dek-title {\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary, #1f2329);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.dek-desc {\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary, #646a73);\n  text-wrap: pretty;\n}\n.dek-line { display: block; }\n\n/* 두 칸 고르기. 진짜 라디오 단추라 화살표 키·화면 읽기가 그대로 된다. */\n.dek-segment {\n  flex: none;\n  display: inline-grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 2px;\n  padding: 2px;\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dsw-alias-bg-module-platform, rgba(0, 0, 0, 0.05));\n}\n.dek-option {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 88px;\n  height: 40px;\n  padding: 0 12px;\n  box-sizing: border-box;\n  border-radius: calc(var(--dsw-radius-md, 10px) - 2px);\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-secondary, #646a73);\n  white-space: nowrap;\n  cursor: pointer;\n  user-select: none;\n}\n.dek-radio {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n.dek-option:has(.dek-radio:checked) {\n  color: var(--dsw-alias-label-primary, #1f2329);\n  background: var(--dsw-alias-bg-base, #ffffff);\n  box-shadow: 0 0 0 0.5px var(--dsw-elevation-stroke-color, rgba(0, 0, 0, 0.12)), 0 1px 2px rgba(0, 0, 0, 0.06);\n}\n.dek-option:has(.dek-radio:focus-visible) {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #3f77d8);\n  outline-offset: 1px;\n}\n@media (hover: hover) {\n  .dek-option:not(:has(.dek-radio:checked)):hover {\n    background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.04));\n  }\n}\n\n/* 좁은 설정 창: 고르기를 설명 아래 줄로 내린다. */\n@media (max-width: 520px) {\n  .dek-segment { width: 100%; }\n  .dek-option { min-width: 0; }\n}"
+    const VERSION = "1.2.0"
+    const STYLE_TEXT = "/* 일반 설정의 \"Enter를 누르면\" 줄. DSH 설정 줄과 같은 색 토큰을 쓰고, 토큰이 없으면 괄호 안 값으로 그린다. */\n.dek-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px 16px;\n  padding: 16px 0;\n  border-bottom: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.08));\n  word-break: keep-all;\n  overflow-wrap: break-word;\n}\n.dek-text {\n  flex: 1 1 240px;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.dek-title {\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary, #1f2329);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.dek-desc {\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary, #646a73);\n  text-wrap: pretty;\n}\n.dek-line { display: block; }\n\n/* 두 칸 고르기. 진짜 라디오 버튼이라 화살표 키·화면 읽기가 그대로 된다. */\n.dek-segment {\n  flex: none;\n  display: inline-grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 2px;\n  padding: 2px;\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dsw-alias-bg-module-platform, rgba(0, 0, 0, 0.05));\n}\n.dek-option {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 88px;\n  height: 40px;\n  padding: 0 12px;\n  box-sizing: border-box;\n  border-radius: calc(var(--dsw-radius-md, 10px) - 2px);\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-secondary, #646a73);\n  white-space: nowrap;\n  cursor: pointer;\n  user-select: none;\n}\n.dek-radio {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n.dek-option:has(.dek-radio:checked) {\n  color: var(--dsw-alias-label-primary, #1f2329);\n  background: var(--dsw-alias-bg-base, #ffffff);\n  box-shadow: 0 0 0 0.5px var(--dsw-elevation-stroke-color, rgba(0, 0, 0, 0.12)), 0 1px 2px rgba(0, 0, 0, 0.06);\n}\n.dek-option:has(.dek-radio:focus-visible) {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #3f77d8);\n  outline-offset: 1px;\n}\n@media (hover: hover) {\n  .dek-option:not(:has(.dek-radio:checked)):hover {\n    background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.04));\n  }\n}\n\n/* 좁은 설정 창: 고르기를 설명 아래 줄로 내린다. */\n@media (max-width: 520px) {\n  .dek-segment { width: 100%; }\n  .dek-option { min-width: 0; }\n}"
 
     const ENTER_KEY_MODES = ['send', 'newline']
     const DEFAULT_ENTER_KEY = 'send'
@@ -20,9 +20,126 @@ window.__ModuleLoader__.load({
     const HANGUL = /[ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힣ힰ-퟿]/
     const MODIFIER_KEYS = new Set(['Meta', 'Control', 'Shift', 'Alt', 'AltGraph'])
     
-    const STEER_LABEL = /^(?:steer message|끼어들기로 보내기|插队发送|插隊發送)$/i
-    const QUEUE_LABEL = /^(?:queue message|대기열에 추가|加入队列|加入佇列)$/i
-    const STOP_LABEL = /^(?:stop generating|생성 중지|停止生成)$/i
+    const STEER_LABEL = /^(?:steer message|끼어들기로 보내기|插队发送|插隊發送|插话发送|実行中の指示にメッセージを追加|Redirigir mensaje|Guider avec ce message|Mit Nachricht lenken|Направить сообщение|Orientar com mensagem)$/i
+    const QUEUE_LABEL = /^(?:queue message|대기열에 추가|加入队列|加入佇列|排队发送|メッセージをキューに追加|mensaje de cola|Message de file d'attente|Warteschlangennachricht|Сообщение в очереди|Mensagem de fila)$/i
+    const STOP_LABEL = /^(?:stop generating|생성 중지|停止生成|生成を停止|Detener generación|Arrêter la génération|Generierung stoppen|Остановить генерацию|Parar geração)$/i
+    
+    const SUPPORTED_LOCALES = ['ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
+    
+    function normalizeEnterLocale(locale) {
+      const raw = String(locale ?? '').trim().toLowerCase()
+      if (!raw) return 'ko'
+      const base = raw.split(/[-_]/)[0]
+      return SUPPORTED_LOCALES.includes(base) ? base : 'en'
+    }
+    
+    const ENTER_UI = {
+      ko: {
+        title: '엔터 키를 누르면',
+        send: '보내기',
+        newline: '줄바꿈',
+        line1: '한글을 치다가 누른 엔터 키도 한 번에 처리해요. Shift+엔터는 늘 줄을 바꿔요.',
+        chordMac: 'Cmd+엔터',
+        chordOther: 'Ctrl+엔터',
+        guideSend: '작업 중 엔터는 무조건 대기열에 들어가고, 끼어들기(바로 보내기)는 {chord}로 보내요.',
+        guideNewline: '줄바꿈에서는 {chord}로 대기열에 넣고, Shift+{chord}로 끼어들기(바로 보내기)를 보내요.',
+      },
+      en: {
+        title: 'Pressing Enter',
+        send: 'Send',
+        newline: 'New line',
+        line1: 'Fixes IME composition Enter on Korean input in one keystroke. Shift+Enter always inserts a new line.',
+        chordMac: 'Cmd+Enter',
+        chordOther: 'Ctrl+Enter',
+        guideSend: 'While busy, Enter always queues the message and {chord} steers immediately.',
+        guideNewline: 'In New line mode, {chord} queues the message and Shift+{chord} steers immediately.',
+      },
+      zh: {
+        title: '按下 Enter 键时',
+        send: '发送',
+        newline: '换行',
+        line1: '一次按键即可处理韩文输入法组合中的 Enter。Shift+Enter 始终用于换行。',
+        chordMac: 'Cmd+Enter',
+        chordOther: 'Ctrl+Enter',
+        guideSend: '生成期间按 Enter 一律加入队列，按 {chord} 立即插话发送。',
+        guideNewline: '换行模式下按 {chord} 加入队列，按 Shift+{chord} 立即插话发送。',
+      },
+      ja: {
+        title: 'Enter キーの動作',
+        send: '送信',
+        newline: '改行',
+        line1: '韓国語 IME 変換中の Enter も 1 回で送信できます。Shift+Enter は常に改行します。',
+        chordMac: 'Cmd+Enter',
+        chordOther: 'Ctrl+Enter',
+        guideSend: '生成中の Enter は常にキューに入り、{chord} で割り込み送信します。',
+        guideNewline: '改行モードでは {chord} でキューに入れ、Shift+{chord} で割り込み送信します。',
+      },
+      es: {
+        title: 'Al pulsar Enter',
+        send: 'Enviar',
+        newline: 'Nueva línea',
+        line1: 'Procesa en una sola pulsación el Enter al escribir coreano con IME. Shift+Enter siempre inserta salto de línea.',
+        chordMac: 'Cmd+Enter',
+        chordOther: 'Ctrl+Enter',
+        guideSend: 'Mientras responde, Enter siempre pone el mensaje en cola y {chord} redirige al instante.',
+        guideNewline: 'En Nueva línea, {chord} pone el mensaje en cola y Shift+{chord} redirige al instante.',
+      },
+      fr: {
+        title: 'Touche Entrée',
+        send: 'Envoyer',
+        newline: 'Nouvelle ligne',
+        line1: 'Gère en une frappe la touche Entrée lors de la saisie IME coréenne. Shift+Entrée insère toujours un saut de ligne.',
+        chordMac: 'Cmd+Entrée',
+        chordOther: 'Ctrl+Entrée',
+        guideSend: 'Pendant la génération, Entrée met toujours en file d’attente et {chord} guide immédiatement.',
+        guideNewline: 'En mode Nouvelle ligne, {chord} met en file d’attente et Shift+{chord} guide immédiatement.',
+      },
+      de: {
+        title: 'Beim Drücken von Enter',
+        send: 'Senden',
+        newline: 'Zeilenumbruch',
+        line1: 'Verarbeitet Enter bei koreanischer IME-Eingabe mit einem Tastendruck. Shift+Enter fügt immer einen Zeilenumbruch ein.',
+        chordMac: 'Cmd+Enter',
+        chordOther: 'Ctrl+Enter',
+        guideSend: 'Während der Antwort stellt Enter immer in die Warteschlange und {chord} lenkt sofort.',
+        guideNewline: 'Im Zeilenumbruch-Modus stellt {chord} in die Warteschlange und Shift+{chord} lenkt sofort.',
+      },
+      ru: {
+        title: 'Действие клавиши Enter',
+        send: 'Отправить',
+        newline: 'Новая строка',
+        line1: 'Обрабатывает Enter при корейском IME за одно нажатие. Shift+Enter всегда переносит строку.',
+        chordMac: 'Cmd+Enter',
+        chordOther: 'Ctrl+Enter',
+        guideSend: 'Во время ответа Enter всегда ставит сообщение в очередь, а {chord} направляет сразу.',
+        guideNewline: 'В режиме «Новая строка» {chord} ставит в очередь, а Shift+{chord} направляет сразу.',
+      },
+      pt: {
+        title: 'Ao pressionar Enter',
+        send: 'Enviar',
+        newline: 'Nova linha',
+        line1: 'Trata o Enter durante a composição IME em coreano em um só toque. Shift+Enter sempre quebra a linha.',
+        chordMac: 'Cmd+Enter',
+        chordOther: 'Ctrl+Enter',
+        guideSend: 'Durante a geração, Enter sempre coloca na fila e {chord} orienta imediatamente.',
+        guideNewline: 'No modo Nova linha, {chord} coloca na fila e Shift+{chord} orienta imediatamente.',
+      },
+    }
+    
+    function enterUiText(locale, mode, isApple = true) {
+      const dict = ENTER_UI[normalizeEnterLocale(locale)] ?? ENTER_UI.en
+      const chord = isApple ? dict.chordMac : dict.chordOther
+      const guide = (mode === 'newline' ? dict.guideNewline : dict.guideSend).replaceAll('{chord}', chord)
+      return {
+        title: dict.title,
+        line1: dict.line1,
+        guide,
+        options: [
+          { id: 'send', label: dict.send },
+          { id: 'newline', label: dict.newline },
+        ],
+      }
+    }
     
     function normalizeEnterKey(value) {
       return value === 'newline' ? 'newline' : DEFAULT_ENTER_KEY
@@ -33,7 +150,7 @@ window.__ModuleLoader__.load({
     }
     
     /**
-     * 입력창 카드 안 단추 라벨 목록에서 DSH 작업 중 상태를 읽는다.
+     * 입력창 카드 안 버튼 라벨 목록에서 DSH 작업 중 상태를 읽는다.
      * @param {string[]} labels
      * @returns {'idle' | 'queue' | 'steer' | 'stop'}
      */
@@ -274,7 +391,6 @@ window.__ModuleLoader__.load({
     // `/`·`@` 자동완성 메뉴와 명령 인자 고르기 창.
     const MENU = '[data-trigger-menu], [data-composer-overlay] [role="listbox"]'
     const IS_APPLE = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform || '')
-    const SEND_CHORD = IS_APPLE ? 'Cmd+엔터' : 'Ctrl+엔터'
 
     function warn(message, error) {
       try { console.warn(`[${PLUGIN}] ${message}`, error) } catch { /* 콘솔이 없어도 입력은 계속된다 */ }
@@ -565,27 +681,62 @@ window.__ModuleLoader__.load({
 
     // ── 설정 항목 ─────────────────────────────────────────────
 
-    const OPTIONS = [
-      { id: 'send', label: '보내기' },
-      { id: 'newline', label: '줄바꿈' },
-    ]
+    function createLocaleStore(fallback = 'ko') {
+      const read = () => {
+        const active = source?.getLocale?.()?.active
+        const htmlLang = typeof document !== 'undefined' ? document.documentElement?.lang : ''
+        return (active || htmlLang) ? normalizeEnterLocale(active || htmlLang) : fallback
+      }
+      let source = null
+      let value = read()
+      const listeners = new Set()
+      const publish = () => {
+        const next = read()
+        if (next === value) return
+        value = next
+        for (const listener of listeners) listener()
+      }
+      return {
+        get: () => read(),
+        attach(next) {
+          source = next
+          const unsub = typeof next?.subscribe === 'function' ? next.subscribe(publish) : () => {}
+          publish()
+          return () => { unsub(); source = null; publish() }
+        },
+        subscribe(listener) {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+      }
+    }
+
+    const localeStore = createLocaleStore()
+
+    function useActiveLocale() {
+      const [locale, setLocale] = useState(localeStore.get)
+      useEffect(() => {
+        setLocale(localeStore.get())
+        return localeStore.subscribe(() => setLocale(localeStore.get()))
+      }, [])
+      return locale
+    }
 
     function EnterKeyRow() {
       const mode = useEnterKey()
+      const locale = useActiveLocale()
       const id = useId()
-      const guide = mode === 'newline'
-        ? `줄바꿈에서는 ${SEND_CHORD}로 대기열에 넣고, Shift+${SEND_CHORD}로 끼어들기(바로 보내기)를 보내요.`
-        : `작업 중 엔터는 무조건 대기열에 들어가고, 끼어들기(바로 보내기)는 ${SEND_CHORD}로 보내요.`
+      const ui = enterUiText(locale, mode, IS_APPLE)
       return h('div', { className: 'dek-row' },
         h('div', { className: 'dek-text' },
-          h('div', { className: 'dek-title', id: `${id}-title` }, '엔터 키를 누르면'),
+          h('div', { className: 'dek-title', id: `${id}-title` }, ui.title),
           h('div', { className: 'dek-desc', id: `${id}-desc` },
-            h('span', { className: 'dek-line' }, '한글을 치다가 누른 엔터 키도 한 번에 처리해요. Shift+엔터는 늘 줄을 바꿔요.'),
-            h('span', { className: 'dek-line' }, guide))),
+            h('span', { className: 'dek-line' }, ui.line1),
+            h('span', { className: 'dek-line' }, ui.guide))),
         h('div', {
           className: 'dek-segment', role: 'radiogroup',
           'aria-labelledby': `${id}-title`, 'aria-describedby': `${id}-desc`,
-        }, OPTIONS.map(option => h('label', { key: option.id, className: 'dek-option' },
+        }, ui.options.map(option => h('label', { key: option.id, className: 'dek-option' },
           h('input', {
             type: 'radio', className: 'dek-radio', name: `${id}-enter`, value: option.id,
             checked: mode === option.id, onChange: () => store.set(option.id),
@@ -622,6 +773,12 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('settings.general.item', () => ctx.slots.register({
           name: 'settings.general.item', id: PLUGIN, order: 21,
         }, EnterKeyRow))
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['locale'], (scope) => {
+            if (!scope?.locale) return
+            scope.effect(() => localeStore.attach(scope.locale), `${PLUGIN}: locale`)
+          })
+        }
       },
     }
   },

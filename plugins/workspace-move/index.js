@@ -10,7 +10,7 @@ export const name = 'dsh-workspace-move'
 
 export const inject = ['connection', 'sessionPersistence', 'workspaceRegistry']
 
-// 화면(브라우저)과 서버(Host)가 서로 다른 판을 돌 때를 알아채기 위한 표식.
+// 화면(브라우저)과 서버(Host)가 서로 다른 버전을 돌 때를 알아채기 위한 표식.
 const HOST_REVISION = '2026-11-16-copy-1'
 
 export async function apply(ctx, config = {}) {

@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "GPSM 명령",
-    "description": "/ 메뉴에 GPSM 묶음을 더해요. 리뷰·테스트·디자인 같은 역할을 고르면 안내문이 칩으로 들어가고, AI가 지금 상황에 맞는 gstack·pstack·superpowers·matt 스킬을 추천해요.\n\nDeepSeek 공식 플러그인이 아니에요."
+    "description": "/ 메뉴에 GPSM 묶음을 더해요. 리뷰·테스트·디자인 같은 역할을 고르면 안내문이 칩으로 들어가고, AI가 지금 상황에 맞는 gstack·pstack·superpowers·matt 스킬을 추천해요.\n\nDeepSeek 공식 플러그인이 아니에요.",
+    "detail": "docs/DETAIL.md"
   }
 }

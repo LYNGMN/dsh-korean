@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "子智能体树",
+    "description": "在侧边栏中将子智能体归组折叠显示在父会话下方。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

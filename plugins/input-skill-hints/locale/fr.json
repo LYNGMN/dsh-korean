@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Astuces de compétences",
+    "description": "Affiche un indice gris après /compétence et complète ses options avec Tab, aligne les descriptions sur la langue DSH, signale les compétences appelables par l’IA et ajoute /skill-hints pour vérifier leur état.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

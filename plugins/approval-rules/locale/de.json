@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Genehmigungsregeln",
+    "description": "Erlaubt einmal genehmigte Befehle weiterhin und lässt schreibgeschützte Prüfungen ohne Rückfrage durch, während Löschen, Mergen, Deployen und Secrets immer nachfragen.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

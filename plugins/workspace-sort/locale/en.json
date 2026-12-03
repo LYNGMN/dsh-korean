@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Workspace Sort",
-    "description": "Adds a per-workspace Sort by menu (last updated, date created, name or custom order, descending or ascending) to the workspace menu. Only the folder you set is reordered, while other folders stay as you arranged them.\n\nNot an official DeepSeek plugin."
+    "description": "Adds a per-workspace Sort by menu (last updated, date created, name or custom order, descending or ascending) to the workspace menu. Only the folder you set is reordered, while other folders stay as you arranged them.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

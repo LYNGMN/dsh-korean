@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Suche",
+    "description": "Bindet Websuchmaschinen wie Exa und Brave ein, ergänzt eine automatische Suche nach festgelegter Reihenfolge, die Suchgruppe im /-Menü (/search, /exa, /brave) und eine Schaltfläche pro Chat zur Motorwahl oder Deaktivierung. Schlüssel, Reihenfolge und Trefferzahl lassen sich hier einstellen.\n\nKein offizielles Exa-, Brave- oder DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

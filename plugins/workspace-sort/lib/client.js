@@ -5,7 +5,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const VERSION = "0.2.0"
+    const VERSION = "0.3.0"
 
     const SORT_KEYS = ['updated', 'created', 'title']
     const DIRECTIONS = ['desc', 'asc']
@@ -331,14 +331,95 @@ window.__ModuleLoader__.load({
     const CHECK_ICON_KEY = 'dsh-workspace-sort.check'
     const BLANK_ICON_KEY = 'dsh-workspace-sort.blank'
     
-    const TEXT = {
-      menu: '정렬 기준',
-      updated: '마지막 업데이트',
-      created: '생성 날짜',
-      title: '이름',
-      manual: '사용자 지정 순서',
-      desc: '내림차순',
-      asc: '오름차순',
+    const TEXT_BY_LOCALE = {
+      ko: {
+        menu: '정렬 기준',
+        updated: '마지막 업데이트',
+        created: '생성 날짜',
+        title: '이름',
+        manual: '사용자 지정 순서',
+        desc: '내림차순',
+        asc: '오름차순',
+      },
+      en: {
+        menu: 'Sort by',
+        updated: 'Last updated',
+        created: 'Date created',
+        title: 'Name',
+        manual: 'Custom order',
+        desc: 'Descending',
+        asc: 'Ascending',
+      },
+      zh: {
+        menu: '排序方式',
+        updated: '最后更新',
+        created: '创建日期',
+        title: '名称',
+        manual: '自定义顺序',
+        desc: '降序',
+        asc: '升序',
+      },
+      ja: {
+        menu: '並び替え',
+        updated: '最終更新',
+        created: '作成日',
+        title: '名前',
+        manual: 'カスタム順',
+        desc: '降順',
+        asc: '昇順',
+      },
+      es: {
+        menu: 'Ordenar por',
+        updated: 'Última actualización',
+        created: 'Fecha de creación',
+        title: 'Nombre',
+        manual: 'Orden personalizado',
+        desc: 'Descendente',
+        asc: 'Ascendente',
+      },
+      fr: {
+        menu: 'Trier par',
+        updated: 'Dernière mise à jour',
+        created: 'Date de création',
+        title: 'Nom',
+        manual: 'Ordre personnalisé',
+        desc: 'Décroissant',
+        asc: 'Croissant',
+      },
+      de: {
+        menu: 'Sortieren nach',
+        updated: 'Zuletzt aktualisiert',
+        created: 'Erstellungsdatum',
+        title: 'Name',
+        manual: 'Benutzerdefiniert',
+        desc: 'Absteigend',
+        asc: 'Aufsteigend',
+      },
+      ru: {
+        menu: 'Сортировка',
+        updated: 'Последнее обновление',
+        created: 'Дата создания',
+        title: 'Название',
+        manual: 'Свой порядок',
+        desc: 'По убыванию',
+        asc: 'По возрастанию',
+      },
+      pt: {
+        menu: 'Ordenar por',
+        updated: 'Última atualização',
+        created: 'Data de criação',
+        title: 'Nome',
+        manual: 'Ordem personalizada',
+        desc: 'Decrescente',
+        asc: 'Crescente',
+      },
+    }
+    
+    function menuTextFor(locale) {
+      const raw = String(locale ?? '').trim().toLowerCase()
+      if (!raw) return TEXT_BY_LOCALE.ko
+      const base = raw.split(/[-_]/)[0]
+      return TEXT_BY_LOCALE[base] ?? TEXT_BY_LOCALE.en
     }
     
     const LINE = { stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -364,7 +445,7 @@ window.__ModuleLoader__.load({
     
     const mark = selected => ({ key: selected ? CHECK_ICON_KEY : BLANK_ICON_KEY })
     
-    function registerSortMenu(ctx, { sorter, available, created, menuSource }) {
+    function registerSortMenu(ctx, { sorter, available, created, menuSource, getLocale }) {
       for (const [key, component] of [[SORT_ICON_KEY, SortIcon], [CHECK_ICON_KEY, CheckIcon], [BLANK_ICON_KEY, BlankIcon]]) {
         ctx.slots.inject('contextMenu.icon', () => ctx.slots.register({ name: 'contextMenu.icon', key }, component))
       }
@@ -374,18 +455,19 @@ window.__ModuleLoader__.load({
         resolve: ({ workspaceId }) => {
           if (!available()) return []
           created.prefetch()
+          const t = menuTextFor(typeof getLocale === 'function' ? getLocale() : '')
           const setting = sorter.setting(workspaceId)
           const by = setting?.by ?? 'manual'
           const keyItem = id => ({
             id,
-            label: TEXT[id],
+            label: t[id],
             icon: mark(by === id),
             ...(id === 'created' && created.status() === 'failed' ? { disabled: true } : {}),
             run: () => { sorter.choose(workspaceId, id) },
           })
           const directionItem = (id, separatorBefore = false) => ({
             id,
-            label: TEXT[id],
+            label: t[id],
             icon: mark(setting?.direction === id),
             ...(separatorBefore ? { separatorBefore: true } : {}),
             ...(setting === undefined ? { disabled: true } : {}),
@@ -393,7 +475,7 @@ window.__ModuleLoader__.load({
           })
           return [{
             id: 'sort',
-            label: TEXT.menu,
+            label: t.menu,
             icon: { key: SORT_ICON_KEY },
             children: [
               keyItem('updated'),
@@ -471,7 +553,26 @@ window.__ModuleLoader__.load({
           onChange: notify,
         })
 
-        registerSortMenu(ctx, { sorter, available: () => getActions() !== null, created, menuSource })
+        let localeService = null
+        const getLocale = () => localeService?.getLocale?.()?.active || (typeof document !== 'undefined' ? document.documentElement?.lang : '') || ''
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['locale'], scope => {
+            if (!scope?.locale) return
+            localeService = scope.locale
+            notify()
+            scope.effect(() => {
+              const unsub = typeof scope.locale.subscribe === 'function' ? scope.locale.subscribe(notify) : () => {}
+              return () => { unsub?.(); if (localeService === scope.locale) localeService = null; notify() }
+            }, 'dsh-workspace-sort: locale')
+          })
+        } else if (ctx.locale) {
+          localeService = ctx.locale
+          if (typeof localeService.subscribe === 'function') {
+            ctx.effect(() => localeService.subscribe(notify), 'dsh-workspace-sort: locale')
+          }
+        }
+
+        registerSortMenu(ctx, { sorter, available: () => getActions() !== null, created, menuSource, getLocale })
 
         // 세션·작업 공간 목록이 바뀔 때마다 기준을 고른 폴더만 다시 맞춘다. 연달아 오는 변경은 한 번으로 모은다.
         for (const source of [ctx.sessions.list, ctx.workspaces.list]) {

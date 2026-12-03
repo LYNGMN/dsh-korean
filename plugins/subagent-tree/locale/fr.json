@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Arborescence des sous-agents",
+    "description": "Affiche les sous-agents imbriqués sous leur session parente dans la barre latérale.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

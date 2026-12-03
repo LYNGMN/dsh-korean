@@ -1,4 +1,4 @@
-import { DEFAULT_OVERLAY, DEFAULT_ROOTS, aiAlsoFor, discover, hintsFor, labelsFor, loadOverlay } from './skills.js'
+import { DEFAULT_OVERLAY, DEFAULT_ROOTS, aiAlsoFor, discover, hintsFor, labelsFor, loadOverlay, withBuiltinSkills } from './skills.js'
 import { createSync, DEFAULT_SCRIPT } from './sync.js'
 import { createText, registerLocalized, resolveLocale, watchLocale } from './host-locale.js'
 
@@ -52,8 +52,137 @@ const TEXT = {
     restart: 'DSH를 완전히 종료(⌘Q)했다가 다시 켜야 / 메뉴에 새 설명이 보여요.',
     unknown: '"{arg}"는 모르는 옵션이에요. /skill-hints 또는 /skill-hints sync를 써 주세요.',
   },
+  zh: {
+    commandDescription: '检查技能菜单说明状态并匹配当前 DSH 语言',
+    commandHint: '[sync]',
+    title: '技能提示',
+    language: '语言：{name}',
+    skills: '可通过 / 调用的技能：{total} 个（仅用户 {userOnly} 个，含输入提示 {hinted} 个）',
+    missing: '缺少韩语摘要的仅用户技能：{count} 个',
+    scriptMissing: '未找到同步脚本：{path}。菜单说明保持技能文件中的原始内容。',
+    inSync: '技能菜单已与当前语言保持一致。',
+    outOfSync: '技能菜单有 {count} 项待同步（说明变更或新技能）。请运行 /skill-hints sync。',
+    checkFailed: '无法检查技能菜单（同步脚本执行失败）。',
+    synced: '已同步 {count} 项技能菜单说明。',
+    nothingToSync: '没有需要更新的内容。',
+    syncFailed: '同步脚本执行失败。请在终端运行 ~/.agents/bin/dsh-sync-skills --apply 查看详情。',
+    restart: '请完全退出（⌘Q）并重新打开 DSH，以在 / 菜单中查看新说明。',
+    unknown: '未知选项“{arg}”。请使用 /skill-hints 或 /skill-hints sync。',
+  },
+  ja: {
+    commandDescription: 'スキルメニュー説明の状態を確認し、DSH の言語に合わせます',
+    commandHint: '[sync]',
+    title: 'スキルヒント',
+    language: '言語：{name}',
+    skills: '/ で呼べるスキル：{total} 件（ユーザー専用 {userOnly} 件、入力ヒントあり {hinted} 件）',
+    missing: '韓国語要約のないユーザー専用スキル：{count} 件',
+    scriptMissing: '同期スクリプトが見つかりません：{path}。メニュー説明はスキルファイルのまま表示されます。',
+    inSync: 'スキルメニューは現在の言語と一致しています。',
+    outOfSync: 'スキルメニューで {count} 件の更新が必要です。/skill-hints sync を実行してください。',
+    checkFailed: 'スキルメニューを確認できませんでした（同期スクリプトが失敗しました）。',
+    synced: 'スキルメニュー {count} 件を更新しました。',
+    nothingToSync: '更新する項目はありません。',
+    syncFailed: '同期スクリプトが失敗しました。ターミナルで ~/.agents/bin/dsh-sync-skills --apply を実行して確認してください。',
+    restart: '/ メニューの新しい説明を表示するには DSH を完全に終了（⌘Q）して再起動してください。',
+    unknown: '不明なオプション「{arg}」です。/skill-hints または /skill-hints sync を使用してください。',
+  },
+  es: {
+    commandDescription: 'Comprueba las descripciones del menú de habilidades y ajústalas al idioma de DSH',
+    commandHint: '[sync]',
+    title: 'Sugerencias de habilidades',
+    language: 'Idioma: {name}',
+    skills: 'Habilidades invocables con /: {total} (solo usuario {userOnly}, con pistas {hinted})',
+    missing: 'Habilidades solo usuario sin resumen en coreano: {count}',
+    scriptMissing: 'No se encontró el script de sincronización: {path}. Las descripciones quedan como en los archivos.',
+    inSync: 'El menú de habilidades está al día para este idioma.',
+    outOfSync: 'Hay {count} entradas por actualizar. Ejecuta /skill-hints sync.',
+    checkFailed: 'No se pudo comprobar el menú de habilidades (falló el script).',
+    synced: 'Se actualizaron {count} entradas del menú.',
+    nothingToSync: 'Nada que actualizar.',
+    syncFailed: 'Falló el script. Ejecuta ~/.agents/bin/dsh-sync-skills --apply en una terminal para ver el motivo.',
+    restart: 'Sal por completo (⌘Q) y vuelve a abrir DSH para ver las nuevas descripciones en el menú /.',
+    unknown: 'Opción desconocida "{arg}". Usa /skill-hints o /skill-hints sync.',
+  },
+  fr: {
+    commandDescription: 'Vérifie les descriptions du menu des compétences et les aligne sur la langue DSH',
+    commandHint: '[sync]',
+    title: 'Astuces de compétences',
+    language: 'Langue : {name}',
+    skills: 'Compétences appelables avec / : {total} (utilisateur seul {userOnly}, avec indices {hinted})',
+    missing: 'Compétences utilisateur seul sans résumé coréen : {count}',
+    scriptMissing: 'Script de synchronisation introuvable : {path}. Les descriptions restent telles quelles.',
+    inSync: 'Le menu des compétences est à jour pour cette langue.',
+    outOfSync: '{count} entrées doivent être mises à jour. Lancez /skill-hints sync.',
+    checkFailed: 'Impossible de vérifier le menu des compétences (échec du script).',
+    synced: '{count} entrées mises à jour.',
+    nothingToSync: 'Rien à mettre à jour.',
+    syncFailed: 'Le script a échoué. Lancez ~/.agents/bin/dsh-sync-skills --apply dans un terminal.',
+    restart: 'Quittez complètement (⌘Q) puis relancez DSH pour voir les nouvelles descriptions dans le menu /.',
+    unknown: 'Option inconnue « {arg} ». Utilisez /skill-hints ou /skill-hints sync.',
+  },
+  de: {
+    commandDescription: 'Skill-Menübeschreibungen prüfen und an die DSH-Sprache anpassen',
+    commandHint: '[sync]',
+    title: 'Skill-Hinweise',
+    language: 'Sprache: {name}',
+    skills: 'Mit / aufrufbare Skills: {total} (nur Benutzer {userOnly}, mit Eingabehinweisen {hinted})',
+    missing: 'Benutzer-Skills ohne koreanische Zusammenfassung: {count}',
+    scriptMissing: 'Sync-Skript nicht gefunden: {path}. Beschreibungen bleiben wie in den Skill-Dateien.',
+    inSync: 'Das Skill-Menü ist für diese Sprache aktuell.',
+    outOfSync: '{count} Einträge müssen aktualisiert werden. Führe /skill-hints sync aus.',
+    checkFailed: 'Skill-Menü konnte nicht geprüft werden (Sync-Skript fehlgeschlagen).',
+    synced: '{count} Einträge aktualisiert.',
+    nothingToSync: 'Nichts zu aktualisieren.',
+    syncFailed: 'Sync-Skript fehlgeschlagen. Führe ~/.agents/bin/dsh-sync-skills --apply im Terminal aus.',
+    restart: 'Beende DSH vollständig (⌘Q) und öffne es erneut, um die neuen Beschreibungen im /-Menü zu sehen.',
+    unknown: 'Unbekannte Option „{arg}“. Nutze /skill-hints oder /skill-hints sync.',
+  },
+  ru: {
+    commandDescription: 'Проверить описания меню навыков и привести к языку DSH',
+    commandHint: '[sync]',
+    title: 'Подсказки навыков',
+    language: 'Язык: {name}',
+    skills: 'Навыки через /: {total} (только польз. {userOnly}, с подсказками {hinted})',
+    missing: 'Пользовательские навыки без корейского описания: {count}',
+    scriptMissing: 'Скрипт синхронизации не найден: {path}. Описания остаются из файлов навыков.',
+    inSync: 'Меню навыков соответствует текущему языку.',
+    outOfSync: 'Требуется обновить {count} записей. Выполните /skill-hints sync.',
+    checkFailed: 'Не удалось проверить меню навыков (ошибка скрипта).',
+    synced: 'Обновлено записей: {count}.',
+    nothingToSync: 'Обновления не требуются.',
+    syncFailed: 'Ошибка скрипта. Запустите ~/.agents/bin/dsh-sync-skills --apply в терминале.',
+    restart: 'Полностью закройте (⌘Q) и снова откройте DSH, чтобы увидеть новые описания в меню /.',
+    unknown: 'Неизвестный параметр «{arg}». Используйте /skill-hints или /skill-hints sync.',
+  },
+  pt: {
+    commandDescription: 'Verifica as descrições do menu de skills e alinha ao idioma do DSH',
+    commandHint: '[sync]',
+    title: 'Dicas de skills',
+    language: 'Idioma: {name}',
+    skills: 'Skills chamáveis com /: {total} (somente usuário {userOnly}, com dicas {hinted})',
+    missing: 'Skills somente usuário sem resumo em coreano: {count}',
+    scriptMissing: 'Script de sincronização não encontrado: {path}. Descrições permanecem como nos arquivos.',
+    inSync: 'O menu de skills está atualizado para este idioma.',
+    outOfSync: '{count} entradas precisam de atualização. Execute /skill-hints sync.',
+    checkFailed: 'Não foi possível verificar o menu de skills (o script falhou).',
+    synced: '{count} entradas atualizadas.',
+    nothingToSync: 'Nada a atualizar.',
+    syncFailed: 'O script falhou. Execute ~/.agents/bin/dsh-sync-skills --apply no terminal para ver o motivo.',
+    restart: 'Feche o DSH completamente (⌘Q) e reabra para ver as novas descrições no menu /.',
+    unknown: 'Opção desconhecida "{arg}". Use /skill-hints ou /skill-hints sync.',
+  },
 }
-const LANGUAGE_NAME = { ko: '한국어', en: 'English' }
+const LANGUAGE_NAME = {
+  ko: '한국어',
+  en: 'English',
+  zh: '简体中文',
+  ja: '日本語',
+  es: 'Español',
+  fr: 'Français',
+  de: 'Deutsch',
+  ru: 'Русский',
+  pt: 'Português',
+}
 
 /** 상태 보고 글. 순수 함수라 시험에서 바로 부른다. */
 export function reportText(t, { locale, skills, check, applied, restart, script }) {
@@ -81,8 +210,18 @@ export function reportText(t, { locale, skills, check, applied, restart, script 
  * @param {object} ctx DSH Host 플러그인 문맥
  * @param {{ roots?: string[], overlay?: string, script?: string, sync?: ReturnType<typeof createSync> }} [config]
  */
+/** DSH의 `/` 스킬 메뉴에 실제로 보이는 (이름, 설명) 쌍의 지문. */
+function menuSignature(list) {
+  return JSON.stringify(
+    list
+      .map((skill) => [skill.name, skill.description])
+      .sort((a, b) => a[0].localeCompare(b[0]))
+  )
+}
+
 export function apply(ctx, config = {}) {
   const roots = Array.isArray(config?.roots) && config.roots.length > 0 ? config.roots : DEFAULT_ROOTS
+  const includeBuiltins = config?.includeBuiltins ?? (config?.roots === undefined)
   const overlayPath = config?.overlay ?? DEFAULT_OVERLAY
   const script = config?.script ?? DEFAULT_SCRIPT
   const sync = config?.sync ?? createSync({ script })
@@ -91,19 +230,27 @@ export function apply(ctx, config = {}) {
   const state = { restart: false }
   const CACHE_TTL_MS = 2000
   let cachedSkills = null
+  let cachedLocale = null
   let cachedAt = 0
   const invalidateSkills = () => {
     cachedSkills = null
+    cachedLocale = null
     cachedAt = 0
   }
-  const skills = () => {
+  const skills = (locale = resolveLocale(ctx)) => {
     const now = Date.now()
-    if (cachedSkills !== null && now - cachedAt < CACHE_TTL_MS) return cachedSkills
-    const discovered = discover(roots, loadOverlay(overlayPath))
-    cachedSkills = discovered
+    if (cachedSkills !== null && cachedLocale === locale && now - cachedAt < CACHE_TTL_MS) return cachedSkills
+    const overlay = loadOverlay(overlayPath)
+    const discovered = discover(roots, overlay, locale)
+    const result = includeBuiltins ? withBuiltinSkills(discovered, overlay, locale) : discovered
+    cachedSkills = result
+    cachedLocale = locale
     cachedAt = now
-    return discovered
+    return result
   }
+  // 앱이 켜질 때 DSH가 메모리에 읽어들인 스킬 메뉴 설명 지문을 기록해 둔다.
+  // 실제 메뉴 설명이 이 지문과 달라졌을 때만 재시작 알림을 켠다.
+  const bootSignature = menuSignature(skills('ko'))
   let settled = false
   let disposed = false
   let lastLocale
@@ -115,7 +262,7 @@ export function apply(ctx, config = {}) {
     })
   }
 
-  /** 감싸개 설명을 지금 언어로 다시 쓴다. 바뀐 것이 있으면 재시작 알림을 켠다. */
+  /** 감싸개 설명을 지금 언어로 다시 쓴다. 시작 시점 대비 실제 메뉴 설명이 바뀐 경우에만 재시작 알림을 켠다. */
   const match = ({ force = false } = {}) => {
     // 여러 호출이 겹치지 않도록 직렬로 실행한다(lastLocale 갱신 경쟁 방지).
     const job = matchQueue.then(async () => {
@@ -124,12 +271,18 @@ export function apply(ctx, config = {}) {
       if (!force && locale === lastLocale) return { available: true, ok: true, changed: 0 }
       const prevLocale = lastLocale
       lastLocale = locale
+      const beforeSig = menuSignature(discover(roots, loadOverlay(overlayPath), locale))
       const result = await sync.apply(locale)
       if (!result.ok && result.available && lastLocale === locale) lastLocale = prevLocale
-      if (result.ok && result.changed > 0) {
+      if (result.ok) {
         invalidateSkills()
-        state.restart = true
-        logger?.info?.(`rewrote ${result.changed} skill descriptions for ${locale}; restart DSH to see them`)
+        const afterSig = menuSignature(skills(locale))
+        const changedOnDisk = afterSig !== beforeSig
+        const differsFromBoot = afterSig !== bootSignature
+        state.restart = differsFromBoot
+        if (result.changed > 0 && changedOnDisk && differsFromBoot) {
+          logger?.info?.(`rewrote ${result.changed} skill descriptions for ${locale}; restart DSH to see them`)
+        }
       } else if (result.available && !result.ok) {
         logger?.warn?.('dsh-sync-skills failed')
       }
@@ -156,8 +309,8 @@ export function apply(ctx, config = {}) {
     await ready.catch(() => { })
     if (disposed) return new Response('gone', { status: 503 })
     const locale = resolveLocale(ctx)
-    const found = skills()
-    return json({ locale, hints: hintsFor(found, locale), labels: labelsFor(found, locale), aiAlso: aiAlsoFor(found), restart: state.restart })
+    const found = skills(locale)
+    return json({ locale, hints: hintsFor(found), labels: labelsFor(found), aiAlso: aiAlsoFor(found), restart: state.restart })
   }
 
   const handler = async (invocation) => {
@@ -169,10 +322,10 @@ export function apply(ctx, config = {}) {
     if (arg === 'sync') {
       invalidateSkills()
       const applied = await match({ force: true })
-      return { kind: applied.available && !applied.ok ? 'error' : 'success', text: reportText(t, { locale, skills: skills(), applied, restart: state.restart, script }) }
+      return { kind: applied.available && !applied.ok ? 'error' : 'success', text: reportText(t, { locale, skills: skills(locale), applied, restart: state.restart, script }) }
     }
     const check = await sync.check(locale)
-    return { kind: 'success', text: reportText(t, { locale, skills: skills(), check, restart: state.restart, script }) }
+    return { kind: 'success', text: reportText(t, { locale, skills: skills(locale), check, restart: state.restart, script }) }
   }
 
   if (typeof ctx?.inject === 'function') {

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Paquete de idioma coreano",
+    "description": "Añade coreano (한국어) a Configuración → General → Idioma y un selector de fuentes para texto, código y terminal.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

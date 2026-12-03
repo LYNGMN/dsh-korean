@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "计划视图",
+    "description": "在对话视图中新增“计划”标签页，将待办清单与已提交的计划同屏固定展示。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

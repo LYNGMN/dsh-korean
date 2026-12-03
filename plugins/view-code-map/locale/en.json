@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Code Map",
-    "description": "Adds a Code Map conversation tab with relevant code locations and places to check after a change.\n\nNot an official DeepSeek plugin."
+    "description": "Adds a Code Map conversation tab with relevant code locations and places to check after a change.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

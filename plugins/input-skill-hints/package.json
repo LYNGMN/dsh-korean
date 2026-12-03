@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/input-skill-hints",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Shows a grey input hint after /skill in the composer and fills its options with Tab, matches skill menu descriptions to your DSH language, swaps the \"user-only\" label repeated on each row for an \"AI-callable\" mark (with the Korean summary in Korean) on the few skills AI can also call, lets you search skills in the / menu by Korean keywords, initials, or English terms in their short descriptions, and adds /skill-hints to check them. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -21,7 +21,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "docs/DETAIL*.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.js"

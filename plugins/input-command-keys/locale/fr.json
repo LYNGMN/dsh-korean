@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Raccourcis de commandes",
+    "description": "Lancez plan, objectif, compacter, autorisations et modèle au clavier, et affichez le mode plan et l’objectif actuel dans la zone de saisie.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

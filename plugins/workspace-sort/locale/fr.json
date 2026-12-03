@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tri de l’espace de travail",
+    "description": "Ajoute un menu Trier par par dossier dans le menu contextuel de l’espace de travail (dernière mise à jour, date de création, nom ou ordre personnalisé, croissant ou décroissant). Seul le dossier choisi est réordonné.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

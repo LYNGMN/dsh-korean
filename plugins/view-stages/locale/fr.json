@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Étapes de travail",
+    "description": "Ajoute un onglet Étapes de travail aux vues de conversation indiquant où en est le travail Git, de la branche au déploiement, et ce qui attend votre approbation.\n\nCeci n'est pas un plug-in officiel de Git ou de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

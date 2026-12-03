@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/workspace-sort",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Adds a per-workspace Sort by menu (last updated, date created, name or custom order, descending or ascending) to the workspace menu. Only the folder you set is reordered, while other folders stay as you arranged them. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -18,6 +18,7 @@
     "src/host",
     "lib",
     "cordis.patch.yml",
+    "docs/DETAIL*.md",
     "locale/*.json",
     "icon.svg",
     "README.md",

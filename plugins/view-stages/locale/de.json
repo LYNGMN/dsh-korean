@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Arbeitsschritte",
+    "description": "Fügt den Gesprächsansichten einen Tab „Arbeitsschritte“ hinzu, der vom Branch bis zum Deploy den Stand der Git-Arbeit und die nächste ausstehende Genehmigung zeigt.\n\nKein offizielles Git- oder DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

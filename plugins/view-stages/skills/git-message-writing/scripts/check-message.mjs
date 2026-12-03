@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// 커밋·PR·CHANGELOG 글을 references/git-message-rules.md 원칙으로 검사한다. 문제는 종료 코드 1, 경고는 0.
+// 커밋·PR·CHANGELOG 글을 references/git-message-rules.md 원칙과 한국어 용어집으로 검사한다. 문제는 종료 코드 1, 경고는 0.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TYPES = ['feat', 'fix', 'perf', 'refactor', 'docs', 'test', 'chore'];
@@ -30,7 +30,7 @@ const REFERENCE_RE = /참고(해|했|한|하여|하고)|따라 만들|inspired b
 const LOCAL_ADDRESS_RE = /\b(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]):\d{2,5}\b/i;
 const DEFAULT_MARK_RE = /기본|default|<포트>|<port>/i;
 const KO_PARTICLE_RE = /[가-힣](을|를|에서|에게|으로) /u;
-const CHANGELOG_HEADING_RE = /^## (다음 판|Unreleased|\d+\.\d+\.\d+(-[0-9A-Za-z.]+)? \(\d{4}-\d{2}-\d{2}\))$/;
+const CHANGELOG_HEADING_RE = /^## (다음 버전|다음 판|Unreleased|\d+\.\d+\.\d+(-[0-9A-Za-z.]+)? \(\d{4}-\d{2}-\d{2}\))$/;
 const KO_TELLS = [
   [/[을를] 통해/u, '번역투 `~를 통해`'],
   [/에 있어(서)?/u, '번역투 `~에 있어`'],
@@ -48,6 +48,43 @@ const EN_TELLS = [
   [/\bI hope this helps\b|\bGreat (catch|question)\b/i, '챗봇 말투 (unslop 20, 22)'],
 ];
 
+export const GLOSSARY_FILES = [
+  process.env.GIT_MESSAGE_GLOSSARY,
+  fileURLToPath(new URL('../references/korean-glossary.md', import.meta.url)),
+];
+const KO_AFTER = '(?=$|[^가-힣]|(?:을|를|이|가|은|는|의|에|에서|에게|으로|로|과|와|도|만|마다|까지|부터|이나|이라|이며|입니다|이다|이고)(?![가-힣]))';
+
+/** 용어집 마크다운의 표 줄 `| 쓰는 말 | 쓰지 않는 말 | 뜻 |` → [{ use, avoid: [...] }] */
+export function parseGlossary(text) {
+  const entries = [];
+  for (const line of text.split('\n')) {
+    const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    if (!line.trim().startsWith('|') || cells.length < 3 || cells[0] === '쓰는 말' || /^-+$/.test(cells[0])) continue;
+    const avoid = cells[1].split(/,\s*/).map((w) => w.trim()).filter(Boolean);
+    if (avoid.length) entries.push({ use: cells[0], avoid });
+  }
+  return entries;
+}
+
+export function loadGlossary(files = GLOSSARY_FILES) {
+  const file = files.find((f) => f && existsSync(f));
+  return file ? { file, entries: parseGlossary(readFileSync(file, 'utf8')) } : { file: null, entries: [] };
+}
+
+/** 코드 글꼴 밖에서 용어집의 쓰지 않는 말을 찾는다. 한 낱말 앞뒤가 다른 한글에 붙어 있으면(공개판, 판단) 보지 않는다. */
+export function glossaryProblems(text, entries = []) {
+  const lines = stripCode(text).split('\n');
+  const problems = [];
+  for (const { use, avoid } of entries) {
+    for (const word of avoid) {
+      const re = new RegExp(`(?<![가-힣A-Za-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${KO_AFTER}`, 'u');
+      const i = lines.findIndex((l) => re.test(l));
+      if (i >= 0) problems.push(`${i + 1}째 줄: 용어집에서 쓰지 않는 말 "${word}" (쓸 말: "${use}"): "${lines[i].trim().slice(0, 60)}" (4절 용어집)`);
+    }
+  }
+  return problems;
+}
+
 export function stripCode(text) {
   return text.replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, '')).replace(/`[^`\n]+`/g, '');
 }
@@ -64,7 +101,8 @@ export function checkTitle(title, { lang, kind = 'commit' } = {}) {
     problems.push('병합 커밋은 Git·GitHub 기본 제목 그대로 둡니다. 손으로 줄이거나 바꾼 Merge 제목입니다 (6절)');
     return { problems, warnings };
   }
-  const bare = kind === 'squash' ? title.replace(PR_NUMBER_RE, '') : title;
+  // 스쿼시로 main에 남는 커밋 제목은 끝에 ` (#번호)`가 붙는다(6절). PR 제목에는 붙지 않는다.
+  const bare = kind === 'pr' ? title : title.replace(PR_NUMBER_RE, '');
   if (bare.includes('~')) problems.push('제목에 물결표 `~`를 쓰지 않습니다. 범위는 본문에 씁니다 (3절)');
   if (DASH_RE.test(bare)) problems.push('제목에 줄표 `—`·`–`를 쓰지 않습니다. 덧말은 본문으로 (3절)');
   if ([...bare].length > 80) problems.push(`제목이 80자를 넘습니다 (${[...bare].length}자)`);
@@ -145,18 +183,18 @@ export function checkTopicsLine(line, { allowed, release = false } = {}) {
     const unknown = words.filter((w) => TOPIC_RE.test(w) && !allowed.includes(w));
     if (unknown.length) problems.push(`저장소 \`주제 낱말:\` 목록에 없는 낱말: ${unknown.join(', ')}. 목록에 먼저 더합니다 (3절)`);
   }
-  if (release && !words.includes('release')) problems.push('판 올리기 커밋은 `Topics: release`입니다 (3절)');
+  if (release && !words.includes('release')) problems.push('버전 올리기 커밋은 `Topics: release`입니다 (3절)');
   return problems;
 }
 
-export function checkChangelog(text) {
+export function checkChangelog(text, { glossary = [] } = {}) {
   const problems = [];
   text.split('\n').forEach((line, i) => {
     if (/^## /.test(line) && !CHANGELOG_HEADING_RE.test(line.trim())) {
-      problems.push(`${i + 1}째 줄: 판 절 제목은 \`## <판> (<YYYY-MM-DD>)\` 또는 \`## 다음 판\`입니다: "${line.trim()}" (7절)`);
+      problems.push(`${i + 1}째 줄: 버전 절 제목은 \`## <버전> (<YYYY-MM-DD>)\` 또는 \`## 다음 버전\`입니다: "${line.trim()}" (7절)`);
     }
   });
-  problems.push(...checkMarkdownTilde(text));
+  problems.push(...checkMarkdownTilde(text), ...glossaryProblems(text, glossary));
   return problems;
 }
 
@@ -170,7 +208,7 @@ export function checkMarkdownTilde(text) {
   return problems;
 }
 
-export function checkCommit(message, { lang, topics } = {}) {
+export function checkCommit(message, { lang, topics, glossary = [] } = {}) {
   const text = message.replace(/\r\n/g, '\n').replace(/\n+$/, '');
   const lines = text.split('\n');
   const title = lines[0] ?? '';
@@ -184,11 +222,12 @@ export function checkCommit(message, { lang, topics } = {}) {
   const useLang = lang ?? detectLang(title);
   if (DASH_RE.test(stripCode(body))) result.problems.push('본문에 줄표 `—`·`–`를 쓰지 않습니다 (4·5절 점검표)');
   result.problems.push(...checkPrivate(text));
+  if (useLang === 'ko') result.problems.push(...glossaryProblems(lines.filter((l) => !/^[A-Za-z-]+: /.test(l)).join('\n'), glossary));
   result.warnings.push(...referenceWarnings(body), ...environmentWarnings(body), ...styleWarnings(body, useLang));
   return result;
 }
 
-export function checkPr(title, body, { lang, topics } = {}) {
+export function checkPr(title, body, { lang, topics, glossary = [] } = {}) {
   const useLang = lang ?? detectLang(title);
   const result = checkTitle(title, { lang: useLang, kind: 'pr' });
   const headings = body.split('\n').filter((l) => /^## /.test(l)).map((l) => l.trim());
@@ -202,6 +241,7 @@ export function checkPr(title, body, { lang, topics } = {}) {
   result.problems.push(...checkTopicsLine(topicsLine, { allowed: topics }).map((p) => p.replace('줄이 없습니다', '줄이 마지막 절 다음에 없습니다')));
   if (DASH_RE.test(stripCode(body))) result.problems.push('PR 본문에 줄표 `—`·`–`를 쓰지 않습니다 (4·5절 점검표)');
   result.problems.push(...checkMarkdownTilde(body), ...checkPrivate(`${title}\n${body}`));
+  if (useLang === 'ko') result.problems.push(...glossaryProblems(`${title}\n${body}`, glossary));
   result.warnings.push(...referenceWarnings(body), ...environmentWarnings(body));
   if (/^(이 PR은|This PR)/m.test(stripCode(body))) result.warnings.push('본문이 자기를 소개합니다. 바뀐 것부터 씁니다 (점검표)');
   result.warnings.push(...styleWarnings(body, useLang));
@@ -232,22 +272,24 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   const lang = args.lang;
   const topics = args.topics ? args.topics.split(',').map((t) => t.trim()).filter(Boolean) : readRepoTopics();
+  const { file: glossaryFile, entries: glossary } = loadGlossary(args.glossary ? [args.glossary] : GLOSSARY_FILES);
   let failed = 0;
   let ran = false;
   if (args.title) { ran = true; failed += report('제목', checkTitle(args.title, { lang, kind: args.kind ?? 'commit' })); }
-  if (args.commit) { ran = true; failed += report('커밋', checkCommit(readFileSync(args.commit, 'utf8'), { lang, topics })); }
+  if (args.commit) { ran = true; failed += report('커밋', checkCommit(readFileSync(args.commit, 'utf8'), { lang, topics, glossary })); }
   if (args['pr-title'] || args['pr-body']) {
     ran = true;
-    failed += report('PR', checkPr(args['pr-title'] ?? '', args['pr-body'] ? readFileSync(args['pr-body'], 'utf8') : '', { lang, topics }));
+    failed += report('PR', checkPr(args['pr-title'] ?? '', args['pr-body'] ? readFileSync(args['pr-body'], 'utf8') : '', { lang, topics, glossary }));
   }
-  if (args.changelog) { ran = true; failed += report(args.changelog, { problems: checkChangelog(readFileSync(args.changelog, 'utf8')), warnings: [] }); }
+  if (args.changelog) { ran = true; failed += report(args.changelog, { problems: checkChangelog(readFileSync(args.changelog, 'utf8'), { glossary }), warnings: [] }); }
   for (const f of args.files) {
     ran = true;
     const text = readFileSync(f, 'utf8');
-    failed += report(f, { problems: checkMarkdownTilde(text), warnings: environmentWarnings(text) });
+    const words = glossaryFile && basename(f) === basename(glossaryFile) ? [] : glossary;
+    failed += report(f, { problems: [...checkMarkdownTilde(text), ...glossaryProblems(text, words)], warnings: environmentWarnings(text) });
   }
   if (!ran) {
-    console.log('쓰는 법: --title "<제목>" | --commit <파일> | --pr-title "<제목>" --pr-body <파일> | --changelog <파일> | --markdown <파일...> [--lang ko|en] [--topics a,b]');
+    console.log('쓰는 법: --title "<제목>" | --commit <파일> | --pr-title "<제목>" --pr-body <파일> | --changelog <파일> | --markdown <파일...> [--lang ko|en] [--topics a,b] [--glossary <용어집>]');
     process.exit(2);
   }
   console.log(failed ? `문제 ${failed}개` : '통과');

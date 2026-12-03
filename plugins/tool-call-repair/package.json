@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/tool-call-repair",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Fixes tool calls an AI sends with a missing or misplaced argument before they run, tells it how to fix the ones it cannot, and learns from mistakes that repeat. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -22,7 +22,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "docs/DETAIL.md",
+    "docs/DETAIL*.md",
     "README.md",
     "LICENSE"
   ],

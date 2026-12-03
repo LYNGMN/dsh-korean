@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "検索",
+    "description": "Exa・Brave をはじめとする複数の Web 検索エンジンを連携し、設定順に検索する自動エンジン、/ メニューの検索グループ（/search・/exa・/brave）、会話ごとにエンジンを選んだり検索をオフにしたりできる検索ボタンを追加します。キー・順序・件数はこのページで設定します。\n\nExa・Brave・DeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

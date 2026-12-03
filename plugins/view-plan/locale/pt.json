@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Visualização de plano",
+    "description": "Adiciona uma aba Plano às visualizações da conversa mantendo a lista de tarefas e os planos enviados na mesma tela.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

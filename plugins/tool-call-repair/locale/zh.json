@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "工具调用修复",
+    "description": "当 AI 以缺失或错位参数调用工具时，在执行前自动修正；无法修正时返回修改建议，并记住重复错误以便下次规避。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Modell-Ersatzschlüssel",
+    "description": "Speichert Ersatz-API-Schlüssel für ein Modell und wechselt automatisch zum nächsten, wenn der aktuelle Schlüssel ausfällt.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

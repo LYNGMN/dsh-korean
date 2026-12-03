@@ -64,3 +64,5 @@
       danger-full-access:
         sandbox: danger-full-access
         approval: never
+    # 새 대화는 바이브 코딩으로 연다.
+    defaultPreset: vibe-coding

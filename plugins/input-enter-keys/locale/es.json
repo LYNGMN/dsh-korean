@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tecla Enter",
+    "description": "Elige si Enter envía o inserta un salto de línea en el cuadro de entrada, envía texto coreano con un solo Enter al componer y conserva el texto posterior al cursor al elegir en el menú /.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

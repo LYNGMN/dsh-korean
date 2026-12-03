@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "模型备用密钥",
+    "description": "为模型登记备用 API 密钥；当前使用的密钥失效时自动切换至下一个备用密钥。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

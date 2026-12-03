@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vue du plan",
+    "description": "Ajoute un onglet Plan aux vues de conversation pour garder sur un seul écran la liste des tâches et les plans soumis.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

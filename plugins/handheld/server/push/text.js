@@ -1,5 +1,5 @@
 // Notification wording in the language chosen on the phone (settings.lang).
-export const LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW']
+export const LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'es', 'fr', 'de', 'ru', 'pt']
 export const DEFAULT_LANG = 'ko'
 
 const TEXT = {
@@ -53,9 +53,66 @@ const TEXT = {
     reject: '拒絕', allow: '允許', allowed: '已允許', rejected: '已拒絕',
     gone: '這個要求已經回答過了', failed: '無法回答，請在 App 中查看。',
   },
+  es: {
+    session: 'Sesión', tool: 'Herramienta',
+    approval: 'Solicitud de aprobación · {session}', approvalBody: '{tool} necesita tu permiso para ejecutarse',
+    question: 'Pregunta · {session}', questionBody: 'Se necesita tu respuesta',
+    review: 'Revisión del plan · {session}', reviewBody: 'Un plan necesita tu revisión',
+    turnEnd: 'Trabajo terminado · {session}', turnEndBody: 'La respuesta está lista',
+    test: 'Las notificaciones funcionan',
+    reject: 'Denegar', allow: 'Permitir', allowed: 'Permitido', rejected: 'Denegado',
+    gone: 'Esta solicitud ya fue respondida', failed: 'No se pudo responder. Revísalo en la app.',
+  },
+  fr: {
+    session: 'Session', tool: 'Outil',
+    approval: 'Demande d’approbation · {session}', approvalBody: '{tool} nécessite votre permission pour s’exécuter',
+    question: 'Question · {session}', questionBody: 'Une réponse est nécessaire',
+    review: 'Revue du plan · {session}', reviewBody: 'Un plan doit être vérifié',
+    turnEnd: 'Travail terminé · {session}', turnEndBody: 'La réponse est complète',
+    test: 'Les notifications fonctionnent',
+    reject: 'Refuser', allow: 'Autoriser', allowed: 'Autorisé', rejected: 'Refusé',
+    gone: 'Cette demande a déjà reçu une réponse', failed: 'Impossible de répondre. Vérifiez dans l’application.',
+  },
+  de: {
+    session: 'Sitzung', tool: 'Tool',
+    approval: 'Freigabeanfrage · {session}', approvalBody: '{tool} benötigt deine Erlaubnis zum Ausführen',
+    question: 'Frage · {session}', questionBody: 'Eine Antwort wird benötigt',
+    review: 'Planprüfung · {session}', reviewBody: 'Ein Plan wartet auf deine Prüfung',
+    turnEnd: 'Arbeit abgeschlossen · {session}', turnEndBody: 'Die Antwort ist fertig',
+    test: 'Benachrichtigungen funktionieren',
+    reject: 'Ablehnen', allow: 'Erlauben', allowed: 'Erlaubt', rejected: 'Abgelehnt',
+    gone: 'Diese Anfrage wurde bereits beantwortet', failed: 'Antwort fehlgeschlagen. Bitte in der App prüfen.',
+  },
+  ru: {
+    session: 'Сессия', tool: 'Инструмент',
+    approval: 'Запрос подтверждения · {session}', approvalBody: '{tool} требует разрешения на запуск',
+    question: 'Вопрос · {session}', questionBody: 'Нужен ваш ответ',
+    review: 'Проверка плана · {session}', reviewBody: 'План ожидает проверки',
+    turnEnd: 'Работа завершена · {session}', turnEndBody: 'Ответ готов',
+    test: 'Уведомления работают',
+    reject: 'Отклонить', allow: 'Разрешить', allowed: 'Разрешено', rejected: 'Отклонено',
+    gone: 'На этот запрос уже дан ответ', failed: 'Не удалось ответить. Проверьте в приложении.',
+  },
+  pt: {
+    session: 'Sessão', tool: 'Ferramenta',
+    approval: 'Pedido de aprovação · {session}', approvalBody: '{tool} precisa de permissão para executar',
+    question: 'Pergunta · {session}', questionBody: 'Uma resposta é necessária',
+    review: 'Revisão do plano · {session}', reviewBody: 'Um plano precisa de sua revisão',
+    turnEnd: 'Trabalho concluído · {session}', turnEndBody: 'A resposta está pronta',
+    test: 'As notificações estão funcionando',
+    reject: 'Negar', allow: 'Permitir', allowed: 'Permitido', rejected: 'Negado',
+    gone: 'Esta solicitação já foi respondida', failed: 'Não foi possível responder. Confira no app.',
+  },
 }
 
-const table = (lang) => TEXT[lang] ?? TEXT[DEFAULT_LANG]
+const normalizeLang = (lang) => {
+  if (typeof lang !== 'string') return lang
+  if (lang === 'zh' || lang === 'zh_CN') return 'zh-CN'
+  if (lang === 'zh_TW' || lang === 'zh-HK' || lang === 'zh-MO') return 'zh-TW'
+  const base = lang.split(/[-_]/)[0].toLowerCase()
+  return TEXT[lang] ? lang : (TEXT[base] ? base : lang)
+}
+const table = (lang) => TEXT[normalizeLang(lang)] ?? TEXT[DEFAULT_LANG]
 const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? '')
 
 function reasonIn(note, lang) {

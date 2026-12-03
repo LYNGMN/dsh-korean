@@ -20,7 +20,16 @@ export const DEFAULTS = Object.freeze({
 })
 
 /** Languages the reviewer can be asked to write its deny reason in. */
-const REASON_LANGUAGES = Object.freeze({ ko: 'Korean' })
+const REASON_LANGUAGES = Object.freeze({
+  ko: 'Korean',
+  zh: 'Simplified Chinese',
+  ja: 'Japanese',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+  ru: 'Russian',
+  pt: 'Portuguese'
+})
 
 /**
  * The sentence appended to the review policy, or '' to leave it alone.

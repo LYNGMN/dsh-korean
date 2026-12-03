@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "スキルヒント",
+    "description": "入力欄に /スキル を打つと灰色の入力ヒントを表示して Tab で補完し、スキルメニューの説明を DSH の言語に合わせます。AI も呼べるスキルには「AI 呼び出し可」を表示し、検索や /skill-hints での状態確認に対応します。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/auto-review-recovery",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Retries a rate-limited or temporarily failed Auto review, then asks you to approve the call if it still fails. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -18,7 +18,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "docs/DETAIL*.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs"

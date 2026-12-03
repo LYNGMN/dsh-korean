@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Arbeitsbereich sortieren",
+    "description": "Fügt dem Arbeitsbereich-Kontextmenü pro Ordner eine Sortierung hinzu (zuletzt aktualisiert, Erstellungsdatum, Name oder benutzerdefiniert, auf- oder absteigend). Nur der gewählte Ordner wird neu geordnet.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

@@ -3,7 +3,7 @@
 
 export const STAGE_KEYS = ['branch', 'commit', 'verify', 'share', 'merge', 'deploy']
 
-// 승인을 받아야 넘어가는 단계(푸시·머지·태그).
+// 승인을 받아야 넘어가는 단계(푸시·병합·태그).
 const APPROVAL = new Set(['share', 'merge', 'deploy'])
 const BRANCH_NAME = /^[a-z0-9]+\/(feat|fix|docs|chore)\/[\w.-]+$/
 const VERIFY_WORDS = /검증|테스트|시험|검수|test|verif|\bqa\b/i

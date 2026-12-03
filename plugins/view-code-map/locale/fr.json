@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Carte du code",
+    "description": "Ajoute un onglet Carte du code dans la conversation avec les emplacements pertinents et les zones à vérifier après modification.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

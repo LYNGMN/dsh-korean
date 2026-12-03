@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recherche",
+    "description": "Ajoute plusieurs moteurs web dont Exa et Brave, un moteur automatique suivant votre ordre, un groupe Recherche dans le menu / (/search, /exa, /brave) et un bouton par discussion pour choisir le moteur ou couper la recherche. Réglez clés, ordre et limites sur cette page.\n\nCeci n'est pas un plug-in officiel de Exa, Brave ou de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

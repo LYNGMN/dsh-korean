@@ -11,7 +11,7 @@
 # 같은 플러그인이 다른 이름(@local/korean, 단체로 옮기기 전 @lyngmn/dsh-korean, 폴더 이름을 바꾸기 전 이름 등)으로
 # 깔려 있으면 둘이 겹치므로, 그 이름을 먼저 빼도 되는지 묻는다. 플러그인 설정·키는 플러그인 id로 저장돼 있어 그대로 남고,
 # 프로필 설정 파일(cordis.patch.yml)에 적힌 옛 패키지 이름은 빼기 전에 새 이름으로 고친다(고치기 전 백업을 남김).
-# 기본은 github:dsh-korean/dsh-korean#v<판>&path:plugins/<폴더>로 넣어, DSH 상세 화면 코드 소스에 GitHub 주소가 보이고
+# 기본은 github:dsh-korean/dsh-korean#v<버전>&path:plugins/<폴더>로 넣어, DSH 상세 화면 코드 소스에 GitHub 주소가 보이고
 # 플러그인이 쓰는 npm 패키지도 DSH가 함께 받는다. --local은 플러그인이 쓰는 npm 패키지가 아직 없으면 넣기 전에
 # 이 폴더에서 npm install --omit=dev로 받는다.
 set -euo pipefail

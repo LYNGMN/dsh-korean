@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/input-command-keys",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Run plan, goal, compact, permission and model from the keyboard, and see plan mode and the current goal right in the composer. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -16,7 +16,7 @@
   "files": [
     "lib",
     "cordis.patch.yml",
-    "docs/DETAIL.md",
+    "docs/DETAIL*.md",
     "README.md",
     "LICENSE",
     "locale/*.json",

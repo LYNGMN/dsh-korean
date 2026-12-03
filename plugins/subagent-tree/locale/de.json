@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Subagenten-Baum",
+    "description": "Zeigt Subagenten in der Seitenleiste verschachtelt unter ihrer übergeordneten Sitzung an.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

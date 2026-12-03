@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recuperación de revisión automática",
+    "description": "Reintenta una revisión automática fallida por límite de tasa o error temporal y, si sigue fallando, te pide que apruebes la llamada manualmente.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Árvore de subagentes",
+    "description": "Mostra os subagentes aninhados sob a sessão pai na barra lateral.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

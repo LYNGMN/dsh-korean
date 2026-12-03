@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Déplacer d'espace de travail",
+    "description": "Déplace une conversation vers un autre espace de travail ou supprime une session inutile depuis la barre latérale. Les déplacements gardent titre, historique et ID ; les suppressions vont à la Corbeille.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

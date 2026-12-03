@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Réparation d’appels d’outils",
+    "description": "Corrige avant exécution les appels d’outils aux arguments manquants ou mal placés, explique comment corriger ceux qui échouent et mémorise les erreurs répétées.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

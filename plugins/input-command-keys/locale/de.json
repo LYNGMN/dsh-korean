@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Befehls-Tastenkürzel",
+    "description": "Starte Plan, Ziel, Komprimieren, Berechtigungen und Modell per Tastatur und zeige Planmodus sowie aktuelles Ziel direkt im Eingabefeld.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

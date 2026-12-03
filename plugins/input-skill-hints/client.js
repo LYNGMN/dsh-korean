@@ -1,6 +1,6 @@
 // 스킬 힌트 — 화면 쪽. 네 가지를 한다.
 // 1. 입력창이 `/스킬이름` 하나뿐이면 그 뒤에 회색 입력 안내를 보여 준다.
-//    DSH 명령이 쓰는 방법(입력칸의 CSS 변수 `--dsh-composer-hint`)을 그대로 빌려, DSH가 안내를 쓰지 않을 때만 넣는다.
+//    DSH 명령이 쓰는 방법(입력창의 CSS 변수 `--dsh-composer-hint`)을 그대로 빌려, DSH가 안내를 쓰지 않을 때만 넣는다.
 //    안내에 적힌 옵션(`--diff 변경분만 | polish 다듬기`)의 앞 글자를 치면 남은 글자를 회색으로 보이고,
 //    Tab이나 →를 누르면 남은 글자와 공백 하나를 가짜 붙여넣기로 채운다. 메뉴가 열려 있거나 한글 조합 중이거나
 //    커서가 글 끝이 아니면 키를 지나보내, DSH 메뉴 Tab 고르기·Tab 포커스 이동·enter-keys가 그대로 동작한다.
@@ -36,10 +36,27 @@ window.__ModuleLoader__.load({
     ]
     const SEPARATOR = ' · '
     // AI도 스스로 부를 수 있는 스킬에 붙이는 표시.
-    const AI_LABELS = { ko: 'AI 호출 가능', en: 'AI-callable' }
+    const AI_LABELS = {
+      ko: 'AI 호출 가능',
+      en: 'AI-callable',
+      zh: 'AI 可调用',
+      ja: 'AI 呼び出し可',
+      es: 'invocable por IA',
+      fr: 'appelable par l’IA',
+      de: 'KI-aufrufbar',
+      ru: 'доступно ИИ',
+      pt: 'chamável por IA',
+    }
     const TEXT = {
       ko: { restart: '스킬 메뉴를 새로 맞췄어요. DSH를 완전히 종료(⌘Q)했다가 다시 켜면 반영돼요.', close: '알림 닫기' },
       en: { restart: 'The skill menu was updated. Quit DSH (⌘Q) and open it again to see the change.', close: 'Dismiss' },
+      zh: { restart: '技能菜单已更新。请完全退出（⌘Q）并重新打开 DSH 以使变更生效。', close: '关闭提示' },
+      ja: { restart: 'スキルメニューを更新しました。DSH を完全に終了（⌘Q）して再起動すると反映されます。', close: '通知を閉じる' },
+      es: { restart: 'Se actualizó el menú de habilidades. Cierra DSH por completo (⌘Q) y vuelve a abrirlo.', close: 'Cerrar' },
+      fr: { restart: 'Le menu des compétences a été mis à jour. Quittez (⌘Q) et relancez DSH.', close: 'Fermer' },
+      de: { restart: 'Das Skill-Menü wurde aktualisiert. Beende DSH (⌘Q) und starte es neu.', close: 'Schließen' },
+      ru: { restart: 'Меню навыков обновлено. Полностью закройте (⌘Q) и снова откройте DSH.', close: 'Закрыть' },
+      pt: { restart: 'O menu de skills foi atualizado. Feche (⌘Q) e reabra o DSH para aplicar.', close: 'Dispensar' },
     }
 
     /** 입력창 글이 `/이름` 하나뿐이고 그 스킬에 안내가 있으면 붙일 글. 아니면 null. */
@@ -151,13 +168,17 @@ window.__ModuleLoader__.load({
 
     /**
      * DSH가 그린 스킬 설명(원문)을 메뉴에 보일 글로 바꾼다. 사용자 전용은 표시를 떼고, 나머지는 AI 표시를 붙인다.
-     * AI 스킬에 한국어 요약(label)이 있으면 원문 대신 그것을 보인다. 사용자 전용 이름이라도 AI가 다른 이름으로
-     * 같은 스킬을 부를 수 있으면(aiAlso) 표시를 떼고 AI 표시를 붙인다.
+     * 호스트가 현재 언어의 짧은 요약(label)을 주면 사용자 전용·AI 호출 가능 줄 모두 원문 대신 그것을 보인다.
+     * 사용자 전용 이름이라도 AI가 다른 이름으로 같은 스킬을 부를 수 있으면(aiAlso) AI 표시를 붙인다.
      */
     function relabel(original, locale, label, aiAlso = false) {
       const userOnly = stripUserOnly(original)
-      if (userOnly !== null) return aiAlso ? `${AI_LABELS[locale] ?? AI_LABELS.en}${SEPARATOR}${userOnly}` : userOnly
-      const body = typeof label === 'string' && label !== '' ? label : original
+      const custom = typeof label === 'string' && label !== '' ? label : null
+      if (userOnly !== null) {
+        const body = custom ?? userOnly
+        return aiAlso ? `${AI_LABELS[locale] ?? AI_LABELS.en}${SEPARATOR}${body}` : body
+      }
+      const body = custom ?? original
       return `${AI_LABELS[locale] ?? AI_LABELS.en}${SEPARATOR}${body}`
     }
 
@@ -294,12 +315,13 @@ window.__ModuleLoader__.load({
       return entry
     }
 
-    /** 스킬 줄에 실제로 보이는 짧은 설명("사용자 전용 · " 제외, AI 스킬은 한국어 요약 우선). */
+    /** 스킬 줄에 실제로 보이는 짧은 설명(현재 언어 요약 우선, 없으면 "사용자 전용 · " 제외 원문). */
     function shortDescriptionOf(item, labels) {
+      const label = labels?.[item?.name]
+      if (typeof label === 'string' && label !== '') return label
       const stripped = stripUserOnly(item?.description)
       if (stripped !== null) return stripped
-      const label = labels?.[item?.name]
-      return typeof label === 'string' && label !== '' ? label : String(item?.description ?? '')
+      return String(item?.description ?? '')
     }
 
     /** 입력이 2글자 이상 순수 초성 자음만으로 이뤄져 있으면 호환 초성열을, 아니면 빈 문자열을 돌려준다. */
@@ -379,7 +401,29 @@ window.__ModuleLoader__.load({
       return service[CORDIS_ORIGINAL] ?? service
     }
 
-    /** `inputTriggers`의 `skill` 소스 `candidates`를 감싸 한국어·영문 설명 키워드로도 찾는다. */
+    const HAS_NON_ASCII = /[^\x00-\x7f]/u
+
+    /** 비영어 다국어(중국어·일본어·러시아어·악센트 문자 등) 검색어로 현재 언어의 짧은 설명을 찾는다. */
+    function rankSkillsByLocalizedText(items, query, labels = {}) {
+      const qRaw = String(query ?? '').normalize('NFC').toLowerCase().trim()
+      if (qRaw === '') return []
+      const qCompact = qRaw.replace(/\s+/gu, '')
+      const scored = []
+      items.forEach((item, index) => {
+        const desc = shortDescriptionOf(item, labels)
+        if (!desc) return
+        const p = prepareDescription(desc)
+        let score = -1
+        if (p.words.some((w) => w.startsWith(qRaw))) score = 0
+        else if (p.summary.includes(qRaw)) score = 1
+        else if (qCompact !== '' && p.summaryCompact.includes(qCompact)) score = 2
+        else if (p.rest !== '' && (p.rest.includes(qRaw) || (qCompact !== '' && p.restCompact.includes(qCompact)))) score = 3
+        if (score >= 0) scored.push({ item, index, score })
+      })
+      return scored.sort((a, b) => a.score - b.score || a.index - b.index).map((entry) => entry.item)
+    }
+
+    /** `inputTriggers`의 `skill` 소스 `candidates`를 감싸 한국어·다국어·영문 설명 키워드로도 찾는다. */
     function installSkillSearch(scope) {
       const service = unwrapService(scope.inputTriggers)
       if (service === null) return
@@ -399,6 +443,20 @@ window.__ModuleLoader__.load({
             const all = await origCandidates.call(src, session, { ...request, query: '' })
             if (request?.signal?.aborted) return []
             return rankSkillsByDescription(all, query, store.get().labels)
+          }
+          if (HAS_NON_ASCII.test(query)) {
+            const [nameMatches, all] = await Promise.all([
+              origCandidates.call(src, session, request),
+              origCandidates.call(src, session, { ...request, query: '' }),
+            ])
+            if (request?.signal?.aborted) return []
+            const seen = new Set(nameMatches.map((item) => item.name))
+            const extra = rankSkillsByLocalizedText(
+              all.filter((item) => !seen.has(item.name)),
+              query,
+              store.get().labels,
+            )
+            return extra.length === 0 ? nameMatches : [...nameMatches, ...extra]
           }
           const qLower = query.trim().toLowerCase()
           if (qLower.length < 2 || !HAS_ASCII_ALNUM.test(qLower)) {
@@ -464,8 +522,21 @@ window.__ModuleLoader__.load({
     }
 
     // ── 호스트 상태(창 하나에 하나) ─────────────────────────────
+    const SUPPORTED_LOCALES = new Set(['ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt'])
+    function normalizeClientLocale(raw) {
+      if (typeof raw !== 'string' || raw.trim() === '') return undefined
+      const primary = raw.trim().split(/[-_]/u)[0].toLowerCase()
+      return SUPPORTED_LOCALES.has(primary) ? primary : 'en'
+    }
+
     function createStore() {
-      let value = { locale: 'en', hints: {}, labels: {}, aiAlso: [], restart: false }
+      let value = {
+        locale: normalizeClientLocale(typeof document !== 'undefined' ? document.documentElement?.lang : '') ?? 'en',
+        hints: {},
+        labels: {},
+        aiAlso: [],
+        restart: false,
+      }
       let inflight = null
       const listeners = new Set()
       const refresh = () => {
@@ -473,7 +544,14 @@ window.__ModuleLoader__.load({
           .then((response) => (response.ok ? response.json() : null))
           .then((body) => {
             if (body && typeof body === 'object') {
-              value = { locale: body.locale === 'ko' ? 'ko' : 'en', hints: body.hints ?? {}, labels: body.labels ?? {}, aiAlso: Array.isArray(body.aiAlso) ? body.aiAlso : [], restart: body.restart === true }
+              const fallback = normalizeClientLocale(typeof document !== 'undefined' ? document.documentElement?.lang : '') ?? 'en'
+              value = {
+                locale: normalizeClientLocale(body.locale) ?? fallback,
+                hints: body.hints ?? {},
+                labels: body.labels ?? {},
+                aiAlso: Array.isArray(body.aiAlso) ? body.aiAlso : [],
+                restart: body.restart === true,
+              }
               for (const listener of listeners) listener()
             }
           })
@@ -533,14 +611,14 @@ window.__ModuleLoader__.load({
       return br.previousSibling !== null && br.nextSibling !== null
     }
 
-    /** 카드 하나를 지켜보며 입력칸 안내 변수를 넣고 빼고, 메뉴 표시를 맞춘다. DSH가 넣은 안내는 건드리지 않는다. */
+    /** 카드 하나를 지켜보며 입력창 안내 변수를 넣고 빼고, 메뉴 표시를 맞춘다. DSH가 넣은 안내는 건드리지 않는다. */
     function attachHint(card) {
       let ours = null
       // 지금 보이는 회색 글이 옵션 자동완성이면 그 남은 글자(Tab·→로 채울 것).
       let completion = null
       // DSH 명령이 띄웠던 `--dsh-composer-hint`를 기억해 두어, 인자 일부를 칠 때 Tab 자동완성에 쓴다.
       const observedHints = Object.create(null)
-      // 명령 칩이 입력칸 바깥에 있어 `input.textContent`가 빈 채로 DSH 안내가 떴을 때의 안내.
+      // 명령 칩이 입력창 바깥에 있어 `input.textContent`가 빈 채로 DSH 안내가 떴을 때의 안내.
       let activeClaimHint = null
       let observer = null
       let updating = false
@@ -662,6 +740,13 @@ window.__ModuleLoader__.load({
     const CMD_COPY_TEXT = {
       ko: { copy: '복사', copied: '복사됨', failed: '복사 실패', label: '명령 출력 전체 복사' },
       en: { copy: 'Copy', copied: 'Copied', failed: 'Failed', label: 'Copy full command output' },
+      zh: { copy: '复制', copied: '已复制', failed: '复制失败', label: '复制完整命令输出' },
+      ja: { copy: 'コピー', copied: 'コピー済み', failed: 'コピー失敗', label: 'コマンド出力をすべてコピー' },
+      es: { copy: 'Copiar', copied: 'Copiado', failed: 'Error al copiar', label: 'Copiar toda la salida del comando' },
+      fr: { copy: 'Copier', copied: 'Copié', failed: 'Échec', label: 'Copier toute la sortie de la commande' },
+      de: { copy: 'Kopieren', copied: 'Kopiert', failed: 'Fehlgeschlagen', label: 'Gesamte Befehlsausgabe kopieren' },
+      ru: { copy: 'Копировать', copied: 'Скопировано', failed: 'Ошибка', label: 'Копировать весь вывод команды' },
+      pt: { copy: 'Copiar', copied: 'Copiado', failed: 'Falha ao copiar', label: 'Copiar toda a saída do comando' },
     }
     const ICON_COPY = '<svg class="dshsh-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
     const ICON_CHECK = '<svg class="dshsh-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>'
@@ -799,7 +884,7 @@ window.__ModuleLoader__.load({
         timers.add(id)
         return id
       }
-      const labelSet = () => CMD_COPY_TEXT[store.get().locale] ?? CMD_COPY_TEXT.ko
+      const labelSet = () => CMD_COPY_TEXT[store.get().locale] ?? CMD_COPY_TEXT.en
       const setBtn = (btn, state) => {
         const t = labelSet()
         const icon = state === 'done' ? ICON_CHECK : ICON_COPY
@@ -1007,8 +1092,18 @@ body[data-ds-dark-theme] .${PLUGIN}-copy-btn[data-state="done"],:root[data-theme
           h('path', { d: 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5' }),
           h('path', { d: 'M9 18h6' }), h('path', { d: 'M10 22h4' })))
     }
-    const HINTS_FACE = { ko: '스킬 힌트', en: 'Skill Hints' }
-    const HINTS_WORDS = ['스킬 힌트', '힌트', '입력 안내']
+    const HINTS_FACE = {
+      ko: '스킬 힌트',
+      en: 'Skill Hints',
+      zh: '技能提示',
+      ja: 'スキルヒント',
+      es: 'Sugerencias de habilidades',
+      fr: 'Astuces de compétences',
+      de: 'Skill-Hinweise',
+      ru: 'Подсказки навыков',
+      pt: 'Dicas de skills',
+    }
+    const HINTS_WORDS = ['스킬 힌트', '힌트', '입력 안내', '技能提示', 'スキルヒント', 'Sugerencias', 'Astuces', 'Hinweise', 'Подсказки', 'Dicas']
 
     function apply(ctx) {
       ctx.effect(() => {
@@ -1040,6 +1135,20 @@ body[data-ds-dark-theme] .${PLUGIN}-copy-btn[data-state="done"],:root[data-theme
       if (typeof ctx.inject === 'function') {
         ctx.inject(['inputTriggers'], (scope) => installSkillSearch(scope))
         installCommandFace(ctx, { command: 'skill-hints', label: () => HINTS_FACE[store.get().locale] ?? HINTS_FACE.en, words: () => HINTS_WORDS, icon: HintsIcon })
+        ctx.inject(['locale'], (scope) => {
+          if (!scope?.locale) return
+          let prev = scope.locale.getLocale?.()?.active
+          const attach = () => (typeof scope.locale.subscribe === 'function'
+            ? scope.locale.subscribe(() => {
+                const next = scope.locale.getLocale?.()?.active
+                if (next === prev) return
+                prev = next
+                void store.refresh()
+              })
+            : () => {})
+          if (typeof scope.effect === 'function') scope.effect(attach, `${PLUGIN}: locale`)
+          else return attach()
+        })
       }
     }
     // 시험용: 순수 함수와 카드 붙이기를 연다.
@@ -1047,7 +1156,7 @@ body[data-ds-dark-theme] .${PLUGIN}-copy-btn[data-state="done"],:root[data-theme
       ghostHint, hintChoices, completeArgs, completeOption, unquoteCssString, attachHint, store, stripUserOnly, relabel, cleanMenu,
       commandOutputText, findCommandOutputBoxes, copyPlainText, installCommandCopy,
       USER_ONLY_LABELS, AI_LABELS, fold, chosungOf, shortDescriptionOf, rankSkillsByDescription,
-      rankSkillsByAsciiDescription, installSkillSearch,
+      rankSkillsByAsciiDescription, rankSkillsByLocalizedText, installSkillSearch,
       HintsIcon, wrapCommandRow, showInBlankSession,
     }
 

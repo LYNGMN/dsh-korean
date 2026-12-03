@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Récupération de révision automatique",
+    "description": "Réessaie une révision automatique ayant échoué pour cause de limite de débit ou d’erreur temporaire, puis vous demande d’approuver l’appel si l’échec persiste.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Reparo de chamadas de ferramentas",
+    "description": "Corrige chamadas de ferramentas com argumentos ausentes ou incorretos antes da execução, orienta sobre as que não podem ser corrigidas e aprende com erros repetidos.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

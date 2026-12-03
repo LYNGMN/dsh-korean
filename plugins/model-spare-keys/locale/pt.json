@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Chaves reserva de modelo",
+    "description": "Mantém chaves de API reserva para um modelo e troca para a próxima quando a chave atual para de funcionar.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

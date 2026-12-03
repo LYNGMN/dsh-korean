@@ -848,14 +848,41 @@ window.__ModuleLoader__.load({
     }
 
     const ESCALATION = /^Allow this operation with (\S+) permissions: ([\s\S]*)$/u
-    const MODE_KO = { 'danger-full-access': '전체 접근', 'workspace-write': '작업 공간 쓰기', 'read-only': '읽기 전용', 'vibe-coding': '바이브 코딩', 'ask-risky': '위험만 묻기' }
+    const MODE_LABELS = {
+      ko: { 'danger-full-access': '전체 접근', 'workspace-write': '작업 공간 쓰기', 'read-only': '읽기 전용', 'vibe-coding': '바이브 코딩', 'ask-risky': '위험만 묻기' },
+      zh: { 'danger-full-access': '完全访问', 'workspace-write': '工作区写入', 'read-only': '只读', 'vibe-coding': '氛围编程', 'ask-risky': '仅询问高风险' },
+      ja: { 'danger-full-access': 'フルアクセス', 'workspace-write': 'ワークスペース書き込み', 'read-only': '読み取り専用', 'vibe-coding': 'バイブコーディング', 'ask-risky': '危険時のみ確認' },
+      es: { 'danger-full-access': 'acceso completo', 'workspace-write': 'escritura en el espacio de trabajo', 'read-only': 'solo lectura', 'vibe-coding': 'Vibe Coding', 'ask-risky': 'Solo riesgos' },
+      fr: { 'danger-full-access': 'accès complet', 'workspace-write': 'écriture dans l’espace de travail', 'read-only': 'lecture seule', 'vibe-coding': 'Vibe Coding', 'ask-risky': 'Risques uniquement' },
+      de: { 'danger-full-access': 'Vollzugriff', 'workspace-write': 'Arbeitsbereich-Schreibzugriff', 'read-only': 'schreibgeschützt', 'vibe-coding': 'Vibe Coding', 'ask-risky': 'Nur bei Risiko fragen' },
+      ru: { 'danger-full-access': 'полным доступом', 'workspace-write': 'записью в рабочую область', 'read-only': 'только чтение', 'vibe-coding': 'Вайб-кодинг', 'ask-risky': 'Спрашивать при риске' },
+      pt: { 'danger-full-access': 'acesso total', 'workspace-write': 'escrita no espaço de trabalho', 'read-only': 'somente leitura', 'vibe-coding': 'Vibe Coding', 'ask-risky': 'Perguntar apenas riscos' }
+    }
+    const ESCALATION_TEMPLATES = {
+      ko: (mode, reason) => `${mode} 권한으로 이 명령을 실행해도 될까요? ${reason}`,
+      zh: (mode, reason) => `是否允许使用${mode}权限执行此操作？${reason}`,
+      ja: (mode, reason) => `${mode}権限でこの操作を実行してもよろしいですか？ ${reason}`,
+      es: (mode, reason) => `¿Permitir esta operación con permisos de ${mode}? ${reason}`,
+      fr: (mode, reason) => `Autoriser cette opération avec les autorisations « ${mode} » ? ${reason}`,
+      de: (mode, reason) => `Diesen Vorgang mit ${mode}-Berechtigungen ausführen? ${reason}`,
+      ru: (mode, reason) => `Разрешить эту операцию с правами (${mode})? ${reason}`,
+      pt: (mode, reason) => `Permitir esta operação com permissões de ${mode}? ${reason}`
+    }
 
-    /** DSH's sandbox-escalation prompt ships without Korean; add it and keep the agent's own reason. */
+    /** DSH's sandbox-escalation prompt ships only in English; add translations and keep the agent's own reason. */
     function withKoreanTitle(display) {
-      if (typeof display.ko === 'string' || typeof display.en !== 'string') return display
+      if (typeof display.en !== 'string') return display
       const match = ESCALATION.exec(display.en)
       if (match === null) return display
-      return { ...display, ko: `${MODE_KO[match[1]] ?? match[1]} 권한으로 이 명령을 실행해도 될까요? ${match[2]}` }
+      const extra = {}
+      let changed = false
+      for (const [lang, format] of Object.entries(ESCALATION_TEMPLATES)) {
+        if (typeof display[lang] === 'string') continue
+        const mode = MODE_LABELS[lang]?.[match[1]] ?? match[1]
+        extra[lang] = format(mode, match[2])
+        changed = true
+      }
+      return changed ? { ...display, ...extra } : display
     }
 
     /**
@@ -871,7 +898,14 @@ window.__ModuleLoader__.load({
         requestKey: approval.key,
         title: reason ?? props.resolveText({
           en: `The ${approval.toolName} tool asks to run with more access`,
-          ko: `${approval.toolName} 도구가 권한 상승 실행을 요청해요`
+          ko: `${approval.toolName} 도구가 권한 상승 실행을 요청해요`,
+          zh: `${approval.toolName} 工具请求更高权限执行`,
+          ja: `${approval.toolName} ツールが権限昇格での実行を求めています`,
+          es: `La herramienta ${approval.toolName} solicita ejecutarse con más acceso`,
+          fr: `L’outil ${approval.toolName} demande plus d’autorisations`,
+          de: `Das Werkzeug ${approval.toolName} bittet um erweiterte Rechte`,
+          ru: `Инструмент ${approval.toolName} запрашивает повышенные права`,
+          pt: `A ferramenta ${approval.toolName} pede execução com mais acesso`
         }),
         callId: approval.callId,
         canAnswer: () => approval.answerable,
@@ -882,7 +916,14 @@ window.__ModuleLoader__.load({
         const shown = prefix.join(' ')
         input.description = props.resolveText({
           en: `"Always allow" stops asking for commands that start with ${shown}. See them with /allow.`,
-          ko: `"항상 허용"을 누르면 ${shown}(으)로 시작하는 명령은 다시 묻지 않아요. /allow 로 확인하고 지울 수 있어요.`
+          ko: `"항상 허용"을 누르면 ${shown}(으)로 시작하는 명령은 다시 묻지 않아요. /allow 로 확인하고 지울 수 있어요.`,
+          zh: `点击“始终允许”后，以 ${shown} 开头的命令将不再询问。可使用 /allow 查看或删除。`,
+          ja: `「常に許可」を押すと ${shown} で始まるコマンドは次回から確認しません。/allow で確認・削除できます。`,
+          es: `"Permitir siempre" deja de preguntar por comandos que empiezan por ${shown}. Consúltalos con /allow.`,
+          fr: `« Toujours autoriser » ne redemande plus pour les commandes commençant par ${shown}. Gérez-les via /allow.`,
+          de: `„Immer erlauben“ fragt bei Befehlen mit ${shown} nicht mehr nach. Mit /allow verwalten.`,
+          ru: `«Разрешать всегда» отключает запросы для команд, начинающихся с ${shown}. Список: /allow.`,
+          pt: `"Sempre permitir" para de perguntar para comandos que começam com ${shown}. Veja com /allow.`
         })
         input.onAlways = async () => {
           // Answer first: the waiting call must never depend on the rule being saved.
@@ -907,9 +948,10 @@ window.__ModuleLoader__.load({
 
     // ---- 플러그인 권한("바이브 코딩", "위험만 묻기")의 메뉴 아이콘 ----
     // DSH의 권한 메뉴는 자기 프리셋 넷에만 아이콘을 그린다. 이 플러그인이 더한 프리셋에는
-    // 아이콘 자리가 없어서, 메뉴 줄과 입력창 단추가 그려진 뒤에 같은 모양의 아이콘을 끼워 넣는다.
+    // 아이콘 자리가 없어서, 메뉴 줄과 입력창 버튼이 그려진 뒤에 같은 모양의 아이콘을 끼워 넣는다.
     const PRESET_LABEL = '위험만 묻기'
     const VIBE_LABEL = '바이브 코딩'
+    const PRESET_MARK = 'data-approval-rules-preset'
     const ICON_MARK = 'data-approval-rules-icon'
     const SHIELD_KEY = 'dsh-approval-rules:shield'
     const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -920,11 +962,61 @@ window.__ModuleLoader__.load({
     const QUESTION_DOT = 'M8 10.81V11.81'
     // 방패 안의 번개("바이브 코딩"): 빠른 개발과 보호 경계를 함께 나타낸다.
     const BOLT_PATH = 'M8.7 4.7L5.8 8.3H8.1L7.3 11.5L10.2 7.9H7.9L8.7 4.7Z'
+    const PRESET_TEXT = Object.freeze({
+      'vibe-coding': {
+        label: { ko: VIBE_LABEL, en: 'Vibe Coding', zh: '氛围编程', ja: 'バイブコーディング', es: 'Vibe Coding', fr: 'Vibe Coding', de: 'Vibe Coding', ru: 'Вайб-кодинг', pt: 'Vibe Coding' },
+        description: {
+          ko: '프로젝트 안 개발·패키지 설치·빌드 정리·읽기 MCP는 바로 실행하고, 프로젝트 밖 수정·소스 삭제·배포·비밀값·외부 쓰기만 물어요.',
+          en: 'Runs in-project dev, installs, builds and read MCPs directly; asks only for edits outside the project, deletes, deploys, secrets or external writes.',
+          zh: '项目内开发、安装包、构建清理与只读 MCP 直接放行，仅对项目外修改、删除源码、部署、密钥或外部写入询问确认。',
+          ja: 'プロジェクト内の開発・インストール・ビルド・読み取り専用 MCP は即実行し、プロジェクト外の変更・削除・デプロイ・シークレット・外部書き込みのみ確認します。',
+          es: 'Ejecuta desarrollo local, instalaciones, compilaciones y MCP de lectura sin preguntar; pide permiso para cambios externos, borrados, despliegues, secretos o escrituras.',
+          fr: 'Exécute directement dev local, installations, builds et MCP en lecture ; demande confirmation hors projet, suppressions, déploiements, secrets et écritures externes.',
+          de: 'Führt lokale Entwicklung, Installationen, Builds und Lese-MCPs direkt aus; fragt nur bei Änderungen außerhalb, Löschen, Deployments, Secrets oder externem Schreiben.',
+          ru: 'Выполняет разработку в проекте, установку, сборку и чтение MCP без запроса; спрашивает при правках вне проекта, удалении, деплое, секретах и внешней записи.',
+          pt: 'Executa desenvolvimento local, instalações, builds e MCP de leitura direto; pergunta apenas para edições fora do projeto, exclusões, implantações, segredos ou escrita externa.'
+        },
+        glyphs: [[BOLT_PATH, true]]
+      },
+      'ask-risky': {
+        label: { ko: PRESET_LABEL, en: 'Ask Risky', zh: '仅询问高风险', ja: '危険時のみ確認', es: 'Solo riesgos', fr: 'Risques uniquement', de: 'Nur bei Risiko fragen', ru: 'Спрашивать при риске', pt: 'Perguntar apenas riscos' },
+        description: {
+          ko: '전체 접근으로 실행하고, 삭제·기본 브랜치 Push·병합·배포·비밀값·외부 쓰기만 승인을 물어요.',
+          en: 'Runs with full access and asks approval only for deletes, default-branch pushes, merges, deploys, secrets or external writes.',
+          zh: '以完全访问权限运行，仅在涉及删除、推送到默认分支、合并、部署、密钥或外部写入时请求审批。',
+          ja: 'フルアクセスで実行し、削除・デフォルトブランチへの Push・マージ・デプロイ・シークレット・外部書き込みのみ承認を求めます。',
+          es: 'Ejecuta con acceso completo y solo pide aprobación para borrados, push a rama principal, fusiones, despliegues, secretos o escrituras externas.',
+          fr: 'Exécute avec accès complet et demande approbation uniquement pour suppressions, push sur branche principale, fusions, déploiements, secrets ou écritures externes.',
+          de: 'Läuft mit Vollzugriff und fragt nur bei Löschen, Push in den Standard-Branch, Merges, Deployments, Secrets oder externem Schreiben nach.',
+          ru: 'Работает с полным доступом и спрашивает подтверждение только для удаления, push в основную ветку, слияний, деплоя, секретов и внешней записи.',
+          pt: 'Executa com acesso total e pede aprovação apenas para exclusões, push na branch padrão, mesclagens, implantações, segredos ou escrita externa.'
+        },
+        glyphs: [[QUESTION_HOOK, true], [QUESTION_DOT, false]]
+      }
+    })
     const PRESET_GLYPHS = Object.freeze({
-      [VIBE_LABEL]: [[BOLT_PATH, true]],
-      [PRESET_LABEL]: [[QUESTION_HOOK, true], [QUESTION_DOT, false]]
+      [VIBE_LABEL]: PRESET_TEXT['vibe-coding'].glyphs,
+      [PRESET_LABEL]: PRESET_TEXT['ask-risky'].glyphs
     })
     const PRESET_LABELS = Object.freeze(Object.keys(PRESET_GLYPHS))
+    const PRESET_BY_LABEL = new Map()
+    for (const [id, entry] of Object.entries(PRESET_TEXT)) {
+      for (const value of Object.values(entry.label)) PRESET_BY_LABEL.set(value, id)
+    }
+
+    function localeKeyOf(localeId) {
+      if (typeof localeId !== 'string' || localeId.trim() === '') return undefined
+      const primary = localeId.trim().split(/[-_]/u)[0].toLowerCase()
+      return PRESET_TEXT['ask-risky'].label[primary] !== undefined ? primary : 'en'
+    }
+
+    function presetIdOfText(text) {
+      return PRESET_BY_LABEL.get(String(text ?? '').trim())
+    }
+
+    function presetIdOf(label) {
+      return presetIdOfText(label.textContent)
+    }
 
     function storedShield(view) {
       try {
@@ -968,17 +1060,33 @@ window.__ModuleLoader__.load({
       return svg
     }
 
-    /** Give every visible custom preset label its icon, and take back icons whose label changed. */
-    function decoratePresetIcons(doc, view) {
+    /** Give every visible custom preset label its icon and localized name, and take back icons whose label changed. */
+    function decoratePresetIcons(doc, view, localeId) {
+      const lang = localeKeyOf(localeId)
       for (const stale of doc.querySelectorAll(`[${ICON_MARK}]`)) {
         const label = stale.nextElementSibling
         const current = label === null ? '' : label.textContent.trim()
-        if (stale.getAttribute(ICON_MARK) !== current || PRESET_GLYPHS[current] === undefined) stale.remove()
+        const id = label === null ? undefined : presetIdOf(label)
+        if (id === undefined || stale.getAttribute(ICON_MARK) !== current) stale.remove()
       }
       for (const label of doc.querySelectorAll('[class*="triggerLabel"], [class*="itemLabel"]')) {
+        const id = presetIdOf(label)
+        if (id === undefined) {
+          if (label.getAttribute(PRESET_MARK) && typeof label.removeAttribute === 'function') label.removeAttribute(PRESET_MARK)
+          continue
+        }
+        const entry = PRESET_TEXT[id]
+        label.setAttribute(PRESET_MARK, id)
+        if (lang !== undefined) {
+          const targetLabel = entry.label[lang] ?? entry.label.en
+          if (label.textContent.trim() !== targetLabel) label.textContent = targetLabel
+          if (/triggerLabel/u.test(label.className) && label.parentElement !== null) {
+            const targetDesc = entry.description[lang] ?? entry.description.en
+            if (label.parentElement.getAttribute('title') !== targetDesc) label.parentElement.setAttribute('title', targetDesc)
+          }
+        }
         const text = label.textContent.trim()
-        const glyphs = PRESET_GLYPHS[text]
-        if (glyphs === undefined) continue
+        const glyphs = entry.glyphs
         const holder = label.parentElement
         if (holder === null || holder.querySelector(`[${ICON_MARK}], [class*="triggerIcon"], [class*="itemIcon"]`) !== null) continue
         const inMenu = /itemLabel/u.test(label.className)
@@ -992,16 +1100,38 @@ window.__ModuleLoader__.load({
         span.appendChild(presetIcon(doc, neighbourShield(menu, view) ?? storedShield(view) ?? OWN_SHIELD, glyphs))
         holder.insertBefore(span, label)
       }
+      // 설정 → 일반 → 권한 줄은 triggerLabel/itemLabel 대신 selector 버튼 안의 첫 텍스트 노드에 라벨을 둔다.
+      for (const selector of doc.querySelectorAll('[class*="selector"]')) {
+        if (selector.getAttribute('aria-haspopup') !== 'menu') continue
+        const textNode = Array.isArray(selector.childNodes)
+          ? selector.childNodes.find((node) => node.nodeType === 3 && String(node.nodeValue ?? '').trim() !== '')
+          : null
+        const id = textNode ? presetIdOfText(textNode.nodeValue) : presetIdOf(selector)
+        if (id === undefined) {
+          if (selector.getAttribute(PRESET_MARK) && typeof selector.removeAttribute === 'function') selector.removeAttribute(PRESET_MARK)
+          continue
+        }
+        selector.setAttribute(PRESET_MARK, id)
+        if (lang !== undefined) {
+          const targetLabel = PRESET_TEXT[id].label[lang] ?? PRESET_TEXT[id].label.en
+          if (textNode) {
+            if (textNode.nodeValue.trim() !== targetLabel) textNode.nodeValue = targetLabel
+          } else if (selector.textContent.trim() !== targetLabel) {
+            selector.textContent = targetLabel
+          }
+        }
+      }
     }
 
-    /** Keep the icons in place as DSH redraws its menus. */
-    function watchPresetIcons(view) {
+    /** Keep the icons and preset names synced as DSH redraws its menus or switches language. */
+    function watchPresetIcons(view, locale) {
       const doc = view.document
       let queued = false
       const run = () => {
         queued = false
         try {
-          decoratePresetIcons(doc, view)
+          const active = typeof locale?.getLocale === 'function' ? locale.getLocale()?.active : undefined
+          decoratePresetIcons(doc, view, active)
         } catch {
           // A menu without its icon is still a working menu.
         }
@@ -1012,8 +1142,12 @@ window.__ModuleLoader__.load({
         view.requestAnimationFrame(run)
       })
       observer.observe(doc.body, { childList: true, subtree: true, characterData: true })
+      const offLocale = typeof locale?.subscribe === 'function' ? locale.subscribe(run) : () => {}
       run()
-      return () => observer.disconnect()
+      return () => {
+        observer.disconnect()
+        offLocale()
+      }
     }
 
     // ── `/` 메뉴 줄 모양과 새 세션의 결과 ─────────────────────────
@@ -1127,8 +1261,18 @@ window.__ModuleLoader__.load({
           h('path', { d: 'M18 6 7 17l-5-5' }),
           h('path', { d: 'm22 10-7.5 7.5L13 16' })))
     }
-    const ALLOW_FACE = { en: 'Approval Rules', ko: '승인 규칙' }
-    const ALLOW_WORDS = ['승인 규칙', '승인', '허용', '항상 허용']
+    const ALLOW_FACE = {
+      en: 'Approval Rules',
+      ko: '승인 규칙',
+      zh: '审批规则',
+      ja: '承認ルール',
+      es: 'Reglas de aprobación',
+      fr: "Règles d'approbation",
+      de: 'Genehmigungsregeln',
+      ru: 'Правила подтверждения',
+      pt: 'Regras de aprovação'
+    }
+    const ALLOW_WORDS = ['승인 규칙', '승인', '허용', '항상 허용', '审批规则', '审批', '允许', '承認ルール', '承認', '許可', 'Правила подтверждения', 'Подтверждение', 'Разрешить', 'Reglas de aprobación', "Règles d'approbation", 'Genehmigungsregeln', 'Regras de aprovação']
 
     return {
       inject: ['slots', 'locale', 'remote', 'remote.commands'],
@@ -1136,7 +1280,7 @@ window.__ModuleLoader__.load({
         if (config.enabled === false) return
         installCommandFace(ctx, { command: 'allow', label: () => ctx.locale.resolveText(ALLOW_FACE), words: () => ALLOW_WORDS, icon: AllowIcon })
         if (config.presetIcon !== false && typeof window.MutationObserver === 'function') {
-          const stop = watchPresetIcons(window)
+          const stop = watchPresetIcons(window, ctx.locale)
           if (typeof ctx.effect === 'function') ctx.effect(() => stop, 'approval-rules: preset icon')
         }
         if (config.alwaysButton === false) return

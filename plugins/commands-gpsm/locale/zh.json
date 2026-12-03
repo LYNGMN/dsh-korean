@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GPSM 命令",
+    "description": "在 / 菜单中添加 GPSM 分组：选择审查、测试、设计等角色即插入对应引导片段，AI 还会推荐合适的 gstack、pstack、superpowers 或 matt 技能。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Markdown",
+    "description": "Améliore Markdown au même endroit : aperçu des notes de bas de page et navigation, diagrammes Mermaid aux couleurs DSH, liens pour les chemins absolus, rendu des blocs markdown/md dans le chat et boutons de mode lecture, copie, téléchargement et défilement sur /plan et les aperçus de fichiers.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

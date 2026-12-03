@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "韩语语言包",
+    "description": "在“设置 → 通用 → 语言”中添加韩语（한국어）选项，并提供正文、代码与终端字体选择器。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

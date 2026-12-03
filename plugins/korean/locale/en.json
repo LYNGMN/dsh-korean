@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Korean Language Pack",
-    "description": "Adds Korean (한국어) to Settings → General → Language, and a font picker for text, code and terminal fonts.\n\nNot an official DeepSeek plugin."
+    "description": "Adds Korean (한국어) to Settings → General → Language, and a font picker for text, code and terminal fonts.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

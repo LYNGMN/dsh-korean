@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Planansicht",
+    "description": "Fügt den Gesprächsansichten einen Tab „Plan“ hinzu, der Aufgabenliste und eingereichte Pläne auf einem Bildschirm hält.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

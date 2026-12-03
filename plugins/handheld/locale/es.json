@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Espacio móvil",
+    "description": "Sigue sesiones y envía mensajes desde una aplicación instalada en tu teléfono. Las solicitudes de aprobación llegan como notificaciones para permitir o denegar, y puedes revisar el código cambiado.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

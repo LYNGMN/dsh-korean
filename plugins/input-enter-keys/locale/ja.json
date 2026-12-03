@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Enter キー設定",
+    "description": "入力欄で Enter キーを押したときに送信するか改行するかを選べます。ハングル変換中の Enter も一度で送信し、/ メニュー選択時にカーソル後ろの文章を保持します。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

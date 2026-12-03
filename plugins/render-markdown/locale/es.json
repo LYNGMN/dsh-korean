@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Markdown",
+    "description": "Mejora Markdown en un solo lugar: previsualiza notas al pie y salta entre texto y notas, dibuja diagramas Mermaid con los colores del tema DSH, convierte rutas absolutas en enlaces con botón de Finder, renderiza bloques markdown/md en el chat y añade vista de lectura, copiar todo, descargar y desplazamiento en /plan y vistas previas.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

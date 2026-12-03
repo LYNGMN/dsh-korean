@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "搜索",
+    "description": "接入 Exa、Brave 等多种网页搜索引擎，提供按预设顺序执行的自动引擎、/ 菜单中的搜索分组（/search、/exa、/brave）以及按会话切换引擎或关闭搜索的按钮。可在当前页面配置各引擎密钥、顺序与结果数量。\n\n非 Exa、Brave 或 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

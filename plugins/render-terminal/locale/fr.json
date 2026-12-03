@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Blocs de terminal",
+    "description": "Affiche les blocs de commandes shell dans les réponses comme une fenêtre de terminal et ouvre le terminal à droite pour exécuter la commande en un clic.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

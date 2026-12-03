@@ -1,4 +1,4 @@
-// DSH Markdown 화면 번들 1.0.0. scripts/build.mjs가 src/로 만든다. 직접 고치지 않는다.
+// DSH Markdown 화면 번들 1.1.0. scripts/build.mjs가 src/로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
   id: '@dsh-korean/render-markdown',
   factory(require) {
@@ -263,10 +263,172 @@ window.__ModuleLoader__.load({
         "state.on": "Turned on {name}.",
         "state.off": "Turned off {name}."
       };
-      var zh = en;
+      var zh = {
+        summary: "分别设置脚注预览、图表、路径快捷链接、Markdown 代码块预览以及文档滚动按钮。",
+        heading: "功能开关",
+        hint: "更改后会立即应用于已打开的对话和预览，无需重启。",
+        "feature.footnote.title": "脚注预览",
+        "feature.footnote.desc": "在对话回复和 Markdown 预览中悬停脚注编号时预览内容，点击可在正文与脚注间跳转。",
+        "feature.mermaid.title": "图表",
+        "feature.mermaid.desc": "将对话回复中的 Mermaid 代码块渲染为适配 DSH 主题的图表卡片，支持全屏、查看源码及导出 SVG/PNG。",
+        "feature.pathLinks.title": "路径链接",
+        "feature.pathLinks.desc": "在 Markdown 预览中点击行内代码里的绝对路径即可打开文件，点击旁边的 ↗ 可在访达中显示。",
+        "feature.markdownCard.title": "Markdown 代码块预览",
+        "feature.markdownCard.desc": "将对话回复中的 markdown/md 代码块显示为排版卡片，支持切换源码、复制和保存为 .md 文件。",
+        "feature.scrollNav.title": "文档滚动按钮",
+        "feature.scrollNav.desc": "在阅读 /plan 视图、计划标签页、Markdown 文档和文本/代码文件时显示置顶和置底按钮。",
+        "feature.scrollNav.mode.off": "关闭",
+        "feature.scrollNav.mode.auto": "滚动时",
+        "feature.scrollNav.mode.always": "始终",
+        "feature.scrollNav.state.off": "已关闭文档滚动按钮。",
+        "feature.scrollNav.state.auto": "已将文档滚动按钮设为滚动时显示。",
+        "feature.scrollNav.state.always": "已将文档滚动按钮设为始终显示。",
+        "state.on": "已开启{name}。",
+        "state.off": "已关闭{name}。"
+      };
+      var ja = {
+        summary: "脚注プレビュー、ダイアグラム、パスリンク、Markdown コードブロックプレビュー、スクロールボタンを個別に設定します。",
+        heading: "機能設定",
+        hint: "変更は再起動なしで開いている会話とプレビューにすぐ反映されます。",
+        "feature.footnote.title": "脚注プレビュー",
+        "feature.footnote.desc": "チャット回答や Markdown プレビューで脚注番号にカーソルを合わせると内容をプレビューし、クリックで本文と脚注を移動できます。",
+        "feature.mermaid.title": "ダイアグラム",
+        "feature.mermaid.desc": "チャット回答内の Mermaid コードブロックを DSH テーマに合わせた図カードで表示し、全画面・ソース切替・SVG/PNG 保存に対応します。",
+        "feature.pathLinks.title": "パスリンク",
+        "feature.pathLinks.desc": "Markdown プレビュー内のインラインコードに書かれた絶対パスをクリックしてファイルを開き、隣の ↗ で Finder に表示します。",
+        "feature.markdownCard.title": "Markdown コードブロックプレビュー",
+        "feature.markdownCard.desc": "チャット回答の markdown / md コードブロックを整形カードとして表示し、ソース切替・コピー・.md 保存に対応します。",
+        "feature.scrollNav.title": "スクロールボタン",
+        "feature.scrollNav.desc": "/plan プレビュー、Markdown ドキュメント、テキストやコードの閲覧時に一番上・一番下への移動ボタンを表示します。",
+        "feature.scrollNav.mode.off": "オフ",
+        "feature.scrollNav.mode.auto": "スクロール時",
+        "feature.scrollNav.mode.always": "常に表示",
+        "feature.scrollNav.state.off": "スクロールボタンをオフにしました。",
+        "feature.scrollNav.state.auto": "スクロールボタンをスクロール時のみ表示に設定しました。",
+        "feature.scrollNav.state.always": "スクロールボタンを常に表示に設定しました。",
+        "state.on": "{name}をオンにしました。",
+        "state.off": "{name}をオフにしました。"
+      };
+      var es = {
+        summary: "Configura por separado la vista previa de notas, diagramas, enlaces de ruta, tarjetas Markdown y botones de desplazamiento.",
+        heading: "Funciones",
+        hint: "Los cambios se aplican al instante en los chats y vistas previas abiertas sin reiniciar.",
+        "feature.footnote.title": "Vista previa de notas",
+        "feature.footnote.desc": "Muestra el contenido de las notas al pasar el cursor y permite saltar entre el texto y cada nota al hacer clic.",
+        "feature.mermaid.title": "Diagramas",
+        "feature.mermaid.desc": "Dibuja bloques Mermaid en las respuestas con los colores del tema de DSH, pantalla completa, código fuente y exportación SVG/PNG.",
+        "feature.pathLinks.title": "Enlaces de ruta",
+        "feature.pathLinks.desc": "Haz clic en rutas absolutas en código en línea dentro de la vista Markdown para abrir el archivo, o en ↗ para mostrarlo en Finder.",
+        "feature.markdownCard.title": "Vista previa de bloques Markdown",
+        "feature.markdownCard.desc": "Muestra bloques markdown y md en el chat con formato aplicado, cambio a código fuente, copia y guardado en .md.",
+        "feature.scrollNav.title": "Botones de desplazamiento",
+        "feature.scrollNav.desc": "Muestra botones flotantes para ir arriba o abajo al leer vistas /plan, documentos Markdown y archivos de texto o código.",
+        "feature.scrollNav.mode.off": "Desactivado",
+        "feature.scrollNav.mode.auto": "Al desplazar",
+        "feature.scrollNav.mode.always": "Siempre",
+        "feature.scrollNav.state.off": "Se desactivaron los botones de desplazamiento.",
+        "feature.scrollNav.state.auto": "Los botones de desplazamiento se mostrarán al desplazar.",
+        "feature.scrollNav.state.always": "Los botones de desplazamiento se mostrarán siempre.",
+        "state.on": "Se activó {name}.",
+        "state.off": "Se desactivó {name}."
+      };
+      var fr = {
+        summary: "Configurez séparément l’aperçu des notes, les diagrammes, les liens de chemin, l’aperçu Markdown et les boutons de défilement.",
+        heading: "Fonctionnalités",
+        hint: "Les modifications s’appliquent immédiatement aux discussions et aperçus ouverts sans redémarrer.",
+        "feature.footnote.title": "Aperçu des notes de bas de page",
+        "feature.footnote.desc": "Affiche l’aperçu des notes au survol dans les réponses et l’aperçu Markdown, et navigue entre texte et note au clic.",
+        "feature.mermaid.title": "Diagrammes",
+        "feature.mermaid.desc": "Affiche les blocs Mermaid aux couleurs du thème DSH avec mode plein écran, code source et export SVG/PNG.",
+        "feature.pathLinks.title": "Liens de chemin",
+        "feature.pathLinks.desc": "Cliquez sur un chemin absolu en code en ligne dans l’aperçu Markdown pour ouvrir le fichier, ou sur ↗ pour le montrer dans le Finder.",
+        "feature.markdownCard.title": "Aperçu des blocs Markdown",
+        "feature.markdownCard.desc": "Affiche les blocs markdown et md mis en forme dans le chat, avec bascule source, copie et enregistrement .md.",
+        "feature.scrollNav.title": "Boutons de défilement",
+        "feature.scrollNav.desc": "Affiche des boutons flottants haut/bas lors de la lecture des vues /plan, documents Markdown et fichiers texte ou code.",
+        "feature.scrollNav.mode.off": "Désactivé",
+        "feature.scrollNav.mode.auto": "Au défilement",
+        "feature.scrollNav.mode.always": "Toujours",
+        "feature.scrollNav.state.off": "Boutons de défilement désactivés.",
+        "feature.scrollNav.state.auto": "Boutons de défilement affichés lors du défilement.",
+        "feature.scrollNav.state.always": "Boutons de défilement toujours affichés.",
+        "state.on": "{name} activé.",
+        "state.off": "{name} désactivé."
+      };
+      var de = {
+        summary: "Konfigurieren Sie Fußnotenvorschau, Diagramme, Pfadlinks, Markdown-Codeblock-Vorschau und Scroll-Schaltflächen einzeln.",
+        heading: "Funktionen",
+        hint: "Änderungen gelten ohne Neustart sofort für geöffnete Chats und Vorschauen.",
+        "feature.footnote.title": "Fußnotenvorschau",
+        "feature.footnote.desc": "Zeigt Fußnoten in Antworten und Markdown-Vorschauen beim Überfahren an und springt per Klick zwischen Text und Fußnote.",
+        "feature.mermaid.title": "Diagramme",
+        "feature.mermaid.desc": "Rendert Mermaid-Codeblöcke im DSH-Design mit Vollbildansicht, Quelltextumschaltung und SVG/PNG-Export.",
+        "feature.pathLinks.title": "Pfadlinks",
+        "feature.pathLinks.desc": "Klicken Sie in der Markdown-Vorschau auf einen absoluten Inline-Code-Pfad zum Öffnen oder auf ↗, um ihn im Finder zu zeigen.",
+        "feature.markdownCard.title": "Markdown-Codeblock-Vorschau",
+        "feature.markdownCard.desc": "Zeigt markdown- und md-Codeblöcke in Chat-Antworten formatiert an, mit Quelltextansicht, Kopieren und .md-Speichern.",
+        "feature.scrollNav.title": "Scroll-Schaltflächen",
+        "feature.scrollNav.desc": "Zeigt schwebende Schaltflächen nach oben/unten beim Lesen von /plan-Ansichten, Markdown-Dokumenten und Text- oder Codedateien.",
+        "feature.scrollNav.mode.off": "Aus",
+        "feature.scrollNav.mode.auto": "Beim Scrollen",
+        "feature.scrollNav.mode.always": "Immer",
+        "feature.scrollNav.state.off": "Scroll-Schaltflächen ausgeschaltet.",
+        "feature.scrollNav.state.auto": "Scroll-Schaltflächen werden beim Scrollen angezeigt.",
+        "feature.scrollNav.state.always": "Scroll-Schaltflächen werden immer angezeigt.",
+        "state.on": "{name} aktiviert.",
+        "state.off": "{name} deaktiviert."
+      };
+      var ru = {
+        summary: "Настройте по отдельности предпросмотр сносок, диаграммы, ссылки на пути, карточки Markdown и кнопки прокрутки.",
+        heading: "Функции",
+        hint: "Изменения сразу применяются к открытым чатам и предпросмотрам без перезапуска.",
+        "feature.footnote.title": "Предпросмотр сносок",
+        "feature.footnote.desc": "Показывает сноски при наведении в ответах и предпросмотре Markdown и переходит между текстом и сноской по клику.",
+        "feature.mermaid.title": "Диаграммы",
+        "feature.mermaid.desc": "Отрисовывает блоки Mermaid в цветах темы DSH с полноэкранным просмотром, исходником и экспортом в SVG/PNG.",
+        "feature.pathLinks.title": "Ссылки на пути",
+        "feature.pathLinks.desc": "Нажмите на абсолютный путь в строке кода в предпросмотре Markdown, чтобы открыть файл, или на ↗ для показа в Finder.",
+        "feature.markdownCard.title": "Предпросмотр блоков Markdown",
+        "feature.markdownCard.desc": "Отображает блоки markdown и md в ответах в форматированном виде с переключением исходника, копированием и сохранением в .md.",
+        "feature.scrollNav.title": "Кнопки прокрутки",
+        "feature.scrollNav.desc": "Показывает плавающие кнопки вверх/вниз при чтении /plan, документов Markdown и файлов текста или кода.",
+        "feature.scrollNav.mode.off": "Выкл",
+        "feature.scrollNav.mode.auto": "При прокрутке",
+        "feature.scrollNav.mode.always": "Всегда",
+        "feature.scrollNav.state.off": "Кнопки прокрутки выключены.",
+        "feature.scrollNav.state.auto": "Кнопки прокрутки показываются при прокрутке.",
+        "feature.scrollNav.state.always": "Кнопки прокрутки показываются всегда.",
+        "state.on": "Включено: {name}.",
+        "state.off": "Выключено: {name}."
+      };
+      var pt = {
+        summary: "Configure separadamente a prévia de notas, diagramas, links de caminho, blocos Markdown e botões de rolagem.",
+        heading: "Recursos",
+        hint: "As alterações são aplicadas imediatamente aos chats e prévias abertos sem reiniciar.",
+        "feature.footnote.title": "Prévia de notas de rodapé",
+        "feature.footnote.desc": "Mostra notas de rodapé ao passar o cursor nas respostas e na prévia Markdown, e navega entre o texto e a nota ao clicar.",
+        "feature.mermaid.title": "Diagramas",
+        "feature.mermaid.desc": "Desenha blocos Mermaid nas respostas com as cores do tema DSH, tela cheia, código-fonte e exportação SVG/PNG.",
+        "feature.pathLinks.title": "Links de caminho",
+        "feature.pathLinks.desc": "Clique em um caminho absoluto em código em linha na prévia Markdown para abrir o arquivo ou em ↗ para mostrar no Finder.",
+        "feature.markdownCard.title": "Prévia de blocos Markdown",
+        "feature.markdownCard.desc": "Exibe blocos markdown e md no chat com formatação aplicada, alternância para código-fonte, cópia e download .md.",
+        "feature.scrollNav.title": "Botões de rolagem",
+        "feature.scrollNav.desc": "Exibe botões flutuantes para ir ao topo ou ao fim ao ler /plan, documentos Markdown e arquivos de texto ou código.",
+        "feature.scrollNav.mode.off": "Desativado",
+        "feature.scrollNav.mode.auto": "Ao rolar",
+        "feature.scrollNav.mode.always": "Sempre",
+        "feature.scrollNav.state.off": "Botões de rolagem desativados.",
+        "feature.scrollNav.state.auto": "Botões de rolagem configurados para aparecer ao rolar.",
+        "feature.scrollNav.state.always": "Botões de rolagem configurados para aparecer sempre.",
+        "state.on": "{name} ativado.",
+        "state.off": "{name} desativado."
+      };
+      var dictionaries = { ko, en, zh, ja, es, fr, de, ru, pt };
       var fill = (template, params) => String(template).replace(/\{(\w+)\}/g, (m, k) => params && k in params ? String(params[k]) : m);
       function createFallbackT() {
-        const dict = typeof document !== "undefined" && String(document.documentElement?.lang || "ko").startsWith("ko") ? ko : en;
+        const lang = typeof document !== "undefined" ? String(document.documentElement?.lang || "ko").trim().toLowerCase().split(/[-_]/)[0] : "ko";
+        const dict = dictionaries[lang] ?? en;
         return (key, params) => fill(dict[key] ?? key, params);
       }
       function wrapT(rawT) {
@@ -396,12 +558,18 @@ window.__ModuleLoader__.load({
         STYLE_ID: () => STYLE_ID,
         TIP_ID: () => TIP_ID,
         cardContent: () => cardContent,
-        dictionaries: () => dictionaries,
+        de: () => de2,
+        dictionaries: () => dictionaries2,
         en: () => en2,
+        es: () => es2,
+        fr: () => fr2,
         install: () => install,
+        ja: () => ja2,
         ko: () => ko2,
         pairFootnotes: () => pairFootnotes,
         placeCard: () => placeCard,
+        pt: () => pt2,
+        ru: () => ru2,
         zh: () => zh2
       });
       var NS = "footnote-hover";
@@ -440,6 +608,49 @@ window.__ModuleLoader__.load({
         backTo: "返回正文第 {k} 处",
         backToOnly: "返回正文"
       };
+      var ja2 = {
+        label: "脚注 {n}",
+        goTo: "脚注へ移動",
+        backToText: "本文へ",
+        backTo: "本文の {k} 番目に戻る",
+        backToOnly: "本文に戻る"
+      };
+      var es2 = {
+        label: "Nota al pie {n}",
+        goTo: "Ir a la nota al pie",
+        backToText: "Volver al texto",
+        backTo: "Volver a la referencia {k}",
+        backToOnly: "Volver a la referencia"
+      };
+      var fr2 = {
+        label: "Note de bas de page {n}",
+        goTo: "Aller à la note",
+        backToText: "Retour au texte",
+        backTo: "Retour à la référence {k}",
+        backToOnly: "Retour à la référence"
+      };
+      var de2 = {
+        label: "Fußnote {n}",
+        goTo: "Zur Fußnote",
+        backToText: "Zurück zum Text",
+        backTo: "Zurück zu Verweis {k}",
+        backToOnly: "Zurück zum Verweis"
+      };
+      var ru2 = {
+        label: "Сноска {n}",
+        goTo: "Перейти к сноске",
+        backToText: "К тексту",
+        backTo: "Вернуться к ссылке {k}",
+        backToOnly: "Вернуться к ссылке"
+      };
+      var pt2 = {
+        label: "Nota de rodapé {n}",
+        goTo: "Ir para a nota de rodapé",
+        backToText: "Voltar ao texto",
+        backTo: "Voltar à referência {k}",
+        backToOnly: "Voltar à referência"
+      };
+      var dictionaries2 = { en: en2, ko: ko2, zh: zh2, ja: ja2, es: es2, fr: fr2, de: de2, ru: ru2, pt: pt2 };
       var fill2 = (template, params) => template.replace(/\{(\w+)\}/g, (m, name) => params && name in params ? String(params[name]) : m);
       var fallbackT = (key, params) => fill2(en2[key] ?? key, params);
       var ICON_BACK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>';
@@ -1064,21 +1275,26 @@ window.__ModuleLoader__.load({
           style.remove();
         };
       }
-      var dictionaries = { en: en2, ko: ko2, zh: zh2 };
       
       // src/path-links.js
       var path_links_exports = {};
       __export(path_links_exports, {
         NS: () => NS2,
         SERVICES: () => SERVICES,
+        de: () => de3,
         depsFrom: () => depsFrom,
-        dictionaries: () => dictionaries2,
+        dictionaries: () => dictionaries3,
         en: () => en3,
+        es: () => es3,
         fileAddress: () => fileAddress,
+        fr: () => fr3,
         install: () => install2,
+        ja: () => ja3,
         ko: () => ko3,
         pathCandidate: () => pathCandidate,
+        pt: () => pt3,
         realDirectory: () => realDirectory,
+        ru: () => ru3,
         zh: () => zh3
       });
       var NS2 = "path-links";
@@ -1118,6 +1334,55 @@ window.__ModuleLoader__.load({
         openFolder: "在文件管理器中打开文件夹",
         failed: "无法打开：{path}"
       };
+      var ja3 = {
+        open: "このファイルを開く",
+        revealFinder: "Finder で表示",
+        openFolderFinder: "Finder でフォルダを開く",
+        reveal: "ファイルマネージャーで表示",
+        openFolder: "ファイルマネージャーでフォルダを開く",
+        failed: "開けませんでした: {path}"
+      };
+      var es3 = {
+        open: "Abrir este archivo",
+        revealFinder: "Mostrar en Finder",
+        openFolderFinder: "Abrir carpeta en Finder",
+        reveal: "Mostrar en el gestor de archivos",
+        openFolder: "Abrir carpeta en el gestor de archivos",
+        failed: "No se pudo abrir: {path}"
+      };
+      var fr3 = {
+        open: "Ouvrir ce fichier",
+        revealFinder: "Afficher dans le Finder",
+        openFolderFinder: "Ouvrir le dossier dans le Finder",
+        reveal: "Afficher dans le gestionnaire de fichiers",
+        openFolder: "Ouvrir le dossier dans le gestionnaire de fichiers",
+        failed: "Impossible d’ouvrir : {path}"
+      };
+      var de3 = {
+        open: "Diese Datei öffnen",
+        revealFinder: "Im Finder anzeigen",
+        openFolderFinder: "Ordner im Finder öffnen",
+        reveal: "Im Dateimanager anzeigen",
+        openFolder: "Ordner im Dateimanager öffnen",
+        failed: "Konnte nicht geöffnet werden: {path}"
+      };
+      var ru3 = {
+        open: "Открыть этот файл",
+        revealFinder: "Показать в Finder",
+        openFolderFinder: "Открыть папку в Finder",
+        reveal: "Показать в файловом менеджере",
+        openFolder: "Открыть папку в файловом менеджере",
+        failed: "Не удалось открыть: {path}"
+      };
+      var pt3 = {
+        open: "Abrir este arquivo",
+        revealFinder: "Mostrar no Finder",
+        openFolderFinder: "Abrir pasta no Finder",
+        reveal: "Mostrar no gerenciador de arquivos",
+        openFolder: "Abrir pasta no gerenciador de arquivos",
+        failed: "Não foi possível abrir: {path}"
+      };
+      var dictionaries3 = { en: en3, ko: ko3, zh: zh3, ja: ja3, es: es3, fr: fr3, de: de3, ru: ru3, pt: pt3 };
       var fill3 = (template, params) => template.replace(/\{(\w+)\}/g, (m, name) => params && name in params ? String(params[name]) : m);
       var fallbackT2 = (key, params) => fill3(en3[key] ?? key, params);
       var ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="m21 3-9 9"/><path d="M15 3h6v6"/></svg>';
@@ -1415,7 +1680,6 @@ window.__ModuleLoader__.load({
           }
         };
       }
-      var dictionaries2 = { en: en3, ko: ko3, zh: zh3 };
       
       // src/doc-export.js
       var doc_export_exports = {};
@@ -1426,15 +1690,21 @@ window.__ModuleLoader__.load({
         NS: () => NS3,
         STYLE_ID: () => STYLE_ID3,
         copyText: () => copyText,
-        dictionaries: () => dictionaries3,
+        de: () => de4,
+        dictionaries: () => dictionaries4,
         domToMarkdown: () => domToMarkdown,
         downloadData: () => downloadData,
         downloadText: () => downloadText,
         en: () => en4,
+        es: () => es4,
         filenameFromDocument: () => filenameFromDocument,
         findDocumentContainers: () => findDocumentContainers,
+        fr: () => fr4,
         install: () => install3,
+        ja: () => ja4,
         ko: () => ko4,
+        pt: () => pt4,
+        ru: () => ru4,
         zh: () => zh4
       });
       var NS3 = "dsh-doc-export";
@@ -1482,11 +1752,123 @@ window.__ModuleLoader__.load({
         downloadedStatus: "Saved {name}.",
         downloadFailedStatus: "Could not save document."
       };
-      var zh4 = en4;
+      var zh4 = {
+        copy: "全部复制",
+        copied: "已复制",
+        copyFailed: "复制失败",
+        copyLabel: "复制完整 Markdown 文档",
+        copyTitle: "以 Markdown 格式复制整篇文档",
+        copiedStatus: "已将整篇文档复制为 Markdown。",
+        copyFailedStatus: "未能复制文档。",
+        download: "下载",
+        downloaded: "已保存",
+        downloadFailed: "保存失败",
+        downloadLabel: "下载 Markdown 文件",
+        downloadTitle: "保存为 .md 文件",
+        downloadedStatus: "已保存 {name}。",
+        downloadFailedStatus: "未能保存文档。"
+      };
+      var ja4 = {
+        copy: "すべてコピー",
+        copied: "コピー済み",
+        copyFailed: "コピー失敗",
+        copyLabel: "Markdown ドキュメントをすべてコピー",
+        copyTitle: "ドキュメント全体を Markdown としてコピーします",
+        copiedStatus: "ドキュメント全体を Markdown としてコピーしました。",
+        copyFailedStatus: "ドキュメントをコピーできませんでした。",
+        download: "ダウンロード",
+        downloaded: "保存済み",
+        downloadFailed: "保存失敗",
+        downloadLabel: "Markdown ファイルをダウンロード",
+        downloadTitle: ".md ファイルとして保存します",
+        downloadedStatus: "{name} を保存しました。",
+        downloadFailedStatus: "ドキュメントを保存できませんでした。"
+      };
+      var es4 = {
+        copy: "Copiar todo",
+        copied: "Copiado",
+        copyFailed: "Error",
+        copyLabel: "Copiar el documento Markdown completo",
+        copyTitle: "Copiar todo el documento en Markdown",
+        copiedStatus: "Documento Markdown completo copiado.",
+        copyFailedStatus: "No se pudo copiar el documento.",
+        download: "Descargar",
+        downloaded: "Guardado",
+        downloadFailed: "Error",
+        downloadLabel: "Descargar archivo Markdown",
+        downloadTitle: "Guardar como archivo .md",
+        downloadedStatus: "Se guardó {name}.",
+        downloadFailedStatus: "No se pudo guardar el documento."
+      };
+      var fr4 = {
+        copy: "Tout copier",
+        copied: "Copié",
+        copyFailed: "Échec",
+        copyLabel: "Copier tout le document Markdown",
+        copyTitle: "Copier l’intégralité du document en Markdown",
+        copiedStatus: "Document Markdown complet copié.",
+        copyFailedStatus: "Impossible de copier le document.",
+        download: "Télécharger",
+        downloaded: "Enregistré",
+        downloadFailed: "Échec",
+        downloadLabel: "Télécharger le fichier Markdown",
+        downloadTitle: "Enregistrer en fichier .md",
+        downloadedStatus: "{name} enregistré.",
+        downloadFailedStatus: "Impossible d’enregistrer le document."
+      };
+      var de4 = {
+        copy: "Alles kopieren",
+        copied: "Kopiert",
+        copyFailed: "Fehlgeschlagen",
+        copyLabel: "Gesamtes Markdown-Dokument kopieren",
+        copyTitle: "Gesamtes Dokument als Markdown kopieren",
+        copiedStatus: "Gesamtes Markdown-Dokument kopiert.",
+        copyFailedStatus: "Dokument konnte nicht kopiert werden.",
+        download: "Herunterladen",
+        downloaded: "Gespeichert",
+        downloadFailed: "Fehlgeschlagen",
+        downloadLabel: "Markdown-Datei herunterladen",
+        downloadTitle: "Als .md-Datei speichern",
+        downloadedStatus: "{name} gespeichert.",
+        downloadFailedStatus: "Dokument konnte nicht gespeichert werden."
+      };
+      var ru4 = {
+        copy: "Копировать всё",
+        copied: "Скопировано",
+        copyFailed: "Ошибка",
+        copyLabel: "Копировать весь документ Markdown",
+        copyTitle: "Скопировать весь документ как Markdown",
+        copiedStatus: "Весь документ скопирован как Markdown.",
+        copyFailedStatus: "Не удалось скопировать документ.",
+        download: "Скачать",
+        downloaded: "Сохранено",
+        downloadFailed: "Ошибка",
+        downloadLabel: "Скачать файл Markdown",
+        downloadTitle: "Сохранить как файл .md",
+        downloadedStatus: "Файл {name} сохранён.",
+        downloadFailedStatus: "Не удалось сохранить документ."
+      };
+      var pt4 = {
+        copy: "Copiar tudo",
+        copied: "Copiado",
+        copyFailed: "Falhou",
+        copyLabel: "Copiar todo o documento Markdown",
+        copyTitle: "Copiar o documento inteiro como Markdown",
+        copiedStatus: "Documento Markdown completo copiado.",
+        copyFailedStatus: "Não foi possível copiar o documento.",
+        download: "Baixar",
+        downloaded: "Salvo",
+        downloadFailed: "Falhou",
+        downloadLabel: "Baixar arquivo Markdown",
+        downloadTitle: "Salvar como arquivo .md",
+        downloadedStatus: "{name} salvo.",
+        downloadFailedStatus: "Não foi possível salvar o documento."
+      };
+      var dictionaries4 = { en: en4, ko: ko4, zh: zh4, ja: ja4, es: es4, fr: fr4, de: de4, ru: ru4, pt: pt4 };
       var fill4 = (template, params) => String(template).replace(/\{(\w+)\}/g, (m, k) => params && k in params ? String(params[k]) : m);
       function createFallbackT2(doc) {
-        const isKo = String(doc?.documentElement?.lang || "ko").startsWith("ko");
-        const dict = isKo ? ko4 : en4;
+        const lang = String(doc?.documentElement?.lang || "ko").trim().toLowerCase().split(/[-_]/)[0];
+        const dict = dictionaries4[lang] ?? en4;
         return (key, params) => fill4(dict[key] ?? en4[key] ?? key, params);
       }
       function wrapT2(rawT, doc) {
@@ -1975,7 +2357,247 @@ window.__ModuleLoader__.load({
           style.remove();
         };
       }
-      var dictionaries3 = { en: en4, ko: ko4, zh: zh4 };
+      
+      // src/path-copy.js
+      var path_copy_exports = {};
+      __export(path_copy_exports, {
+        COPIED_ATTR: () => COPIED_ATTR,
+        CSS: () => CSS4,
+        MARK_ATTR: () => MARK_ATTR2,
+        NS: () => NS4,
+        PATH_SELECTOR: () => PATH_SELECTOR,
+        de: () => de5,
+        dictionaries: () => dictionaries5,
+        en: () => en5,
+        es: () => es5,
+        fr: () => fr5,
+        install: () => install4,
+        ja: () => ja5,
+        ko: () => ko5,
+        pathOf: () => pathOf,
+        placeTip: () => placeTip,
+        pt: () => pt5,
+        ru: () => ru5,
+        zh: () => zh5
+      });
+      var NS4 = "dsh-path-copy";
+      var MARK_ATTR2 = "data-dsh-path-copy";
+      var COPIED_ATTR = "data-dsh-path-copied";
+      var PATH_SELECTOR = "[data-textpreview-path], [data-files-path]";
+      var STYLE_ID4 = "dsh-path-copy-style";
+      var LIVE_ID3 = "dsh-path-copy-live";
+      var TIP_ID2 = "dsh-path-copy-tip";
+      var FEEDBACK_MS2 = 1400;
+      var EDGE2 = 8;
+      var ko5 = {
+        hint: "누르면 전체 경로를 복사해요",
+        copied: "경로를 복사했어요",
+        failed: "경로를 복사하지 못했어요"
+      };
+      var en5 = {
+        hint: "Click to copy the full path",
+        copied: "Path copied",
+        failed: "Could not copy the path"
+      };
+      var zh5 = {
+        hint: "点击复制完整路径",
+        copied: "已复制路径",
+        failed: "未能复制路径"
+      };
+      var ja5 = {
+        hint: "クリックでフルパスをコピー",
+        copied: "パスをコピーしました",
+        failed: "パスをコピーできませんでした"
+      };
+      var es5 = {
+        hint: "Haz clic para copiar la ruta completa",
+        copied: "Ruta copiada",
+        failed: "No se pudo copiar la ruta"
+      };
+      var fr5 = {
+        hint: "Cliquez pour copier le chemin complet",
+        copied: "Chemin copié",
+        failed: "Impossible de copier le chemin"
+      };
+      var de5 = {
+        hint: "Klicken, um den vollständigen Pfad zu kopieren",
+        copied: "Pfad kopiert",
+        failed: "Pfad konnte nicht kopiert werden"
+      };
+      var ru5 = {
+        hint: "Нажмите, чтобы скопировать полный путь",
+        copied: "Путь скопирован",
+        failed: "Не удалось скопировать путь"
+      };
+      var pt5 = {
+        hint: "Clique para copiar o caminho completo",
+        copied: "Caminho copiado",
+        failed: "Não foi possível copiar o caminho"
+      };
+      var dictionaries5 = { en: en5, ko: ko5, zh: zh5, ja: ja5, es: es5, fr: fr5, de: de5, ru: ru5, pt: pt5 };
+      function wrapT3(rawT, doc) {
+        const lang = String(doc?.documentElement?.lang || "ko").trim().toLowerCase().split(/[-_]/)[0];
+        const dict = dictionaries5[lang] ?? en5;
+        return (key) => {
+          let value;
+          try {
+            value = typeof rawT === "function" ? rawT(key) : void 0;
+          } catch {
+            value = void 0;
+          }
+          if (typeof value === "string" && value !== "" && value !== key && !value.endsWith(`.${key}`)) return value;
+          return dict[key] ?? en5[key] ?? key;
+        };
+      }
+      var CSS4 = `
+      [${MARK_ATTR2}]{cursor:pointer;box-sizing:border-box;min-height:28px;align-items:center;border-radius:4px;transition:background-color .12s ease,box-shadow .12s ease}
+      @media (pointer:coarse){[${MARK_ATTR2}]{min-height:44px}}
+      [${MARK_ATTR2}]:hover,[${MARK_ATTR2}][${COPIED_ATTR}]{background:var(--dsw-alias-interactive-bg-hover,rgba(38,49,72,.08));box-shadow:0 0 0 3px var(--dsw-alias-interactive-bg-hover,rgba(38,49,72,.08))}
+      [${MARK_ATTR2}]:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#3d7be0);outline-offset:2px}
+      #${TIP_ID2}{position:fixed;z-index:2147483000;box-sizing:border-box;max-width:calc(100vw - ${EDGE2 * 2}px);padding:4px 8px;border-radius:6px;background:var(--dsw-alias-label-primary,#1f2329);color:var(--dsw-alias-bg-layer-1,#fff);font:12px/18px var(--dsw-font-family,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif);white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-2px);transition:opacity .12s ease,transform .12s ease}
+      #${TIP_ID2}[data-show]{opacity:1;transform:none}
+      #${LIVE_ID3}{position:fixed;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+      @media (prefers-reduced-motion:reduce){[${MARK_ATTR2}],#${TIP_ID2}{transition:none}}
+      `;
+      function pathOf(el) {
+        const title = el?.getAttribute?.("title");
+        if (title && title.trim()) return title;
+        return String(el?.textContent ?? "").trim();
+      }
+      function hasSelectionIn(win, el) {
+        const sel = win.getSelection?.();
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0) return false;
+        const node = sel.getRangeAt(0).commonAncestorContainer;
+        return !!node && (node === el || el.contains(node));
+      }
+      function placeTip(anchorRect, tipSize, viewport) {
+        const maxLeft = Math.max(EDGE2, viewport.width - EDGE2 - tipSize.width);
+        const left = Math.min(maxLeft, Math.max(EDGE2, anchorRect.left + anchorRect.width / 2 - tipSize.width / 2));
+        let top = anchorRect.bottom + 6;
+        if (top + tipSize.height > viewport.height - EDGE2) top = Math.max(EDGE2, anchorRect.top - 6 - tipSize.height);
+        return { left: Math.round(left), top: Math.round(top) };
+      }
+      function visibleTextRect(el) {
+        const box = el.getBoundingClientRect();
+        const inner = el.firstElementChild?.getBoundingClientRect?.();
+        if (!inner || inner.width === 0) return box;
+        const left = Math.max(box.left, inner.left);
+        const right = Math.min(box.right, inner.right);
+        return { left, right, width: Math.max(0, right - left), top: box.top, bottom: box.bottom, height: box.height };
+      }
+      function install4(win, i18n = {}) {
+        const doc = win?.document;
+        if (!doc?.body || typeof doc.addEventListener !== "function") return () => {
+        };
+        const t = wrapT3(i18n.t, doc);
+        const style = doc.createElement("style");
+        style.id = STYLE_ID4;
+        style.textContent = CSS4;
+        doc.head.appendChild(style);
+        const live = doc.createElement("div");
+        live.id = LIVE_ID3;
+        live.setAttribute("role", "status");
+        live.setAttribute("aria-live", "polite");
+        doc.body.appendChild(live);
+        const tip = doc.createElement("div");
+        tip.id = TIP_ID2;
+        tip.setAttribute("aria-hidden", "true");
+        doc.body.appendChild(tip);
+        const marked = /* @__PURE__ */ new Map();
+        function mark(el) {
+          if (el.hasAttribute(MARK_ATTR2)) return;
+          const added = ["aria-description"];
+          el.setAttribute(MARK_ATTR2, "");
+          if (!el.hasAttribute("tabindex")) {
+            el.setAttribute("tabindex", "0");
+            added.push("tabindex");
+          }
+          if (!el.hasAttribute("role")) {
+            el.setAttribute("role", "button");
+            added.push("role");
+          }
+          el.setAttribute("aria-description", t("hint"));
+          marked.set(el, added);
+        }
+        function scan() {
+          for (const el of Array.from(doc.querySelectorAll(PATH_SELECTOR))) mark(el);
+        }
+        function relabel() {
+          for (const el of marked.keys()) {
+            if (el.isConnected) el.setAttribute("aria-description", t("hint"));
+            else marked.delete(el);
+          }
+        }
+        let hideTimer = 0;
+        let copiedEl = null;
+        function feedback(el, message) {
+          win.clearTimeout(hideTimer);
+          copiedEl?.removeAttribute(COPIED_ATTR);
+          copiedEl = el;
+          el.setAttribute(COPIED_ATTR, "");
+          tip.textContent = message;
+          tip.removeAttribute("data-show");
+          const size = { width: tip.offsetWidth, height: tip.offsetHeight };
+          const pos = placeTip(visibleTextRect(el), size, { width: win.innerWidth, height: win.innerHeight });
+          tip.style.left = `${pos.left}px`;
+          tip.style.top = `${pos.top}px`;
+          tip.setAttribute("data-show", "");
+          live.textContent = "";
+          win.setTimeout(() => {
+            live.textContent = message;
+          }, 20);
+          hideTimer = win.setTimeout(() => {
+            tip.removeAttribute("data-show");
+            el.removeAttribute(COPIED_ATTR);
+            if (copiedEl === el) copiedEl = null;
+          }, FEEDBACK_MS2);
+        }
+        async function copyFrom(el) {
+          const path = pathOf(el);
+          if (!path) return;
+          const ok = await copyText(path, win);
+          feedback(el, t(ok ? "copied" : "failed"));
+        }
+        const target = (event) => {
+          const el = event.target?.closest?.(PATH_SELECTOR);
+          return el && el.hasAttribute(MARK_ATTR2) ? el : null;
+        };
+        function onClick(event) {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const el = target(event);
+          if (!el || hasSelectionIn(win, el)) return;
+          void copyFrom(el);
+        }
+        function onKeyDown(event) {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          const el = target(event);
+          if (!el || event.target !== el) return;
+          event.preventDefault();
+          void copyFrom(el);
+        }
+        scan();
+        const observer = typeof win.MutationObserver === "function" ? new win.MutationObserver(scan) : null;
+        observer?.observe(doc.body, { childList: true, subtree: true });
+        const offLocale = typeof i18n.subscribe === "function" ? i18n.subscribe(relabel) : void 0;
+        doc.addEventListener("click", onClick);
+        doc.addEventListener("keydown", onKeyDown);
+        return () => {
+          observer?.disconnect();
+          if (typeof offLocale === "function") offLocale();
+          doc.removeEventListener("click", onClick);
+          doc.removeEventListener("keydown", onKeyDown);
+          win.clearTimeout(hideTimer);
+          for (const [el, added] of marked) {
+            el.removeAttribute(MARK_ATTR2);
+            el.removeAttribute(COPIED_ATTR);
+            for (const name of added) el.removeAttribute(name);
+          }
+          marked.clear();
+          style.remove();
+          live.remove();
+          tip.remove();
+        };
+      }
       
       // src/scroll-nav.js
       var scroll_nav_exports = {};
@@ -1986,22 +2608,28 @@ window.__ModuleLoader__.load({
         FAB_ATTR: () => FAB_ATTR,
         MOBILE_IDLE_HIDE_MS: () => MOBILE_IDLE_HIDE_MS,
         MOBILE_REVEAL_DISTANCE: () => MOBILE_REVEAL_DISTANCE,
-        NS: () => NS4,
+        NS: () => NS5,
         SCROLLABLE_THRESHOLD: () => SCROLLABLE_THRESHOLD,
-        STYLE_ID: () => STYLE_ID4,
+        STYLE_ID: () => STYLE_ID5,
         computeFabPlacement: () => computeFabPlacement,
         computeScrollNavState: () => computeScrollNavState,
-        dictionaries: () => dictionaries4,
-        en: () => en5,
+        de: () => de6,
+        dictionaries: () => dictionaries6,
+        en: () => en6,
+        es: () => es6,
         findDocumentRoots: () => findDocumentRoots,
         findScrollContainer: () => findScrollContainer,
-        install: () => install4,
-        ko: () => ko5,
-        zh: () => zh5
+        fr: () => fr6,
+        install: () => install5,
+        ja: () => ja6,
+        ko: () => ko6,
+        pt: () => pt6,
+        ru: () => ru6,
+        zh: () => zh6
       });
-      var NS4 = "dsh-scroll-nav";
+      var NS5 = "dsh-scroll-nav";
       var FAB_ATTR = "data-dsh-scroll-nav";
-      var STYLE_ID4 = "dsh-scroll-nav-style";
+      var STYLE_ID5 = "dsh-scroll-nav-style";
       var EDGE_THRESHOLD = 80;
       var SCROLLABLE_THRESHOLD = 160;
       var DESKTOP_IDLE_HIDE_MS = 2200;
@@ -2018,20 +2646,55 @@ window.__ModuleLoader__.load({
       var CODE_CONTENT = "[data-code-block-content]";
       var CODE_PREVIEW = "[data-code-preview]";
       var READING_VIEW = "[data-dshrd-view]";
-      var ko5 = {
+      var ko6 = {
         navLabel: "문서 이동",
         toTop: "맨 위로 이동",
         toBottom: "맨 아래로 이동"
       };
-      var en5 = {
+      var en6 = {
         navLabel: "Document navigation",
         toTop: "Scroll to top",
         toBottom: "Scroll to bottom"
       };
-      var zh5 = en5;
-      function wrapT3(rawT, doc) {
-        const isKo = String(doc?.documentElement?.lang || "ko").startsWith("ko");
-        const fallback = isKo ? ko5 : en5;
+      var zh6 = {
+        navLabel: "文档导航",
+        toTop: "回到顶部",
+        toBottom: "跳到底部"
+      };
+      var ja6 = {
+        navLabel: "ドキュメント移動",
+        toTop: "一番上へ移動",
+        toBottom: "一番下へ移動"
+      };
+      var es6 = {
+        navLabel: "Navegación del documento",
+        toTop: "Ir arriba",
+        toBottom: "Ir abajo"
+      };
+      var fr6 = {
+        navLabel: "Navigation dans le document",
+        toTop: "Aller en haut",
+        toBottom: "Aller en bas"
+      };
+      var de6 = {
+        navLabel: "Dokumentnavigation",
+        toTop: "Nach oben",
+        toBottom: "Nach unten"
+      };
+      var ru6 = {
+        navLabel: "Навигация по документу",
+        toTop: "Вверх",
+        toBottom: "Вниз"
+      };
+      var pt6 = {
+        navLabel: "Navegação do documento",
+        toTop: "Ir para o topo",
+        toBottom: "Ir para o fim"
+      };
+      var dictionaries6 = { en: en6, ko: ko6, zh: zh6, ja: ja6, es: es6, fr: fr6, de: de6, ru: ru6, pt: pt6 };
+      function wrapT4(rawT, doc) {
+        const lang = String(doc?.documentElement?.lang || "ko").trim().toLowerCase().split(/[-_]/)[0];
+        const fallback = dictionaries6[lang] ?? en6;
         return (key) => {
           let value;
           try {
@@ -2040,12 +2703,12 @@ window.__ModuleLoader__.load({
             value = void 0;
           }
           if (typeof value === "string" && value !== "" && value !== key && !value.endsWith(`.${key}`)) return value;
-          return fallback[key] ?? en5[key] ?? key;
+          return fallback[key] ?? en6[key] ?? key;
         };
       }
       var ICON_UP = '<svg class="dshsn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
       var ICON_DOWN2 = '<svg class="dshsn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
-      var CSS4 = `
+      var CSS5 = `
       [${FAB_ATTR}]{
         --dshsn-bg:rgba(255,255,255,.86);
         --dshsn-border:var(--dsw-alias-border-l1,rgba(15,23,42,.12));
@@ -2584,18 +3247,18 @@ window.__ModuleLoader__.load({
           }
         };
       }
-      function install4(win, i18n = {}, initialMode = "auto") {
+      function install5(win, i18n = {}, initialMode = "auto") {
         const doc = win?.document;
         if (!doc || !doc.head || !doc.body) {
           return { setMode() {
           }, dispose() {
           } };
         }
-        const t = wrapT3(i18n.t, doc);
+        const t = wrapT4(i18n.t, doc);
         let mode = initialMode === "always" ? "always" : "auto";
         const style = doc.createElement("style");
-        style.id = STYLE_ID4;
-        style.textContent = CSS4;
+        style.id = STYLE_ID5;
+        style.textContent = CSS5;
         doc.head.appendChild(style);
         const controllers = /* @__PURE__ */ new Map();
         let scanFrame = 0;
@@ -2659,31 +3322,36 @@ window.__ModuleLoader__.load({
           }
         };
       }
-      var dictionaries4 = { en: en5, ko: ko5, zh: zh5 };
       
       // src/file-actions.jsx
       var file_actions_exports = {};
       __export(file_actions_exports, {
         ACTION_SLOT: () => ACTION_SLOT,
-        CSS: () => CSS6,
-        NS: () => NS5,
+        CSS: () => CSS7,
+        NS: () => NS6,
         SERVICES: () => SERVICES2,
         VIEWERS: () => VIEWERS,
         VIEWER_KEYS: () => VIEWER_KEYS,
         baseNameOf: () => baseNameOf,
         createFileActions: () => createFileActions,
+        de: () => de7,
         decodeUtf8: () => decodeUtf8,
-        dictionaries: () => dictionaries5,
-        en: () => en6,
+        dictionaries: () => dictionaries7,
+        en: () => en7,
+        es: () => es7,
         extensionOf: () => extensionOf,
-        ko: () => ko6,
+        fr: () => fr7,
+        ja: () => ja7,
+        ko: () => ko7,
         loadFileBytes: () => loadFileBytes,
         loadFileText: () => loadFileText,
         mimeTypeOf: () => mimeTypeOf,
         parseSessionFile: () => parseSessionFile,
+        pt: () => pt7,
+        ru: () => ru7,
         saveFile: () => saveFile,
         supportsContent: () => supportsContent,
-        zh: () => zh6
+        zh: () => zh7
       });
       var import_react4 = __toESM(require("react"), 1);
       var import_react_dom = require("react-dom");
@@ -2692,7 +3360,7 @@ window.__ModuleLoader__.load({
       var reading_view_exports = {};
       __export(reading_view_exports, {
         ACTIVE_ATTR: () => ACTIVE_ATTR,
-        CSS: () => CSS5,
+        CSS: () => CSS6,
         READING: () => READING,
         ReadingView: () => ReadingView,
         VIEW_ATTR: () => VIEW_ATTR,
@@ -2988,7 +3656,7 @@ window.__ModuleLoader__.load({
         }
         return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dshrd-view dshrd-read", "data-dshrd-view": "formatted" }, /* @__PURE__ */ import_react3.default.createElement(MarkdownDocument, { code: text }));
       }
-      var CSS5 = `
+      var CSS6 = `
       ${PREVIEW_BODY}[${ACTIVE_ATTR}] [data-document-markdown],
       ${PREVIEW_BODY}[${ACTIVE_ATTR}] [data-textpreview-plain]{display:none !important}
       .dshrd-view{box-sizing:border-box;min-width:0;margin:0;color:var(--dsw-alias-label-primary,#1f2329)}
@@ -3011,7 +3679,7 @@ window.__ModuleLoader__.load({
       `;
       
       // src/file-actions.jsx
-      var NS5 = "dsh-file-actions";
+      var NS6 = "dsh-file-actions";
       var ACTION_SLOT = "sidebar.right.tab.document.action";
       var SERVICES2 = ["remote.workspaceFiles"];
       var VIEWER = "@deepseek-ai/dsh-client-ui-sidebar-documentpreview";
@@ -3024,7 +3692,7 @@ window.__ModuleLoader__.load({
       };
       var VIEWER_KEYS = Object.values(VIEWERS);
       var TEXT_BYTE_EXTENSIONS = /* @__PURE__ */ new Set(["csv", "tsv", "html", "htm"]);
-      var FEEDBACK_MS2 = 1800;
+      var FEEDBACK_MS3 = 1800;
       var FILE_ADDRESS_PREFIX = "dsh-resource://file/";
       var MIME_BY_EXTENSION = {
         txt: "text/plain",
@@ -3046,7 +3714,7 @@ window.__ModuleLoader__.load({
         yaml: "application/yaml",
         yml: "application/yaml"
       };
-      var ko6 = {
+      var ko7 = {
         group: "파일 도구",
         reading: "읽기 모드",
         readingOnTitle: "원문(Raw)으로 봐요",
@@ -3061,7 +3729,7 @@ window.__ModuleLoader__.load({
         downloadedStatus: "{name} 파일을 저장했어요.",
         downloadFailedStatus: "파일을 저장하지 못했어요."
       };
-      var en6 = {
+      var en7 = {
         group: "File tools",
         reading: "Reading view",
         readingOnTitle: "Show the raw source",
@@ -3076,12 +3744,116 @@ window.__ModuleLoader__.load({
         downloadedStatus: "Saved {name}.",
         downloadFailedStatus: "Could not save the file."
       };
-      var zh6 = en6;
-      var dictionaries5 = { ko: ko6, en: en6, zh: zh6 };
+      var zh7 = {
+        group: "文件工具",
+        reading: "阅读模式",
+        readingOnTitle: "查看原始源码",
+        readingOffTitle: "切换到排版阅读模式",
+        copy: "复制整个文件",
+        copyTitle: "复制全部文件内容",
+        download: "下载文件",
+        downloadTitle: "保存为 {name}",
+        copiedStatus: "已复制全部文件内容。",
+        copyFailedStatus: "未能复制文件。",
+        notTextStatus: "此文件不是纯文本，无法复制。",
+        downloadedStatus: "已保存 {name}。",
+        downloadFailedStatus: "未能保存文件。"
+      };
+      var ja7 = {
+        group: "ファイルツール",
+        reading: "リーダー表示",
+        readingOnTitle: "元のソース（Raw）を表示",
+        readingOffTitle: "整形済みリーダー表示に切り替え",
+        copy: "ファイル全体をコピー",
+        copyTitle: "ファイルの内容をすべてコピーします",
+        download: "ファイルをダウンロード",
+        downloadTitle: "{name} として保存",
+        copiedStatus: "ファイル全体をコピーしました。",
+        copyFailedStatus: "ファイルをコピーできませんでした。",
+        notTextStatus: "テキストファイルではないためコピーできません。",
+        downloadedStatus: "{name} を保存しました。",
+        downloadFailedStatus: "ファイルを保存できませんでした。"
+      };
+      var es7 = {
+        group: "Herramientas de archivo",
+        reading: "Vista de lectura",
+        readingOnTitle: "Ver código fuente sin formato",
+        readingOffTitle: "Ver con formato de lectura",
+        copy: "Copiar archivo completo",
+        copyTitle: "Copiar todo el contenido del archivo",
+        download: "Descargar archivo",
+        downloadTitle: "Guardar como {name}",
+        copiedStatus: "Contenido completo copiado.",
+        copyFailedStatus: "No se pudo copiar el archivo.",
+        notTextStatus: "Este archivo no es de texto y no se pudo copiar.",
+        downloadedStatus: "Se guardó {name}.",
+        downloadFailedStatus: "No se pudo guardar el archivo."
+      };
+      var fr7 = {
+        group: "Outils de fichier",
+        reading: "Mode lecture",
+        readingOnTitle: "Afficher la source brute",
+        readingOffTitle: "Afficher la vue mise en forme",
+        copy: "Copier tout le fichier",
+        copyTitle: "Copier tout le contenu du fichier",
+        download: "Télécharger le fichier",
+        downloadTitle: "Enregistrer sous {name}",
+        copiedStatus: "Tout le fichier a été copié.",
+        copyFailedStatus: "Impossible de copier le fichier.",
+        notTextStatus: "Ce fichier n’est pas du texte et ne peut pas être copié.",
+        downloadedStatus: "{name} enregistré.",
+        downloadFailedStatus: "Impossible d’enregistrer le fichier."
+      };
+      var de7 = {
+        group: "Datei-Werkzeuge",
+        reading: "Leseansicht",
+        readingOnTitle: "Rohtext anzeigen",
+        readingOffTitle: "Formatierte Leseansicht anzeigen",
+        copy: "Gesamte Datei kopieren",
+        copyTitle: "Gesamten Dateiinhalt kopieren",
+        download: "Datei herunterladen",
+        downloadTitle: "Speichern als {name}",
+        copiedStatus: "Gesamte Datei kopiert.",
+        copyFailedStatus: "Datei konnte nicht kopiert werden.",
+        notTextStatus: "Diese Datei ist keine Textdatei und konnte nicht kopiert werden.",
+        downloadedStatus: "{name} gespeichert.",
+        downloadFailedStatus: "Datei konnte nicht gespeichert werden."
+      };
+      var ru7 = {
+        group: "Инструменты файла",
+        reading: "Режим чтения",
+        readingOnTitle: "Показать исходный текст",
+        readingOffTitle: "Показать форматированный вид",
+        copy: "Копировать весь файл",
+        copyTitle: "Копировать всё содержимое файла",
+        download: "Скачать файл",
+        downloadTitle: "Сохранить как {name}",
+        copiedStatus: "Файл скопирован полностью.",
+        copyFailedStatus: "Не удалось скопировать файл.",
+        notTextStatus: "Файл не является текстовым, копирование недоступно.",
+        downloadedStatus: "Файл {name} сохранён.",
+        downloadFailedStatus: "Не удалось сохранить файл."
+      };
+      var pt7 = {
+        group: "Ferramentas de arquivo",
+        reading: "Modo de leitura",
+        readingOnTitle: "Mostrar fonte original",
+        readingOffTitle: "Mostrar visualização formatada",
+        copy: "Copiar arquivo inteiro",
+        copyTitle: "Copiar todo o conteúdo do arquivo",
+        download: "Baixar arquivo",
+        downloadTitle: "Salvar como {name}",
+        copiedStatus: "Arquivo inteiro copiado.",
+        copyFailedStatus: "Não foi possível copiar o arquivo.",
+        notTextStatus: "Este arquivo não é de texto e não pôde ser copiado.",
+        downloadedStatus: "{name} salvo.",
+        downloadFailedStatus: "Não foi possível salvar o arquivo."
+      };
+      var dictionaries7 = { ko: ko7, en: en7, zh: zh7, ja: ja7, es: es7, fr: fr7, de: de7, ru: ru7, pt: pt7 };
       var fill5 = (template, params) => String(template).replace(/\{(\w+)\}/g, (m, k) => params && k in params ? String(params[k]) : m);
-      function wrapT4(rawT, doc) {
-        const isKo = String(doc?.documentElement?.lang || "ko").startsWith("ko");
-        const fallback = isKo ? ko6 : en6;
+      function wrapT5(rawT, doc) {
+        const lang = String(doc?.documentElement?.lang || "ko").trim().toLowerCase().split(/[-_]/)[0];
+        const fallback = dictionaries7[lang] ?? en7;
         return (key, params) => {
           let value;
           try {
@@ -3090,7 +3862,7 @@ window.__ModuleLoader__.load({
             value = void 0;
           }
           if (typeof value === "string" && value !== "" && value !== key && !value.endsWith(`.${key}`)) return fill5(value, params);
-          return fill5(fallback[key] ?? en6[key] ?? key, params);
+          return fill5(fallback[key] ?? en7[key] ?? key, params);
         };
       }
       function parseSessionFile(address) {
@@ -3160,7 +3932,7 @@ window.__ModuleLoader__.load({
         const data = bytes ?? String(content?.text ?? "");
         return { name, ok: downloadData(data, name, mimeTypeOf(name), win) };
       }
-      var CSS6 = `
+      var CSS7 = `
       .dshfa-group{position:relative;display:inline-flex;flex:none;align-items:center;gap:4px}
       .dshfa-btn{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:28px;height:28px;margin:0;padding:6px;border:none;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-secondary,#5a6270);line-height:1;cursor:pointer}
       .dshfa-btn svg{display:block;flex:none;width:15px;height:15px;pointer-events:none}
@@ -3227,7 +3999,7 @@ window.__ModuleLoader__.load({
           }, [body, overlayOn]);
           const file = parseSessionFile(tab?.contentId);
           if (!file || !supportsContent(content, file.path)) return null;
-          const t = wrapT4(rawT, win.document);
+          const t = wrapT5(rawT, win.document);
           const name = baseNameOf(file.path);
           const announce = (message) => {
             setStatus("");
@@ -3237,7 +4009,7 @@ window.__ModuleLoader__.load({
           const flash = (key, setState, state) => {
             setState(state);
             if (timers.current[key]) win.clearTimeout(timers.current[key]);
-            timers.current[key] = state === "busy" ? 0 : win.setTimeout(() => setState("idle"), FEEDBACK_MS2);
+            timers.current[key] = state === "busy" ? 0 : win.setTimeout(() => setState("idle"), FEEDBACK_MS3);
           };
           const onCopy = async (event) => {
             event.preventDefault();
@@ -3732,7 +4504,7 @@ window.__ModuleLoader__.load({
       }
       
       // src/mermaid/labels.js
-      var NS6 = "dsh-mermaid";
+      var NS7 = "dsh-mermaid";
       var KIND_KO = {
         flowchart: "순서도",
         sequence: "시퀀스 다이어그램",
@@ -3790,7 +4562,7 @@ window.__ModuleLoader__.load({
         diagram: "Diagram"
       };
       var prefixed = (prefix, map) => Object.fromEntries(Object.entries(map).map(([k, v]) => [`${prefix}.${k}`, v]));
-      var ko7 = {
+      var ko8 = {
         ...prefixed("kind", KIND_KO),
         "view.group": "보기 방식",
         "view.diagram": "그림",
@@ -3826,7 +4598,7 @@ window.__ModuleLoader__.load({
         "viewer.close": "닫기",
         "viewer.help": "드래그·화살표로 이동, Ctrl+휠·+/− 키로 확대·축소, 0은 화면에 맞추기, Esc는 닫기"
       };
-      var en7 = {
+      var en8 = {
         ...prefixed("kind", KIND_EN),
         "view.group": "View",
         "view.diagram": "Diagram",
@@ -3862,8 +4634,459 @@ window.__ModuleLoader__.load({
         "viewer.close": "Close",
         "viewer.help": "Drag or use arrow keys to move, Ctrl+wheel or +/− to zoom, 0 to fit, Esc to close"
       };
+      var KIND_ZH = {
+        flowchart: "流程图",
+        sequence: "时序图",
+        class: "类图",
+        state: "状态图",
+        er: "ER 图",
+        gantt: "甘特图",
+        pie: "饼图",
+        mindmap: "思维导图",
+        timeline: "时间线",
+        journey: "用户旅程图",
+        git: "Git 分支图",
+        quadrant: "象限图",
+        xy: "XY 图表",
+        sankey: "桑基图",
+        requirement: "需求图",
+        c4: "C4 图",
+        block: "框图",
+        packet: "数据包图",
+        architecture: "架构图",
+        kanban: "看板",
+        radar: "雷达图",
+        treemap: "树状图",
+        venn: "韦恩图",
+        usecase: "用例图",
+        zenuml: "ZenUML 时序图",
+        diagram: "图表"
+      };
+      var KIND_JA = {
+        flowchart: "フローチャート",
+        sequence: "シーケンス図",
+        class: "クラス図",
+        state: "状態遷移図",
+        er: "ER 図",
+        gantt: "ガントチャート",
+        pie: "円グラフ",
+        mindmap: "マインドマップ",
+        timeline: "タイムライン",
+        journey: "ユーザージャーニー",
+        git: "Git グラフ",
+        quadrant: "四象限チャート",
+        xy: "XY チャート",
+        sankey: "サンキーダイアグラム",
+        requirement: "要件図",
+        c4: "C4 図",
+        block: "ブロック図",
+        packet: "パケット図",
+        architecture: "アーキテクチャ図",
+        kanban: "カンバン",
+        radar: "レーダーチャート",
+        treemap: "ツリーマップ",
+        venn: "ベン図",
+        usecase: "ユースケース図",
+        zenuml: "ZenUML シーケンス",
+        diagram: "図"
+      };
+      var KIND_ES = {
+        flowchart: "Diagrama de flujo",
+        sequence: "Diagrama de secuencia",
+        class: "Diagrama de clases",
+        state: "Diagrama de estado",
+        er: "Diagrama ER",
+        gantt: "Diagrama de Gantt",
+        pie: "Gráfico circular",
+        mindmap: "Mapa mental",
+        timeline: "Línea de tiempo",
+        journey: "Recorrido de usuario",
+        git: "Gráfico Git",
+        quadrant: "Gráfico de cuadrantes",
+        xy: "Gráfico XY",
+        sankey: "Diagrama de Sankey",
+        requirement: "Diagrama de requisitos",
+        c4: "Diagrama C4",
+        block: "Diagrama de bloques",
+        packet: "Diagrama de paquetes",
+        architecture: "Diagrama de arquitectura",
+        kanban: "Kanban",
+        radar: "Gráfico radial",
+        treemap: "Mapa de árbol",
+        venn: "Diagrama de Venn",
+        usecase: "Diagrama de casos de uso",
+        zenuml: "Secuencia ZenUML",
+        diagram: "Diagrama"
+      };
+      var KIND_FR = {
+        flowchart: "Organigramme",
+        sequence: "Diagramme de séquence",
+        class: "Diagramme de classes",
+        state: "Diagramme d’état",
+        er: "Diagramme ER",
+        gantt: "Diagramme de Gantt",
+        pie: "Graphique circulaire",
+        mindmap: "Carte mentale",
+        timeline: "Chronologie",
+        journey: "Parcours utilisateur",
+        git: "Graphe Git",
+        quadrant: "Graphique quadrant",
+        xy: "Graphique XY",
+        sankey: "Diagramme de Sankey",
+        requirement: "Diagramme d’exigences",
+        c4: "Diagramme C4",
+        block: "Diagramme en blocs",
+        packet: "Diagramme de paquets",
+        architecture: "Diagramme d’architecture",
+        kanban: "Kanban",
+        radar: "Graphique radar",
+        treemap: "Treemap",
+        venn: "Diagramme de Venn",
+        usecase: "Diagramme de cas d’utilisation",
+        zenuml: "Séquence ZenUML",
+        diagram: "Diagramme"
+      };
+      var KIND_DE = {
+        flowchart: "Flussdiagramm",
+        sequence: "Sequenzdiagramm",
+        class: "Klassendiagramm",
+        state: "Zustandsdiagramm",
+        er: "ER-Diagramm",
+        gantt: "Gantt-Diagramm",
+        pie: "Kreisdiagramm",
+        mindmap: "Mindmap",
+        timeline: "Zeitleiste",
+        journey: "User Journey",
+        git: "Git-Graph",
+        quadrant: "Quadrantendiagramm",
+        xy: "XY-Diagramm",
+        sankey: "Sankey-Diagramm",
+        requirement: "Anforderungsdiagramm",
+        c4: "C4-Diagramm",
+        block: "Blockdiagramm",
+        packet: "Paketdiagramm",
+        architecture: "Architekturdiagramm",
+        kanban: "Kanban",
+        radar: "Netzdiagramm",
+        treemap: "Treemap",
+        venn: "Venn-Diagramm",
+        usecase: "Anwendungsfalldiagramm",
+        zenuml: "ZenUML-Sequenz",
+        diagram: "Diagramm"
+      };
+      var KIND_RU = {
+        flowchart: "Блок-схема",
+        sequence: "Диаграмма последовательности",
+        class: "Диаграмма классов",
+        state: "Диаграмма состояний",
+        er: "ER-диаграмма",
+        gantt: "Диаграмма Ганта",
+        pie: "Круговая диаграмма",
+        mindmap: "Интеллект-карта",
+        timeline: "Временная шкала",
+        journey: "Путь пользователя",
+        git: "Граф Git",
+        quadrant: "Квадрантная диаграмма",
+        xy: "XY-диаграмма",
+        sankey: "Диаграмма Сэнки",
+        requirement: "Диаграмма требований",
+        c4: "Диаграмма C4",
+        block: "Блочная диаграмма",
+        packet: "Диаграмма пакетов",
+        architecture: "Диаграмма архитектуры",
+        kanban: "Канбан",
+        radar: "Лепестковая диаграмма",
+        treemap: "Древовидная карта",
+        venn: "Диаграмма Венна",
+        usecase: "Диаграмма вариантов использования",
+        zenuml: "Последовательность ZenUML",
+        diagram: "Диаграмма"
+      };
+      var KIND_PT = {
+        flowchart: "Fluxograma",
+        sequence: "Diagrama de sequência",
+        class: "Diagrama de classes",
+        state: "Diagrama de estado",
+        er: "Diagrama ER",
+        gantt: "Gráfico de Gantt",
+        pie: "Gráfico de pizza",
+        mindmap: "Mapa mental",
+        timeline: "Linha do tempo",
+        journey: "Jornada do usuário",
+        git: "Grafo Git",
+        quadrant: "Gráfico de quadrantes",
+        xy: "Gráfico XY",
+        sankey: "Diagrama de Sankey",
+        requirement: "Diagrama de requisitos",
+        c4: "Diagrama C4",
+        block: "Diagrama de blocos",
+        packet: "Diagrama de pacotes",
+        architecture: "Diagrama de arquitetura",
+        kanban: "Kanban",
+        radar: "Gráfico de radar",
+        treemap: "Treemap",
+        venn: "Diagrama de Venn",
+        usecase: "Diagrama de casos de uso",
+        zenuml: "Sequência ZenUML",
+        diagram: "Diagrama"
+      };
+      var zh8 = {
+        ...prefixed("kind", KIND_ZH),
+        "view.group": "视图模式",
+        "view.diagram": "图表",
+        "view.code": "代码",
+        "action.copy": "复制代码",
+        "action.copied": "已复制",
+        "action.copyFailed": "未能复制",
+        "action.save": "保存",
+        "action.saveMenu": "保存与导出",
+        "action.copyImage": "复制为图片 (PNG)",
+        "action.imageCopied": "已复制图片",
+        "action.saveSvg": "保存为 SVG",
+        "action.savePng": "保存为 PNG",
+        "action.saveSource": "保存 Mermaid 源码 (.mmd)",
+        "action.saved": "已保存 {name}",
+        "action.saveFailed": "未能保存",
+        "action.expand": "全屏查看",
+        "state.loading": "正在绘制图表…",
+        "state.streaming": "回答完成后将绘制图表",
+        "state.loadFailed": "未能加载 Mermaid，改为显示代码。",
+        "state.retry": "重试",
+        "error.title": "无法绘制图表",
+        "error.hint": "可能存在语法错误。请查看下方源码中标记的行。",
+        "error.line": "第 {line} 行",
+        "error.tooBig": "图表过大，未进行绘制（上限 {max} 个字符）。",
+        "a11y.diagram": "{kind}。可在代码视图中查看源码。",
+        "a11y.openHint": "点击后全屏打开",
+        "viewer.title": "{kind}（全屏）",
+        "viewer.zoomIn": "放大",
+        "viewer.zoomOut": "缩小",
+        "viewer.fit": "适应屏幕",
+        "viewer.actual": "实际大小 (100%)",
+        "viewer.close": "关闭",
+        "viewer.help": "拖动或方向键移动，Ctrl+滚轮或 +/− 缩放，0 适应屏幕，Esc 关闭"
+      };
+      var ja8 = {
+        ...prefixed("kind", KIND_JA),
+        "view.group": "表示形式",
+        "view.diagram": "図",
+        "view.code": "コード",
+        "action.copy": "コードをコピー",
+        "action.copied": "コピーしました",
+        "action.copyFailed": "コピーできませんでした",
+        "action.save": "保存",
+        "action.saveMenu": "保存・エクスポート",
+        "action.copyImage": "画像としてコピー (PNG)",
+        "action.imageCopied": "画像をコピーしました",
+        "action.saveSvg": "SVG として保存",
+        "action.savePng": "PNG として保存",
+        "action.saveSource": "Mermaid ソースを保存 (.mmd)",
+        "action.saved": "{name} を保存しました",
+        "action.saveFailed": "保存できませんでした",
+        "action.expand": "全画面で表示",
+        "state.loading": "図を描画しています…",
+        "state.streaming": "回答が完了すると図を描画します",
+        "state.loadFailed": "Mermaid を読み込めないためコードを表示します。",
+        "state.retry": "再試行",
+        "error.title": "図を描画できませんでした",
+        "error.hint": "構文エラーがあるようです。下のソースで印の付いた行を確認してください。",
+        "error.line": "{line} 行目",
+        "error.tooBig": "図が大きすぎるため描画しませんでした（上限 {max} 文字）。",
+        "a11y.diagram": "{kind}。コード表示でソースを確認できます。",
+        "a11y.openHint": "クリックで全画面表示",
+        "viewer.title": "{kind}（全画面）",
+        "viewer.zoomIn": "拡大",
+        "viewer.zoomOut": "縮小",
+        "viewer.fit": "画面に合わせる",
+        "viewer.actual": "実際のサイズ (100%)",
+        "viewer.close": "閉じる",
+        "viewer.help": "ドラッグ・矢印キーで移動、Ctrl+ホイール・+/− で拡大縮小、0 で画面に合わせる、Esc で閉じる"
+      };
+      var es8 = {
+        ...prefixed("kind", KIND_ES),
+        "view.group": "Vista",
+        "view.diagram": "Diagrama",
+        "view.code": "Código",
+        "action.copy": "Copiar código",
+        "action.copied": "Copiado",
+        "action.copyFailed": "No se pudo copiar",
+        "action.save": "Guardar",
+        "action.saveMenu": "Guardar y exportar",
+        "action.copyImage": "Copiar como imagen (PNG)",
+        "action.imageCopied": "Imagen copiada",
+        "action.saveSvg": "Guardar como SVG",
+        "action.savePng": "Guardar como PNG",
+        "action.saveSource": "Guardar fuente Mermaid (.mmd)",
+        "action.saved": "Se guardó {name}",
+        "action.saveFailed": "No se pudo guardar",
+        "action.expand": "Abrir a pantalla completa",
+        "state.loading": "Dibujando el diagrama…",
+        "state.streaming": "El diagrama se dibujará al terminar la respuesta",
+        "state.loadFailed": "No se pudo cargar Mermaid, así que se muestra el código.",
+        "state.retry": "Reintentar",
+        "error.title": "No se pudo dibujar el diagrama",
+        "error.hint": "Parece haber un error de sintaxis. Revisa la línea marcada en el código de abajo.",
+        "error.line": "línea {line}",
+        "error.tooBig": "El diagrama es demasiado grande para dibujarlo (hasta {max} caracteres).",
+        "a11y.diagram": "{kind}. El código fuente está en la vista de código.",
+        "a11y.openHint": "Abre en pantalla completa",
+        "viewer.title": "{kind}, pantalla completa",
+        "viewer.zoomIn": "Acercar",
+        "viewer.zoomOut": "Alejar",
+        "viewer.fit": "Ajustar a pantalla",
+        "viewer.actual": "Tamaño real (100 %)",
+        "viewer.close": "Cerrar",
+        "viewer.help": "Arrastra o usa flechas para moverte, Ctrl+rueda o +/− para zoom, 0 para ajustar, Esc para cerrar"
+      };
+      var fr8 = {
+        ...prefixed("kind", KIND_FR),
+        "view.group": "Affichage",
+        "view.diagram": "Diagramme",
+        "view.code": "Code",
+        "action.copy": "Copier le code",
+        "action.copied": "Copié",
+        "action.copyFailed": "Impossible de copier",
+        "action.save": "Enregistrer",
+        "action.saveMenu": "Enregistrer et exporter",
+        "action.copyImage": "Copier en image (PNG)",
+        "action.imageCopied": "Image copiée",
+        "action.saveSvg": "Enregistrer en SVG",
+        "action.savePng": "Enregistrer en PNG",
+        "action.saveSource": "Enregistrer la source Mermaid (.mmd)",
+        "action.saved": "{name} enregistré",
+        "action.saveFailed": "Impossible d’enregistrer",
+        "action.expand": "Ouvrir en plein écran",
+        "state.loading": "Dessin du diagramme…",
+        "state.streaming": "Le diagramme sera dessiné à la fin de la réponse",
+        "state.loadFailed": "Impossible de charger Mermaid, affichage du code.",
+        "state.retry": "Réessayer",
+        "error.title": "Impossible de dessiner le diagramme",
+        "error.hint": "Il semble y avoir une erreur de syntaxe. Vérifiez la ligne marquée ci-dessous.",
+        "error.line": "ligne {line}",
+        "error.tooBig": "Le diagramme est trop volumineux (max. {max} caractères).",
+        "a11y.diagram": "{kind}. La source est disponible dans la vue code.",
+        "a11y.openHint": "Ouvre en plein écran",
+        "viewer.title": "{kind}, plein écran",
+        "viewer.zoomIn": "Zoomer",
+        "viewer.zoomOut": "Dézoomer",
+        "viewer.fit": "Adapter à l’écran",
+        "viewer.actual": "Taille réelle (100 %)",
+        "viewer.close": "Fermer",
+        "viewer.help": "Glissez ou utilisez les flèches pour déplacer, Ctrl+molette ou +/− pour zoomer, 0 pour adapter, Esc pour fermer"
+      };
+      var de8 = {
+        ...prefixed("kind", KIND_DE),
+        "view.group": "Ansicht",
+        "view.diagram": "Diagramm",
+        "view.code": "Code",
+        "action.copy": "Code kopieren",
+        "action.copied": "Kopiert",
+        "action.copyFailed": "Konnte nicht kopiert werden",
+        "action.save": "Speichern",
+        "action.saveMenu": "Speichern und exportieren",
+        "action.copyImage": "Als Bild kopieren (PNG)",
+        "action.imageCopied": "Bild kopiert",
+        "action.saveSvg": "Als SVG speichern",
+        "action.savePng": "Als PNG speichern",
+        "action.saveSource": "Mermaid-Quelltext speichern (.mmd)",
+        "action.saved": "{name} gespeichert",
+        "action.saveFailed": "Konnte nicht gespeichert werden",
+        "action.expand": "Vollbild öffnen",
+        "state.loading": "Diagramm wird gezeichnet…",
+        "state.streaming": "Das Diagramm wird nach Abschluss der Antwort gezeichnet",
+        "state.loadFailed": "Mermaid konnte nicht geladen werden, Code wird angezeigt.",
+        "state.retry": "Erneut versuchen",
+        "error.title": "Diagramm konnte nicht gezeichnet werden",
+        "error.hint": "Vermutlich ein Syntaxfehler. Prüfen Sie die markierte Zeile im Quelltext.",
+        "error.line": "Zeile {line}",
+        "error.tooBig": "Diagramm ist zu groß zum Zeichnen (bis zu {max} Zeichen).",
+        "a11y.diagram": "{kind}. Der Quelltext ist in der Code-Ansicht verfügbar.",
+        "a11y.openHint": "Öffnet Vollbild",
+        "viewer.title": "{kind}, Vollbild",
+        "viewer.zoomIn": "Vergrößern",
+        "viewer.zoomOut": "Verkleinern",
+        "viewer.fit": "An Bildschirm anpassen",
+        "viewer.actual": "Originalgröße (100 %)",
+        "viewer.close": "Schließen",
+        "viewer.help": "Ziehen oder Pfeiltasten zum Bewegen, Ctrl+Mausrad oder +/− zum Zoomen, 0 zum Anpassen, Esc zum Schließen"
+      };
+      var ru8 = {
+        ...prefixed("kind", KIND_RU),
+        "view.group": "Вид",
+        "view.diagram": "Диаграмма",
+        "view.code": "Код",
+        "action.copy": "Копировать код",
+        "action.copied": "Скопировано",
+        "action.copyFailed": "Не удалось скопировать",
+        "action.save": "Сохранить",
+        "action.saveMenu": "Сохранить и экспортировать",
+        "action.copyImage": "Копировать как изображение (PNG)",
+        "action.imageCopied": "Изображение скопировано",
+        "action.saveSvg": "Сохранить как SVG",
+        "action.savePng": "Сохранить как PNG",
+        "action.saveSource": "Сохранить исходник Mermaid (.mmd)",
+        "action.saved": "Сохранено: {name}",
+        "action.saveFailed": "Не удалось сохранить",
+        "action.expand": "Открыть на весь экран",
+        "state.loading": "Отрисовка диаграммы…",
+        "state.streaming": "Диаграмма появится после завершения ответа",
+        "state.loadFailed": "Не удалось загрузить Mermaid, показан код.",
+        "state.retry": "Повторить",
+        "error.title": "Не удалось построить диаграмму",
+        "error.hint": "Похоже на синтаксическую ошибку. Проверьте отмеченную строку ниже.",
+        "error.line": "строка {line}",
+        "error.tooBig": "Диаграмма слишком велика для отрисовки (до {max} символов).",
+        "a11y.diagram": "{kind}. Исходник доступен в режиме кода.",
+        "a11y.openHint": "Открыть на весь экран",
+        "viewer.title": "{kind}, полный экран",
+        "viewer.zoomIn": "Увеличить",
+        "viewer.zoomOut": "Уменьшить",
+        "viewer.fit": "По размеру экрана",
+        "viewer.actual": "Исходный размер (100 %)",
+        "viewer.close": "Закрыть",
+        "viewer.help": "Перетаскивание или стрелки для перемещения, Ctrl+колёсико или +/− для масштаба, 0 — по экрану, Esc — закрыть"
+      };
+      var pt8 = {
+        ...prefixed("kind", KIND_PT),
+        "view.group": "Visualização",
+        "view.diagram": "Diagrama",
+        "view.code": "Código",
+        "action.copy": "Copiar código",
+        "action.copied": "Copiado",
+        "action.copyFailed": "Não foi possível copiar",
+        "action.save": "Salvar",
+        "action.saveMenu": "Salvar e exportar",
+        "action.copyImage": "Copiar como imagem (PNG)",
+        "action.imageCopied": "Imagem copiada",
+        "action.saveSvg": "Salvar como SVG",
+        "action.savePng": "Salvar como PNG",
+        "action.saveSource": "Salvar código Mermaid (.mmd)",
+        "action.saved": "{name} salvo",
+        "action.saveFailed": "Não foi possível salvar",
+        "action.expand": "Abrir em tela cheia",
+        "state.loading": "Desenhando diagrama…",
+        "state.streaming": "O diagrama será desenhado quando a resposta terminar",
+        "state.loadFailed": "Não foi possível carregar o Mermaid; exibindo código.",
+        "state.retry": "Tentar novamente",
+        "error.title": "Não foi possível desenhar o diagrama",
+        "error.hint": "Parece haver um erro de sintaxe. Verifique a linha marcada no código abaixo.",
+        "error.line": "linha {line}",
+        "error.tooBig": "O diagrama é grande demais para desenhar (até {max} caracteres).",
+        "a11y.diagram": "{kind}. O código-fonte está na visualização de código.",
+        "a11y.openHint": "Abre em tela cheia",
+        "viewer.title": "{kind}, tela cheia",
+        "viewer.zoomIn": "Ampliar",
+        "viewer.zoomOut": "Reduzir",
+        "viewer.fit": "Ajustar à tela",
+        "viewer.actual": "Tamanho real (100%)",
+        "viewer.close": "Fechar",
+        "viewer.help": "Arraste ou use setas para mover, Ctrl+roda ou +/− para zoom, 0 para ajustar, Esc para fechar"
+      };
+      var dictionaries8 = { ko: ko8, en: en8, zh: zh8, ja: ja8, es: es8, fr: fr8, de: de8, ru: ru8, pt: pt8 };
       var fill6 = (template, params) => String(template).replace(/\{(\w+)\}/g, (m, k) => params && k in params ? String(params[k]) : m);
-      function translator(t, fallback = ko7) {
+      function translator(t, fallback) {
+        const lang = typeof document !== "undefined" ? String(document.documentElement?.lang || "ko").trim().toLowerCase().split(/[-_]/)[0] : "ko";
+        const dict = fallback ?? dictionaries8[lang] ?? en8;
         return (key, params) => {
           let value;
           try {
@@ -3871,7 +5094,7 @@ window.__ModuleLoader__.load({
           } catch {
             value = void 0;
           }
-          if (typeof value !== "string" || value === "" || value === key || value.endsWith(`.${key}`)) value = fill6(fallback[key] ?? key, params);
+          if (typeof value !== "string" || value === "" || value === key || value.endsWith(`.${key}`)) value = fill6(dict[key] ?? key, params);
           return value;
         };
       }
@@ -4126,13 +5349,13 @@ window.__ModuleLoader__.load({
             const a = anchor.current?.getBoundingClientRect();
             const m = menu.current;
             if (!a || !m) return;
-            const EDGE2 = 8;
+            const EDGE3 = 8;
             const mw = m.offsetWidth;
             const mh = m.offsetHeight;
-            let left = Math.min(a.right - mw, window.innerWidth - EDGE2 - mw);
-            left = Math.max(EDGE2, left);
+            let left = Math.min(a.right - mw, window.innerWidth - EDGE3 - mw);
+            left = Math.max(EDGE3, left);
             let top = a.bottom + 6;
-            if (top + mh > window.innerHeight - EDGE2) top = Math.max(EDGE2, a.top - 6 - mh);
+            if (top + mh > window.innerHeight - EDGE3) top = Math.max(EDGE3, a.top - 6 - mh);
             setPos({ left, top });
           };
           place();
@@ -4421,7 +5644,7 @@ window.__ModuleLoader__.load({
         return [state, retry];
       }
       function MermaidCard({ code, renderer, paletteStore, t: rawT, fallback }) {
-        const t = (0, import_react6.useMemo)(() => translator(rawT, String(document.documentElement.lang || "ko").startsWith("ko") ? ko7 : en7), [rawT]);
+        const t = (0, import_react6.useMemo)(() => translator(rawT), [rawT]);
         const palette = (0, import_react6.useSyncExternalStore)(paletteStore.subscribe, paletteStore.getSnapshot);
         const root = (0, import_react6.useRef)(null);
         const body = (0, import_react6.useRef)(null);
@@ -4538,13 +5761,13 @@ window.__ModuleLoader__.load({
       }
       
       // src/mermaid/style.css
-      var style_default = '/* DSH Mermaid 카드. 겉틀은 DSH 코드 블록(배경·머리 줄·모서리)과 같은 토큰을 쓴다. */\n.dshm {\n  --dshm-radius: var(--dsw-radius-lg, 12px);\n  --dshm-bg: var(--dsw-alias-markdown-code-block, rgb(249, 250, 251));\n  --dshm-banner: var(--dsw-alias-markdown-code-block-banner, rgb(249, 250, 251));\n  --dshm-text: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  --dshm-muted: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --dshm-faint: var(--dsw-alias-label-tertiary, rgb(129, 133, 140));\n  --dshm-line: var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n  --dshm-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));\n  --dshm-accent: var(--dsw-alias-state-business-primary, rgb(65, 118, 230));\n  --dshm-accent-soft: var(--dsw-alias-state-business-tertiary, rgb(228, 237, 253));\n  --dshm-error: var(--dsw-alias-state-error-primary, rgb(236, 19, 19));\n  --dshm-focus: var(--dsw-focus-ring-color, var(--dshm-accent));\n  --dshm-mono: var(--ds-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  --dshm-btn: 28px;\n  position: relative;\n  margin: 16px 0;\n  color: var(--dshm-text);\n  background: var(--dshm-bg);\n  border-radius: var(--dshm-radius);\n  word-break: keep-all;\n  overflow-wrap: anywhere;\n}\n.dshm *, .dshm *::before, .dshm *::after { box-sizing: border-box; }\n.dshm .dshm-icon, .dshm-viewer .dshm-icon, .dshm-menu .dshm-icon, .dshm-fallback .dshm-icon { width: 16px; height: 16px; flex: none; display: block; }\n\n/* 광학 보정: 같은 줄 아이콘의 보이는 크기·중심을 맞춘다(measure-icon-optics.mjs로 잼).\n   상자(16px)는 그대로 두고 안쪽 그림만 키우거나 줄이며, 선 굵기는 2 ÷ 배율로 되돌려 화면에서 같은 굵기로 보이게 한다. */\n.dshm-icon > g { transform-box: view-box; transform-origin: 50% 50%; }\n.dshm-icon[data-icon="copy"] > g { transform: scale(.9); stroke-width: 2.222; }\n.dshm-icon[data-icon="download"] > g { transform: scale(1.1); stroke-width: 1.818; }\n.dshm-icon[data-icon="expand"] > g { transform: scale(1.17); stroke-width: 1.709; }\n.dshm-vtools .dshm-icon[data-icon="download"] > g { transform: scale(1.04); stroke-width: 1.923; }\n.dshm-icon[data-icon="fit"] > g { transform: scale(.87); stroke-width: 2.299; }\n.dshm-icon[data-icon="x"] > g { transform: scale(1.21); stroke-width: 1.653; }\n\n/* 머리 줄 */\n.dshm-banner {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 40px;\n  padding: 6px 6px 6px 14px;\n  background: var(--dshm-banner);\n  border-top-left-radius: var(--dshm-radius);\n  border-top-right-radius: var(--dshm-radius);\n  font: 12px/18px var(--dsw-font-family, system-ui, sans-serif);\n}\n.dshm-kind {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n  flex: 1 1 auto;\n  color: var(--dshm-muted);\n}\n.dshm-kind .dshm-icon { width: 14px; height: 14px; color: var(--dshm-accent); }\n.dshm-kind-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dshm-actions { display: flex; align-items: center; gap: 2px; flex: none; }\n\n.dshm-btn, .dshm-seg button, .dshm-zoom, .dshm-textbtn {\n  font: inherit;\n  color: var(--dshm-muted);\n  background: transparent;\n  border: 0;\n  margin: 0;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n}\n.dshm-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: var(--dshm-btn);\n  height: var(--dshm-btn);\n  padding: 0;\n  border-radius: 7px;\n}\n.dshm-btn:hover, .dshm-seg button:hover, .dshm-zoom:hover, .dshm-textbtn:hover { color: var(--dshm-text); background: var(--dshm-hover); }\n.dshm-btn[aria-expanded="true"] { color: var(--dshm-text); background: var(--dshm-hover); }\n.dshm-btn:focus-visible, .dshm-seg button:focus-visible, .dshm-zoom:focus-visible, .dshm-textbtn:focus-visible,\n.dshm-figure:focus-visible, .dshm-code:focus-visible, .dshm-scroll:focus-visible, .dshm-menuitem:focus-visible, .dshm-stage:focus-visible {\n  outline: 2px solid var(--dshm-focus);\n  outline-offset: 1px;\n}\n\n/* 그림 | 코드 */\n.dshm-seg {\n  display: inline-grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 2px;\n  padding: 2px;\n  margin-right: 2px;\n  border-radius: 8px;\n  background: var(--dshm-hover);\n}\n.dshm-seg button {\n  min-width: 40px;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 6px;\n  font-size: 12px;\n  line-height: 24px;\n  white-space: nowrap;\n  text-align: center;\n}\n.dshm-seg button[aria-pressed="true"] {\n  color: var(--dshm-text);\n  background: var(--dshm-bg);\n  box-shadow: 0 0 0 .5px var(--dshm-line), 0 1px 2px rgba(0, 0, 0, .06);\n  font-weight: 600;\n}\n\n/* 잠깐 보이는 알림(복사했어요 등) */\n.dshm-flash {\n  position: absolute;\n  right: 8px;\n  top: calc(100% + 6px);\n  z-index: 3;\n  max-width: calc(100% - 16px);\n  padding: 4px 10px;\n  border-radius: 8px;\n  background: var(--dsw-alias-hovercard-bg, rgb(44, 44, 46));\n  color: var(--dsw-alias-hovercard-label-primary, #fff);\n  font: 12px/18px var(--dsw-font-family, system-ui, sans-serif);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  pointer-events: none;\n  opacity: 0;\n  transform: translateY(-2px);\n}\n.dshm-flash.is-on { opacity: 1; transform: none; }\n.dshm-flash[data-tone="bad"] { background: var(--dshm-error); color: #fff; }\n.dshm-flash:empty { padding: 0; }\n\n/* 본문 */\n.dshm-body {\n  border-bottom-left-radius: var(--dshm-radius);\n  border-bottom-right-radius: var(--dshm-radius);\n  min-width: 0;\n}\n.dshm-scroll {\n  overflow-x: auto;\n  overflow-y: hidden;\n  padding: 16px;\n  scrollbar-width: thin;\n  scrollbar-color: var(--dsw-alias-scrollbar-bg-l1, var(--dshm-line)) transparent;\n  overscroll-behavior-x: contain;\n}\n.dshm-figure {\n  display: flex;\n  justify-content: center;\n  min-width: min-content;\n  border-radius: 8px;\n  cursor: zoom-in;\n  outline-offset: 4px;\n}\n.dshm-figure > div { flex: none; max-width: none; }\n\n.dshm-loading {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  color: var(--dshm-muted);\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n}\n@media (prefers-reduced-motion: no-preference) {\n  .dshm-loading span { animation: dshm-pulse 1.4s ease-in-out infinite; }\n  .dshm-flash { transition: opacity .15s ease, transform .15s ease; }\n  .dshm[data-status="refreshing"] .dshm-figure { transition: opacity .2s ease; opacity: .55; }\n}\n@keyframes dshm-pulse { 50% { opacity: .45; } }\n\n/* 원문 보기 */\n.dshm-code {\n  margin: 0;\n  padding: 12px 0 16px;\n  overflow-x: auto;\n  font: var(--dsw-font-markdown-code-block, 13px/22px var(--dshm-mono));\n  font-family: var(--dshm-mono);\n  color: var(--dshm-text);\n  background: transparent;\n  white-space: pre;\n  tab-size: 4;\n  scrollbar-width: thin;\n  scrollbar-color: var(--dsw-alias-scrollbar-bg-l1, var(--dshm-line)) transparent;\n  word-break: normal;\n  overflow-wrap: normal;\n}\n.dshm-code code { display: block; min-width: max-content; font: inherit; background: none; padding: 0; }\n.dshm-line { display: block; padding: 0 16px 0 0; }\n.dshm-ln {\n  display: inline-block;\n  box-sizing: content-box;\n  width: var(--dshm-gutter, 2ch);\n  padding: 0 12px 0 16px;\n  text-align: right;\n  color: var(--dshm-faint);\n  user-select: none;\n}\n.dshm-line[data-bad] {\n  background: color-mix(in srgb, var(--dshm-error) 12%, transparent);\n  box-shadow: inset 3px 0 0 var(--dshm-error);\n}\n.dshm-line[data-bad] .dshm-ln { color: var(--dshm-text); font-weight: 600; }\n.dshm-sr {\n  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;\n}\n\n/* 오류 */\n.dshm-error { padding: 14px 0 0; }\n.dshm-error > p, .dshm-error-head { margin: 0 16px; }\n.dshm-error-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--dshm-text); font-size: 14px; line-height: 22px; }\n.dshm-error-head .dshm-icon { color: var(--dshm-error); }\n.dshm-error-head strong { font-weight: 600; }\n.dshm-error-line { color: var(--dshm-muted); font-size: 12px; }\n.dshm-error-msg {\n  margin-top: 6px !important;\n  font: 12px/18px var(--dshm-mono);\n  color: var(--dshm-muted);\n  word-break: break-word;\n}\n.dshm-error-hint { margin-top: 4px !important; font-size: 13px; line-height: 20px; color: var(--dshm-muted); }\n.dshm-error .dshm-code { margin-top: 10px; border-top: .5px solid var(--dshm-line); }\n\n/* 본체를 못 불러왔을 때 */\n.dshm-fallback { margin: 16px 0; }\n.dshm-fallback .md-code-block { margin-top: 8px; }\n.dshm-notice {\n  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n  color: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n  word-break: keep-all;\n}\n.dshm-notice .dshm-icon { color: var(--dsw-alias-state-warn-primary, #d98a00); }\n.dshm-textbtn { padding: 2px 8px; border-radius: 6px; color: var(--dsw-alias-state-business-primary, rgb(65, 118, 230)); }\n\n/* 저장 메뉴 */\n.dshm-menu {\n  position: fixed;\n  z-index: 2147483001;\n  min-width: 200px;\n  max-width: calc(100vw - 16px);\n  padding: 4px;\n  border-radius: 10px;\n  background: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-2, #fff));\n  color: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  box-shadow: var(--dsw-shadow-lv3, 0 12px 32px rgba(0, 0, 0, .18)), 0 0 0 .5px var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n  word-break: keep-all;\n}\n.dshm-menuitem {\n  display: flex; align-items: center; gap: 10px;\n  width: 100%;\n  min-height: 32px;\n  padding: 6px 10px;\n  border: 0; border-radius: 7px;\n  background: transparent; color: inherit; font: inherit; text-align: left;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.dshm-menuitem .dshm-icon { color: var(--dsw-alias-label-secondary, rgb(97, 102, 107)); }\n.dshm-menuitem:hover, .dshm-menuitem:focus-visible { background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06)); }\n.dshm-menuitem:focus-visible { outline-offset: -2px; }\n\n/* 전체 화면 */\n.dshm-viewer {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  flex-direction: column;\n  background: var(--dsw-alias-bg-base, #fff);\n  color: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n  word-break: keep-all;\n  --dshm-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));\n  --dshm-text: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  --dshm-muted: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --dshm-focus: var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, rgb(65, 118, 230)));\n  --dshm-btn: 32px;\n}\n.dshm-vbar {\n  display: flex; align-items: center; gap: 12px;\n  min-height: 52px;\n  padding: 8px 10px 8px 18px;\n  border-bottom: .5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n}\n.dshm-vtitle { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.dshm-vtools { display: flex; align-items: center; gap: 2px; flex: none; }\n.dshm-vsep { width: .5px; height: 18px; margin: 0 6px; background: var(--dsw-alias-border-l2, rgba(0, 0, 0, .1)); }\n.dshm-zoom {\n  min-width: 56px; height: 32px; padding: 0 6px; border-radius: 7px;\n  font-variant-numeric: tabular-nums; font-size: 12px; text-align: center;\n}\n.dshm-stage {\n  position: relative;\n  flex: 1 1 auto;\n  overflow: hidden;\n  touch-action: none;\n  user-select: none;\n  -webkit-user-select: none;\n  cursor: grab;\n  outline-offset: -2px;\n}\n.dshm-stage:active { cursor: grabbing; }\n.dshm-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }\n.dshm-canvas > div { width: 100%; height: 100%; }\n.dshm-vhelp {\n  margin: 0;\n  padding: 8px 18px calc(8px + env(safe-area-inset-bottom, 0px));\n  border-top: .5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n  color: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  font-size: 12px; line-height: 18px;\n  text-align: center;\n}\n/* 좁은 화면: 배율 글자 단추와 구분선을 빼서 도구 줄이 화면 안에 들어가게 한다(배율은 단추·키로 그대로 바꿀 수 있음). */\n@media (max-width: 420px) {\n  .dshm-viewer .dshm-zoom, .dshm-viewer .dshm-vsep { display: none; }\n  .dshm-vbar { padding-left: 14px; gap: 8px; }\n}\n\n/* 손가락으로 누르는 화면: 누를 자리 44px */\n@media (pointer: coarse) {\n  .dshm { --dshm-btn: 44px; }\n  .dshm-viewer { --dshm-btn: 44px; }\n  .dshm-seg button { height: 44px; line-height: 44px; min-width: 52px; }\n  .dshm-banner { min-height: 60px; }\n  .dshm-zoom { height: 44px; }\n  .dshm-menuitem { min-height: 44px; }\n  .dshm-textbtn { min-height: 44px; }\n  .dshm-vhelp { display: none; }\n}\n@media (forced-colors: active) {\n  .dshm-seg button[aria-pressed="true"] { outline: 2px solid CanvasText; }\n  .dshm-line[data-bad] { outline: 1px solid CanvasText; }\n}\n';
+      var style_default = '/* DSH Mermaid 카드. 겉틀은 DSH 코드 블록(배경·머리 줄·모서리)과 같은 토큰을 쓴다. */\n.dshm {\n  --dshm-radius: var(--dsw-radius-lg, 12px);\n  --dshm-bg: var(--dsw-alias-markdown-code-block, rgb(249, 250, 251));\n  --dshm-banner: var(--dsw-alias-markdown-code-block-banner, rgb(249, 250, 251));\n  --dshm-text: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  --dshm-muted: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --dshm-faint: var(--dsw-alias-label-tertiary, rgb(129, 133, 140));\n  --dshm-line: var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n  --dshm-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));\n  --dshm-accent: var(--dsw-alias-state-business-primary, rgb(65, 118, 230));\n  --dshm-accent-soft: var(--dsw-alias-state-business-tertiary, rgb(228, 237, 253));\n  --dshm-error: var(--dsw-alias-state-error-primary, rgb(236, 19, 19));\n  --dshm-focus: var(--dsw-focus-ring-color, var(--dshm-accent));\n  --dshm-mono: var(--ds-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  --dshm-btn: 28px;\n  position: relative;\n  margin: 16px 0;\n  color: var(--dshm-text);\n  background: var(--dshm-bg);\n  border-radius: var(--dshm-radius);\n  word-break: keep-all;\n  overflow-wrap: anywhere;\n}\n.dshm *, .dshm *::before, .dshm *::after { box-sizing: border-box; }\n.dshm .dshm-icon, .dshm-viewer .dshm-icon, .dshm-menu .dshm-icon, .dshm-fallback .dshm-icon { width: 16px; height: 16px; flex: none; display: block; }\n\n/* 광학 보정: 같은 줄 아이콘의 보이는 크기·중심을 맞춘다(measure-icon-optics.mjs로 잼).\n   상자(16px)는 그대로 두고 안쪽 그림만 키우거나 줄이며, 선 굵기는 2 ÷ 배율로 되돌려 화면에서 같은 굵기로 보이게 한다. */\n.dshm-icon > g { transform-box: view-box; transform-origin: 50% 50%; }\n.dshm-icon[data-icon="copy"] > g { transform: scale(.9); stroke-width: 2.222; }\n.dshm-icon[data-icon="download"] > g { transform: scale(1.1); stroke-width: 1.818; }\n.dshm-icon[data-icon="expand"] > g { transform: scale(1.17); stroke-width: 1.709; }\n.dshm-vtools .dshm-icon[data-icon="download"] > g { transform: scale(1.04); stroke-width: 1.923; }\n.dshm-icon[data-icon="fit"] > g { transform: scale(.87); stroke-width: 2.299; }\n.dshm-icon[data-icon="x"] > g { transform: scale(1.21); stroke-width: 1.653; }\n\n/* 머리 줄 */\n.dshm-banner {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 40px;\n  padding: 6px 6px 6px 14px;\n  background: var(--dshm-banner);\n  border-top-left-radius: var(--dshm-radius);\n  border-top-right-radius: var(--dshm-radius);\n  font: 12px/18px var(--dsw-font-family, system-ui, sans-serif);\n}\n.dshm-kind {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n  flex: 1 1 auto;\n  color: var(--dshm-muted);\n}\n.dshm-kind .dshm-icon { width: 14px; height: 14px; color: var(--dshm-accent); }\n.dshm-kind-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dshm-actions { display: flex; align-items: center; gap: 2px; flex: none; }\n\n.dshm-btn, .dshm-seg button, .dshm-zoom, .dshm-textbtn {\n  font: inherit;\n  color: var(--dshm-muted);\n  background: transparent;\n  border: 0;\n  margin: 0;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n}\n.dshm-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: var(--dshm-btn);\n  height: var(--dshm-btn);\n  padding: 0;\n  border-radius: 7px;\n}\n.dshm-btn:hover, .dshm-seg button:hover, .dshm-zoom:hover, .dshm-textbtn:hover { color: var(--dshm-text); background: var(--dshm-hover); }\n.dshm-btn[aria-expanded="true"] { color: var(--dshm-text); background: var(--dshm-hover); }\n.dshm-btn:focus-visible, .dshm-seg button:focus-visible, .dshm-zoom:focus-visible, .dshm-textbtn:focus-visible,\n.dshm-figure:focus-visible, .dshm-code:focus-visible, .dshm-scroll:focus-visible, .dshm-menuitem:focus-visible, .dshm-stage:focus-visible {\n  outline: 2px solid var(--dshm-focus);\n  outline-offset: 1px;\n}\n\n/* 그림 | 코드 */\n.dshm-seg {\n  display: inline-grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 2px;\n  padding: 2px;\n  margin-right: 2px;\n  border-radius: 8px;\n  background: var(--dshm-hover);\n}\n.dshm-seg button {\n  min-width: 40px;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 6px;\n  font-size: 12px;\n  line-height: 24px;\n  white-space: nowrap;\n  text-align: center;\n}\n.dshm-seg button[aria-pressed="true"] {\n  color: var(--dshm-text);\n  background: var(--dshm-bg);\n  box-shadow: 0 0 0 .5px var(--dshm-line), 0 1px 2px rgba(0, 0, 0, .06);\n  font-weight: 600;\n}\n\n/* 잠깐 보이는 알림(복사했어요 등) */\n.dshm-flash {\n  position: absolute;\n  right: 8px;\n  top: calc(100% + 6px);\n  z-index: 3;\n  max-width: calc(100% - 16px);\n  padding: 4px 10px;\n  border-radius: 8px;\n  background: var(--dsw-alias-hovercard-bg, rgb(44, 44, 46));\n  color: var(--dsw-alias-hovercard-label-primary, #fff);\n  font: 12px/18px var(--dsw-font-family, system-ui, sans-serif);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  pointer-events: none;\n  opacity: 0;\n  transform: translateY(-2px);\n}\n.dshm-flash.is-on { opacity: 1; transform: none; }\n.dshm-flash[data-tone="bad"] { background: var(--dshm-error); color: #fff; }\n.dshm-flash:empty { padding: 0; }\n\n/* 본문 */\n.dshm-body {\n  border-bottom-left-radius: var(--dshm-radius);\n  border-bottom-right-radius: var(--dshm-radius);\n  min-width: 0;\n}\n.dshm-scroll {\n  overflow-x: auto;\n  overflow-y: hidden;\n  padding: 16px;\n  scrollbar-width: thin;\n  scrollbar-color: var(--dsw-alias-scrollbar-bg-l1, var(--dshm-line)) transparent;\n  overscroll-behavior-x: contain;\n}\n.dshm-figure {\n  display: flex;\n  justify-content: center;\n  min-width: min-content;\n  border-radius: 8px;\n  cursor: zoom-in;\n  outline-offset: 4px;\n}\n.dshm-figure > div { flex: none; max-width: none; }\n\n.dshm-loading {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  color: var(--dshm-muted);\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n}\n@media (prefers-reduced-motion: no-preference) {\n  .dshm-loading span { animation: dshm-pulse 1.4s ease-in-out infinite; }\n  .dshm-flash { transition: opacity .15s ease, transform .15s ease; }\n  .dshm[data-status="refreshing"] .dshm-figure { transition: opacity .2s ease; opacity: .55; }\n}\n@keyframes dshm-pulse { 50% { opacity: .45; } }\n\n/* 원문 보기 */\n.dshm-code {\n  margin: 0;\n  padding: 12px 0 16px;\n  overflow-x: auto;\n  font: var(--dsw-font-markdown-code-block, 13px/22px var(--dshm-mono));\n  font-family: var(--dshm-mono);\n  color: var(--dshm-text);\n  background: transparent;\n  white-space: pre;\n  tab-size: 4;\n  scrollbar-width: thin;\n  scrollbar-color: var(--dsw-alias-scrollbar-bg-l1, var(--dshm-line)) transparent;\n  word-break: normal;\n  overflow-wrap: normal;\n}\n.dshm-code code { display: block; min-width: max-content; font: inherit; background: none; padding: 0; }\n.dshm-line { display: block; padding: 0 16px 0 0; }\n.dshm-ln {\n  display: inline-block;\n  box-sizing: content-box;\n  width: var(--dshm-gutter, 2ch);\n  padding: 0 12px 0 16px;\n  text-align: right;\n  color: var(--dshm-faint);\n  user-select: none;\n}\n.dshm-line[data-bad] {\n  background: color-mix(in srgb, var(--dshm-error) 12%, transparent);\n  box-shadow: inset 3px 0 0 var(--dshm-error);\n}\n.dshm-line[data-bad] .dshm-ln { color: var(--dshm-text); font-weight: 600; }\n.dshm-sr {\n  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;\n}\n\n/* 오류 */\n.dshm-error { padding: 14px 0 0; }\n.dshm-error > p, .dshm-error-head { margin: 0 16px; }\n.dshm-error-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--dshm-text); font-size: 14px; line-height: 22px; }\n.dshm-error-head .dshm-icon { color: var(--dshm-error); }\n.dshm-error-head strong { font-weight: 600; }\n.dshm-error-line { color: var(--dshm-muted); font-size: 12px; }\n.dshm-error-msg {\n  margin-top: 6px !important;\n  font: 12px/18px var(--dshm-mono);\n  color: var(--dshm-muted);\n  word-break: break-word;\n}\n.dshm-error-hint { margin-top: 4px !important; font-size: 13px; line-height: 20px; color: var(--dshm-muted); }\n.dshm-error .dshm-code { margin-top: 10px; border-top: .5px solid var(--dshm-line); }\n\n/* 본체를 못 불러왔을 때 */\n.dshm-fallback { margin: 16px 0; }\n.dshm-fallback .md-code-block { margin-top: 8px; }\n.dshm-notice {\n  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n  color: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n  word-break: keep-all;\n}\n.dshm-notice .dshm-icon { color: var(--dsw-alias-state-warn-primary, #d98a00); }\n.dshm-textbtn { padding: 2px 8px; border-radius: 6px; color: var(--dsw-alias-state-business-primary, rgb(65, 118, 230)); }\n\n/* 저장 메뉴 */\n.dshm-menu {\n  position: fixed;\n  z-index: 2147483001;\n  min-width: 200px;\n  max-width: calc(100vw - 16px);\n  padding: 4px;\n  border-radius: 10px;\n  background: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-2, #fff));\n  color: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  box-shadow: var(--dsw-shadow-lv3, 0 12px 32px rgba(0, 0, 0, .18)), 0 0 0 .5px var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n  word-break: keep-all;\n}\n.dshm-menuitem {\n  display: flex; align-items: center; gap: 10px;\n  width: 100%;\n  min-height: 32px;\n  padding: 6px 10px;\n  border: 0; border-radius: 7px;\n  background: transparent; color: inherit; font: inherit; text-align: left;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.dshm-menuitem .dshm-icon { color: var(--dsw-alias-label-secondary, rgb(97, 102, 107)); }\n.dshm-menuitem:hover, .dshm-menuitem:focus-visible { background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06)); }\n.dshm-menuitem:focus-visible { outline-offset: -2px; }\n\n/* 전체 화면 */\n.dshm-viewer {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  flex-direction: column;\n  background: var(--dsw-alias-bg-base, #fff);\n  color: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  font: 13px/20px var(--dsw-font-family, system-ui, sans-serif);\n  word-break: keep-all;\n  --dshm-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));\n  --dshm-text: var(--dsw-alias-label-primary, rgb(15, 17, 21));\n  --dshm-muted: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --dshm-focus: var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, rgb(65, 118, 230)));\n  --dshm-btn: 32px;\n}\n.dshm-vbar {\n  display: flex; align-items: center; gap: 12px;\n  min-height: 52px;\n  padding: 8px 10px 8px 18px;\n  border-bottom: .5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n}\n.dshm-vtitle { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.dshm-vtools { display: flex; align-items: center; gap: 2px; flex: none; }\n.dshm-vsep { width: .5px; height: 18px; margin: 0 6px; background: var(--dsw-alias-border-l2, rgba(0, 0, 0, .1)); }\n.dshm-zoom {\n  min-width: 56px; height: 32px; padding: 0 6px; border-radius: 7px;\n  font-variant-numeric: tabular-nums; font-size: 12px; text-align: center;\n}\n.dshm-stage {\n  position: relative;\n  flex: 1 1 auto;\n  overflow: hidden;\n  touch-action: none;\n  user-select: none;\n  -webkit-user-select: none;\n  cursor: grab;\n  outline-offset: -2px;\n}\n.dshm-stage:active { cursor: grabbing; }\n.dshm-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }\n.dshm-canvas > div { width: 100%; height: 100%; }\n.dshm-vhelp {\n  margin: 0;\n  padding: 8px 18px calc(8px + env(safe-area-inset-bottom, 0px));\n  border-top: .5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));\n  color: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  font-size: 12px; line-height: 18px;\n  text-align: center;\n}\n/* 좁은 화면: 배율 글자 버튼과 구분선을 빼서 도구 줄이 화면 안에 들어가게 한다(배율은 버튼·키로 그대로 바꿀 수 있음). */\n@media (max-width: 420px) {\n  .dshm-viewer .dshm-zoom, .dshm-viewer .dshm-vsep { display: none; }\n  .dshm-vbar { padding-left: 14px; gap: 8px; }\n}\n\n/* 손가락으로 누르는 화면: 누를 자리 44px */\n@media (pointer: coarse) {\n  .dshm { --dshm-btn: 44px; }\n  .dshm-viewer { --dshm-btn: 44px; }\n  .dshm-seg button { height: 44px; line-height: 44px; min-width: 52px; }\n  .dshm-banner { min-height: 60px; }\n  .dshm-zoom { height: 44px; }\n  .dshm-menuitem { min-height: 44px; }\n  .dshm-textbtn { min-height: 44px; }\n  .dshm-vhelp { display: none; }\n}\n@media (forced-colors: active) {\n  .dshm-seg button[aria-pressed="true"] { outline: 2px solid CanvasText; }\n  .dshm-line[data-bad] { outline: 1px solid CanvasText; }\n}\n';
       
       // src/markdown-card/ui.jsx
       var import_react7 = __toESM(require("react"), 1);
       var MARKDOWN_CARD_NS = "dsh-markdown-card";
       var MARKDOWN_LANGS = ["markdown", "md"];
-      var ko8 = {
+      var ko9 = {
         title: "마크다운",
         "view.group": "보기 전환",
         "view.preview": "미리 보기",
@@ -4556,7 +5779,7 @@ window.__ModuleLoader__.load({
         "action.saved": "{name} 저장했어요",
         "action.saveFailed": "저장하지 못했어요"
       };
-      var en8 = {
+      var en9 = {
         title: "Markdown",
         "view.group": "View mode",
         "view.preview": "Preview",
@@ -4568,9 +5791,95 @@ window.__ModuleLoader__.load({
         "action.saved": "Saved {name}",
         "action.saveFailed": "Could not save"
       };
+      var zh9 = {
+        title: "Markdown",
+        "view.group": "视图模式",
+        "view.preview": "预览",
+        "view.source": "源码",
+        "action.copy": "复制 Markdown 源码",
+        "action.copied": "已复制",
+        "action.copyFailed": "未能复制",
+        "action.save": "保存为 .md 文件",
+        "action.saved": "已保存 {name}",
+        "action.saveFailed": "未能保存"
+      };
+      var ja9 = {
+        title: "Markdown",
+        "view.group": "表示切替",
+        "view.preview": "プレビュー",
+        "view.source": "ソース",
+        "action.copy": "Markdown ソースをコピー",
+        "action.copied": "コピーしました",
+        "action.copyFailed": "コピーできませんでした",
+        "action.save": ".md ファイルとして保存",
+        "action.saved": "{name} を保存しました",
+        "action.saveFailed": "保存できませんでした"
+      };
+      var es9 = {
+        title: "Markdown",
+        "view.group": "Modo de vista",
+        "view.preview": "Vista previa",
+        "view.source": "Código",
+        "action.copy": "Copiar fuente Markdown",
+        "action.copied": "Copiado",
+        "action.copyFailed": "No se pudo copiar",
+        "action.save": "Guardar como .md",
+        "action.saved": "Se guardó {name}",
+        "action.saveFailed": "No se pudo guardar"
+      };
+      var fr9 = {
+        title: "Markdown",
+        "view.group": "Mode d’affichage",
+        "view.preview": "Aperçu",
+        "view.source": "Source",
+        "action.copy": "Copier la source Markdown",
+        "action.copied": "Copié",
+        "action.copyFailed": "Impossible de copier",
+        "action.save": "Enregistrer en .md",
+        "action.saved": "{name} enregistré",
+        "action.saveFailed": "Impossible d’enregistrer"
+      };
+      var de9 = {
+        title: "Markdown",
+        "view.group": "Ansichtsmodus",
+        "view.preview": "Vorschau",
+        "view.source": "Quelltext",
+        "action.copy": "Markdown-Quelltext kopieren",
+        "action.copied": "Kopiert",
+        "action.copyFailed": "Konnte nicht kopiert werden",
+        "action.save": "Als .md-Datei speichern",
+        "action.saved": "{name} gespeichert",
+        "action.saveFailed": "Konnte nicht gespeichert werden"
+      };
+      var ru9 = {
+        title: "Markdown",
+        "view.group": "Режим просмотра",
+        "view.preview": "Предпросмотр",
+        "view.source": "Исходник",
+        "action.copy": "Копировать исходник Markdown",
+        "action.copied": "Скопировано",
+        "action.copyFailed": "Не удалось скопировать",
+        "action.save": "Сохранить как .md",
+        "action.saved": "Сохранено: {name}",
+        "action.saveFailed": "Не удалось сохранить"
+      };
+      var pt9 = {
+        title: "Markdown",
+        "view.group": "Modo de visualização",
+        "view.preview": "Prévia",
+        "view.source": "Código-fonte",
+        "action.copy": "Copiar código Markdown",
+        "action.copied": "Copiado",
+        "action.copyFailed": "Não foi possível copiar",
+        "action.save": "Salvar como arquivo .md",
+        "action.saved": "{name} salvo",
+        "action.saveFailed": "Não foi possível salvar"
+      };
+      var dictionaries9 = { ko: ko9, en: en9, zh: zh9, ja: ja9, es: es9, fr: fr9, de: de9, ru: ru9, pt: pt9 };
       var fill7 = (template, params) => String(template).replace(/\{(\w+)\}/g, (m, k) => params && k in params ? String(params[k]) : m);
       function createTranslator(rawT) {
-        const dict = typeof document !== "undefined" && String(document.documentElement?.lang || "ko").startsWith("ko") ? ko8 : en8;
+        const lang = typeof document !== "undefined" ? String(document.documentElement?.lang || "ko").trim().toLowerCase().split(/[-_]/)[0] : "ko";
+        const dict = dictionaries9[lang] ?? en9;
         return (key, params) => {
           let value;
           try {
@@ -4729,13 +6038,13 @@ window.__ModuleLoader__.load({
             const hasLocale = !!(locale && typeof locale.register === "function");
             const optionsStore = createOptionsStore(browserStorage(window), window);
             ctx.effect(() => () => optionsStore.dispose(), "dsh-markdown: options store");
-            registerDict(ctx, locale, OPTIONS_NS, { ko, en, zh }, "dsh-markdown: options dictionaries");
-            const footnoteI18n = registerDict(ctx, locale, NS, dictionaries, "dsh-markdown: footnote dictionaries");
-            const pathI18n = registerDict(ctx, locale, NS2, dictionaries2, "dsh-markdown: path-links dictionaries");
-            const docExportI18n = registerDict(ctx, locale, NS3, dictionaries3, "dsh-markdown: doc-export dictionaries");
-            const scrollNavI18n = registerDict(ctx, locale, NS4, dictionaries4, "dsh-markdown: scroll-nav dictionaries");
-            if (hasLocale) ctx.effect(() => locale.register(NS6, { ko: ko7, en: en7 }), "dsh-markdown: mermaid dictionaries");
-            if (hasLocale) ctx.effect(() => locale.register(MARKDOWN_CARD_NS, { ko: ko8, en: en8 }), "dsh-markdown: markdown-card dictionaries");
+            registerDict(ctx, locale, OPTIONS_NS, dictionaries, "dsh-markdown: options dictionaries");
+            const footnoteI18n = registerDict(ctx, locale, NS, dictionaries2, "dsh-markdown: footnote dictionaries");
+            const pathI18n = registerDict(ctx, locale, NS2, dictionaries3, "dsh-markdown: path-links dictionaries");
+            const docExportI18n = registerDict(ctx, locale, NS3, dictionaries4, "dsh-markdown: doc-export dictionaries");
+            const scrollNavI18n = registerDict(ctx, locale, NS5, dictionaries6, "dsh-markdown: scroll-nav dictionaries");
+            if (hasLocale) ctx.effect(() => locale.register(NS7, dictionaries8), "dsh-markdown: mermaid dictionaries");
+            if (hasLocale) ctx.effect(() => locale.register(MARKDOWN_CARD_NS, dictionaries9), "dsh-markdown: markdown-card dictionaries");
             ctx.effect(() => appendStyle(doc, "dsh-markdown-options", options_style_default), "dsh-markdown: options styles");
             ctx.slots.inject("plugins.bundle.config", () => ctx.slots.register({
               name: "plugins.bundle.config",
@@ -4764,7 +6073,7 @@ window.__ModuleLoader__.load({
                 name: FENCE_SLOT,
                 key,
                 id: FENCE_LAYER_ID,
-                ...hasLocale ? { locale: NS6 } : {}
+                ...hasLocale ? { locale: NS7 } : {}
               }, FenceSwitch));
             }
             if (typeof ctx.inject === "function") {
@@ -4794,6 +6103,8 @@ window.__ModuleLoader__.load({
               }, MarkdownFenceSwitch));
             }
             ctx.effect(() => install3(window, docExportI18n), "dsh-markdown: doc export toolbar");
+            const pathCopyI18n = registerDict(ctx, locale, NS4, dictionaries5, "dsh-markdown: path-copy dictionaries");
+            ctx.effect(() => install4(window, pathCopyI18n), "dsh-markdown: path copy");
             const fileReader = { read: null };
             if (typeof ctx.inject === "function") {
               ctx.inject(SERVICES2, (scope) => {
@@ -4805,11 +6116,11 @@ window.__ModuleLoader__.load({
                 }, "dsh-markdown: file reader");
               });
             }
-            const fileActionsI18n = registerDict(ctx, locale, NS5, dictionaries5, "dsh-markdown: file-actions dictionaries");
-            ctx.effect(() => appendStyle(doc, "dsh-markdown-file-actions", CSS6), "dsh-markdown: file-actions styles");
+            const fileActionsI18n = registerDict(ctx, locale, NS6, dictionaries7, "dsh-markdown: file-actions dictionaries");
+            ctx.effect(() => appendStyle(doc, "dsh-markdown-file-actions", CSS7), "dsh-markdown: file-actions styles");
             ctx.effect(
               () => appendStyle(doc, "dsh-markdown-reading-view", `${style_default2}
-      ${CSS5}`),
+      ${CSS6}`),
               "dsh-markdown: reading-view styles"
             );
             const readingModes = createModeStore();
@@ -4818,11 +6129,11 @@ window.__ModuleLoader__.load({
               ctx.slots.inject(ACTION_SLOT, () => ctx.slots.register({
                 name: ACTION_SLOT,
                 key,
-                ...fileActionsI18n.t ? { locale: NS5 } : {}
+                ...fileActionsI18n.t ? { locale: NS6 } : {}
               }, FileActions));
             }
             ctx.effect(
-              () => mountScrollNavFeature(optionsStore, (mode) => install4(window, scrollNavI18n, mode)),
+              () => mountScrollNavFeature(optionsStore, (mode) => install5(window, scrollNavI18n, mode)),
               "dsh-markdown: scroll nav"
             );
           },
@@ -4834,6 +6145,7 @@ window.__ModuleLoader__.load({
             footnote: footnote_exports,
             pathLinks: path_links_exports,
             docExport: doc_export_exports,
+            pathCopy: path_copy_exports,
             scrollNav: scroll_nav_exports,
             fileActions: file_actions_exports,
             readingView: reading_view_exports,

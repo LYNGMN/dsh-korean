@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Skill-Hinweise",
+    "description": "Zeigt graue Eingabehinweise nach /skill und füllt Optionen per Tab, passt Beschreibungen an die DSH-Sprache an, markiert von KI aufrufbare Skills und bietet Suche sowie /skill-hints zur Statusprüfung.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

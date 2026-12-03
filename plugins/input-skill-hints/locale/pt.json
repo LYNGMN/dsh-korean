@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Dicas de skills",
+    "description": "Mostra dicas cinzas após /skill e preenche opções com Tab, ajusta as descrições ao idioma do DSH, marca skills invocáveis pela IA e adiciona busca e /skill-hints para verificação.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

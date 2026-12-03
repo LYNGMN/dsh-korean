@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Code-Karte",
+    "description": "Fügt der Unterhaltung einen Tab „Code-Karte“ mit relevanten Code-Stellen und nach Änderungen zu prüfenden Orten hinzu.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

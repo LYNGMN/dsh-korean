@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/input-enter-keys",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Choose whether Enter sends or starts a new line in the composer, send Korean text with a single Enter while composing, and keep the text after the caret when picking from the / menu. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -19,7 +19,8 @@
     "README.md",
     "LICENSE",
     "locale/*.json",
-    "icon.svg"
+    "icon.svg",
+    "docs/DETAIL*.md"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

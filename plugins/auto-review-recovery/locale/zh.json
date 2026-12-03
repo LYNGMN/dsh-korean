@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "自动审查恢复",
+    "description": "当自动审查因限流或临时错误失败时自动重试；若仍失败，则改为交由你手动审批。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

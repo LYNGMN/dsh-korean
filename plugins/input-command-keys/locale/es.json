@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Atajos de comandos",
+    "description": "Ejecuta plan, objetivo, compactar, permisos y modelo desde el teclado, y muestra el modo de plan y el objetivo actual en el cuadro de entrada.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

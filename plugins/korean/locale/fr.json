@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Pack de langue coréenne",
+    "description": "Ajoute le coréen (한국어) dans Paramètres → Général → Langue ainsi qu’un sélecteur de polices pour le texte, le code et le terminal.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

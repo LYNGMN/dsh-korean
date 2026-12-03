@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Claves de respaldo de modelo",
+    "description": "Guarda claves API de respaldo para un modelo y cambia automáticamente a la siguiente cuando la clave actual deja de funcionar.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

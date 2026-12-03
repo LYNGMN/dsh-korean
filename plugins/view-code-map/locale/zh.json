@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "代码地图",
+    "description": "在会话中新增“代码地图”标签页，展示相关代码位置及修改后需要联动检查的位置。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

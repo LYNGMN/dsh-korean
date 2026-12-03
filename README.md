@@ -62,7 +62,7 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <tr>
 <td align="center"><img src="plugins/view-plan/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>계획 보기</strong></td>
-<td>대화 보기 방식에 '계획' 탭을 더해 할 일 목록과 제출된 계획을 한 화면에 띄워 둬요. 멈춘 계획은 단추 하나로 이어서 진행해요.</td>
+<td>대화 보기 방식에 '계획' 탭을 더해 할 일 목록과 제출된 계획을 한 화면에 띄워 둬요. 멈춘 계획은 버튼 하나로 이어서 진행해요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/view-stages/icon.svg" width="40" height="40" alt=""></td>
@@ -77,7 +77,7 @@ DeepSeek Harness(DSH)를 한국어로 쓰기 위한 플러그인 모음입니다
 <tr>
 <td align="center"><img src="plugins/search/icon.svg" width="40" height="40" alt=""></td>
 <td nowrap><strong>검색</strong></td>
-<td>Exa·Brave·네이버·카카오를 비롯한 여러 웹검색 엔진과, 정한 순서로 차례로 쓰는 자동 엔진(<code>auto</code>), <code>/</code> 메뉴의 검색 묶음(<code>/search</code>·<code>/exa</code>·<code>/brave</code>), 입력창 옆 대화별 검색 단추(엔진 고르기·검색 끄기)를 더해요. 엔진별 키·순서·결과 수는 플러그인 페이지에서 정해요.<br>이번 검색만 바꾸려면 <code>/search naver 30 서울 날씨</code>나 <code>/search exa max 서울 날씨</code>처럼 써요.<br>키 없이: You.com·Parallel·Keenable·Tavily·Firecrawl·Bing<br>키 필요: Exa·Brave·네이버·카카오·TinyFish·Jina<br>묶음: 한국(네이버+카카오) <code>/search ko</code>·<code>ko-group</code>·<code>ko-seq</code><br>예전 Brave Search·Exa Search·검색 자동 전환을 합쳤어요. <code>/brave</code>·<code>/exa</code>와 <code>brave_search</code>·<code>exa_search</code>는 그대로 써요.</td>
+<td>Exa·Brave·네이버·카카오를 비롯한 여러 웹검색 엔진과, 정한 순서로 차례로 쓰는 자동 엔진(<code>auto</code>), <code>/</code> 메뉴의 검색 묶음(<code>/search</code>·<code>/exa</code>·<code>/brave</code>), 입력창 옆 대화별 검색 버튼(엔진 고르기·검색 끄기)을 더해요. 엔진별 키·순서·결과 수는 플러그인 페이지에서 정해요.<br>이번 검색만 바꾸려면 <code>/search naver 30 서울 날씨</code>나 <code>/search exa max 서울 날씨</code>처럼 써요.<br>키 없이: You.com·Parallel·Keenable·Tavily·Firecrawl·Bing<br>키 필요: Exa·Brave·네이버·카카오·TinyFish·Jina<br>묶음: 한국(네이버+카카오) <code>/search ko</code>·<code>ko-group</code>·<code>ko-seq</code><br>예전 Brave Search·Exa Search·검색 자동 전환을 합쳤어요. <code>/brave</code>·<code>/exa</code>와 <code>brave_search</code>·<code>exa_search</code>는 그대로 써요.</td>
 </tr>
 <tr>
 <td align="center"><img src="plugins/commands-agy/icon.svg" width="40" height="40" alt=""></td>
@@ -207,7 +207,7 @@ cd ~/dsh-korean
 git clone https://github.com/dsh-korean/dsh-korean.git ~/dsh-korean
 ```
 
-다른 곳에 받아도 됩니다. 플러그인은 이 폴더가 아니라 GitHub의 이 판 태그에서 받아 DSH 프로필에 들어갑니다. 받은 폴더는 설치·업데이트·빼기에 씁니다.
+다른 곳에 받아도 됩니다. 플러그인은 이 폴더가 아니라 GitHub의 이 버전 태그에서 받아 DSH 프로필에 들어갑니다. 받은 폴더는 설치·업데이트·빼기에 씁니다.
 
 ### 2. 미리 보기
 
@@ -223,7 +223,7 @@ cd ~/dsh-korean && ./install.sh --dry-run
 ./install.sh
 ```
 
-- 플러그인은 GitHub `dsh-korean/dsh-korean`의 이 판 태그(`v<판>`)에서 받습니다. 플러그인 상세 화면 **코드 소스**에 `github:dsh-korean/dsh-korean#v<판>&path:plugins/<폴더>`가 보입니다.
+- 플러그인은 GitHub `dsh-korean/dsh-korean`의 이 버전 태그(`v<버전>`)에서 받습니다. 플러그인 상세 화면 **코드 소스**에 `github:dsh-korean/dsh-korean#v<버전>&path:plugins/<폴더>`가 보입니다.
 - 같은 플러그인이 다른 이름으로 깔려 있으면 겹치지 않게 먼저 뺄지 묻습니다. 설정과 키는 그대로 남습니다.
 - `--profile <이름>`으로 Desktop 말고 다른 DSH 프로필에 넣을 수 있습니다.
 - 키트를 고치는 사람은 `./install.sh --local`로 이 폴더를 바로 이어 붙입니다. 이때는 플러그인이 쓰는 npm 패키지를 이 폴더에 먼저 받습니다.
@@ -237,7 +237,7 @@ DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 20
 GitHub 주소로 하나만 넣습니다. `<폴더>`는 `plugins/` 아래 폴더 이름입니다.
 
 ```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.2.0&path:plugins/korean"
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.3.0&path:plugins/korean"
 ```
 
 ### 추천 글꼴
@@ -256,7 +256,7 @@ brew install --cask font-pretendard font-d2coding font-ibm-plex-mono
 cd ~/dsh-korean && git pull && ./install.sh
 ```
 
-새 판의 태그에서 플러그인을 다시 받습니다. 그다음 DSH를 다시 켭니다.
+새 버전의 태그에서 플러그인을 다시 받습니다. 그다음 DSH를 다시 켭니다.
 
 ## 빼기
 
@@ -275,7 +275,7 @@ cd ~/dsh-korean && ./install.sh --remove
 | 휴대폰 주소가 열리지 않는다 | [Cloudflare 안내서](plugins/handheld/docs/setup-cloudflare.md)의 "잘 됐는지 확인하기"를 봅니다. |
 | iPhone에서 알림 버튼이 없다 | Safari 탭이 아니라 홈 화면 아이콘으로 엽니다. |
 
-해결되지 않으면 [이슈](https://github.com/dsh-korean/dsh-korean/issues)에 증상과 DSH 판을 적어 주세요. 토큰·이메일·주소 같은 개인 값은 적지 않습니다.
+해결되지 않으면 [이슈](https://github.com/dsh-korean/dsh-korean/issues)에 증상과 DSH 버전을 적어 주세요. 토큰·이메일·주소 같은 개인 값은 적지 않습니다.
 
 ## DSH Korean
 

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Búsqueda",
+    "description": "Conecta varios motores web como Exa y Brave, un motor automático en el orden elegido, el grupo Búsqueda en el menú / (/search, /exa, /brave) y un botón por chat para elegir motor o desactivar la búsqueda. Configura claves, orden y límite en esta página.\n\nNo es un complemento oficial de Exa, Brave ni de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Werkzeugaufruf-Reparatur",
+    "description": "Korrigiert fehlerhafte oder fehlende Argumente in Werkzeugaufrufen vor der Ausführung, erklärt nicht behebbare Fehler und lernt aus wiederkehrenden Mustern.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

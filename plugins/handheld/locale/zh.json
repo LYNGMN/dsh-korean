@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "手机工作区",
+    "description": "通过手机端应用同步查看会话并发送消息。审批请求会以通知推送供你直接允许或拒绝，还能查看代码变更。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

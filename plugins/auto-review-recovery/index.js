@@ -205,7 +205,14 @@ function askDecision(config, decision) {
     reason: `Auto review was unavailable after ${attempts} attempt${attempts === 1 ? '' : 's'}; approving this call runs it without an automated review.`,
     displayReason: {
       en: `Auto review is temporarily unavailable, so this call needs your approval.${suffix}`,
-      ko: `자동 검토를 재시도했지만 일시적으로 쓸 수 없어 직접 승인이 필요해요.${suffix}`
+      ko: `자동 검토를 재시도했지만 일시적으로 쓸 수 없어 직접 승인이 필요해요.${suffix}`,
+      zh: `自动审查已重试但暂时不可用，需要你亲自审批此调用。${suffix}`,
+      ja: `自動レビューを再試行しましたが一時的に利用できないため、手動での承認が必要です。${suffix}`,
+      es: `La revisión automática no está disponible temporalmente; esta llamada requiere tu aprobación.${suffix}`,
+      fr: `La révision automatique est temporairement indisponible ; cet appel nécessite votre approbation.${suffix}`,
+      de: `Auto-Review ist vorübergehend nicht verfügbar, daher erfordert dieser Aufruf deine Genehmigung.${suffix}`,
+      ru: `Автопроверка временно недоступна, поэтому этот вызов требует вашего подтверждения.${suffix}`,
+      pt: `A revisão automática está temporariamente indisponível, portanto esta chamada precisa da sua aprovação.${suffix}`
     }
   }
 }

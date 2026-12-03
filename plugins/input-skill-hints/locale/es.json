@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sugerencias de habilidades",
+    "description": "Muestra pistas grises tras /habilidad y completa opciones con Tab, adapta las descripciones al idioma de DSH, marca solo las habilidades invocables por la IA y permite buscar y consultar su estado con /skill-hints.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

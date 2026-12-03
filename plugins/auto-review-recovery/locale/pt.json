@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recuperação de revisão automática",
+    "description": "Tenta novamente uma revisão automática que falhou por limite de taxa ou erro temporário e pede sua aprovação se continuar falhando.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

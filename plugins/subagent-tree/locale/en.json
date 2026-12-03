@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Subagent Tree",
-    "description": "Shows subagents nested under their parent session in the sidebar.\n\nNot an official DeepSeek plugin."
+    "description": "Shows subagents nested under their parent session in the sidebar.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "モデル予備キー",
+    "description": "モデルに予備の API キーを登録しておき、使用中のキーが使えなくなったら次のキーへ切り替えます。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

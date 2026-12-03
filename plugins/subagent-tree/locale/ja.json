@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "サブエージェントツリー",
+    "description": "サイドバーでサブエージェントを親セッションの下に階層表示します。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

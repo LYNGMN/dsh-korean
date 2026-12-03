@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Arbeitsbereich verschieben",
+    "description": "Verschiebt eine Unterhaltung aus der Seitenleiste in einen anderen Arbeitsbereich oder löscht sie. Beim Verschieben bleiben Titel, Verlauf und Sitzungs-ID erhalten; gelöschte Einträge landen im Papierkorb.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Comandos GPSM",
+    "description": "Añade un grupo GPSM al menú /: elige un rol (revisión, pruebas, diseño, etc.) para insertar su guía y la IA recomienda la habilidad adecuada de gstack, pstack, superpowers o matt.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

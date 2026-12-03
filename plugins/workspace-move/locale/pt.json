@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mover espaço de trabalho",
+    "description": "Move uma conversa para outro espaço de trabalho ou exclui uma desnecessária pela barra lateral. Mover mantém título, histórico e ID da sessão; excluir envia o registro para a Lixeira.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

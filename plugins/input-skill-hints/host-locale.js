@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process'
  * Copied into each plugin on purpose: a plugin never imports another plugin.
  */
 
-export const SUPPORTED_LOCALES = Object.freeze(['en', 'ko'])
+export const SUPPORTED_LOCALES = Object.freeze(['en', 'ko', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt'])
 export const FALLBACK_LOCALE = 'en'
 /** Settings namespace and field owned by DSH's locale plugin. */
 export const LOCALE_NAMESPACE = 'locale'

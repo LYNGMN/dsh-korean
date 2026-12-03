@@ -241,7 +241,7 @@ Quit DSH completely (⌘Q) and reopen it. If the plugins screen shows 20 cards w
 Add one plugin by its GitHub address. `<folder>` is the folder name under `plugins/`.
 
 ```bash
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.2.0&path:plugins/korean"
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.3.0&path:plugins/korean"
 ```
 
 ### Recommended fonts

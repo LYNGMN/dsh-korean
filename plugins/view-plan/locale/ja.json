@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "プラン表示",
+    "description": "会話ビューに「プラン」タブを追加し、ToDo リストと提出された計画を一画面に並べて表示します。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

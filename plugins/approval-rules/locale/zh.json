@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "审批规则",
+    "description": "持续允许你曾批准的命令，无需询问即可放行只读检查；删除、合并、部署与密钥操作仍始终向你确认。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

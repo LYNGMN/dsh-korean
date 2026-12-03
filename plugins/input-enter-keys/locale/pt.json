@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tecla Enter",
+    "description": "Escolha se Enter envia ou quebra linha na entrada, envie texto em coreano com um único Enter durante a composição e mantenha o texto após o cursor ao escolher no menu /.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

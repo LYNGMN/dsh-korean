@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GPSM コマンド",
+    "description": "/ メニューに GPSM グループを追加します。レビュー・テスト・デザインなどの役割を選ぶとガイドがチップとして挿入され、AI が状況に合う gstack・pstack・superpowers・matt スキルを提案します。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

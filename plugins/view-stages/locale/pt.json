@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Etapas de trabalho",
+    "description": "Adiciona a aba Etapas de trabalho às visualizações da conversa mostrando o estágio do fluxo Git, do branch à implantação, e o que aguarda sua aprovação.\n\nNão é um plug-in oficial de Git ou da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

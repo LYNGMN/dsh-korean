@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Atalhos de comandos",
+    "description": "Acione plano, meta, compactar, permissão e modelo pelo teclado e veja o modo de plano e a meta atual direto na barra de entrada.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

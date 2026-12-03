@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Règles d'approbation",
+    "description": "Continue d’autoriser les commandes déjà approuvées et laisse passer les vérifications en lecture seule sans demander, tout en demandant toujours confirmation pour les suppressions, fusions, déploiements et secrets.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

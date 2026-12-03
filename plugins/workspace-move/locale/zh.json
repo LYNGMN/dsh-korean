@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "移动工作区",
+    "description": "将左侧列表中的会话移动到其他工作区，或删除不再需要的会话。移动时完整保留标题、记录与会话 ID，删除的记录移至废纸篓。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

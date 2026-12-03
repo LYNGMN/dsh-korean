@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Antigravity コマンド",
+    "description": "計画、目標、インタビュー、ブースト、チームワーク、学習、デバッグ、コードレビュー、ディープエージェント向けの Google Antigravity 風 /agy コマンドです。\n\nAntigravity・DeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

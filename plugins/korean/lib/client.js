@@ -3,7 +3,7 @@
 window.__ModuleLoader__.load({
   id: '@dsh-korean/korean',
   factory(require) {
-    const PACK = {"version":"1.2.0","appVersion":"0.2.2-rc.2"}
+    const PACK = {"version":"1.3.0","appVersion":"0.2.2-rc.5"}
     const LANGUAGE = { id: 'ko', label: '한국어', fallback: 'en' }
     const DICTIONARIES = {
       "account.notifications": {
@@ -539,7 +539,7 @@ window.__ModuleLoader__.load({
         "detail.no": "아니요",
         "detail.moreInInspect": "검사에서 {count}개 더 볼 수 있어요",
         "detail.status.running": "실행 중",
-        "detail.status.idle": "쉬는 중",
+        "detail.status.idle": "대기 중",
         "detail.status.ready": "준비됨",
         "detail.status.inactive": "비활성",
         "detail.status.provisioning": "준비하는 중",
@@ -955,6 +955,39 @@ window.__ModuleLoader__.load({
         "iconsFailed": "앱 아이콘을 불러오지 못했어요: {message}",
         "failed": "권한을 업데이트하지 못했어요: {message}",
         "queryFailed": "권한을 확인하지 못했어요: {message}"
+      },
+      "deepseekChatImport": {
+        "action.label": "DeepSeek 대화 가져오기",
+        "dialog.title": "DeepSeek 대화 기록 가져오기",
+        "dialog.description": "DeepSeek 웹사이트에서 내보낸 ZIP 파일(deepseek_data-*.zip)과 세션을 받을 작업 공간을 고르세요.",
+        "dialog.file": "내보낸 파일",
+        "dialog.chooseFile": "파일 고르기…",
+        "dialog.changeFile": "바꾸기",
+        "dialog.workspace": "작업 공간",
+        "dialog.chooseWorkspace": "작업 공간 고르기",
+        "dialog.cancel": "취소",
+        "dialog.close": "닫기",
+        "dialog.import": "가져오기",
+        "dialog.importing": "가져오는 중…",
+        "dialog.importingCount": "가져오는 중 {done}/{total}",
+        "dialog.uploading": "업로드 중 {percent}%",
+        "dialog.done": "완료",
+        "result.imported.one": "{name} 작업 공간으로 세션 {count}개를 가져왔어요.",
+        "result.imported.other": "{name} 작업 공간으로 세션 {count}개를 가져왔어요.",
+        "result.omitted.one": "가져오기 한도를 넘긴 이전 대화 {count}개는 가져오지 않았어요.",
+        "result.omitted.other": "가져오기 한도를 넘긴 이전 대화 {count}개는 가져오지 않았어요.",
+        "result.skipped.one": "대화 {count}개는 가져오지 못했어요.",
+        "result.skipped.other": "대화 {count}개는 가져오지 못했어요.",
+        "error.missing-manifest": "DeepSeek 내보내기 파일이 아니에요. manifest.json 파일이 없어요.",
+        "error.missing-index": "DeepSeek 내보내기 파일이 아니에요. 세션 색인 파일(chat_session_index.json)이 없거나 읽을 수 없어요.",
+        "error.unsupported-version": "지원하지 않는 내보내기 형식 버전이에요.",
+        "error.unreadable-archive": "읽을 수 있는 ZIP 압축 파일이 아니에요.",
+        "error.no-conversations": "내보내기 파일에 가져올 수 있는 대화가 없어요.",
+        "error.too-large": "파일이 너무 커요. 한도는 {limit}이에요.",
+        "error.workspace-not-found": "고른 작업 공간이 더 이상 없어요. 다른 작업 공간을 고르세요.",
+        "error.busy": "다른 가져오기가 실행 중이에요. 잠시 뒤에 다시 시도해 주세요.",
+        "error.upload-failed": "업로드하지 못했어요: {message}",
+        "error.unknown": "가져오지 못했어요: {message}"
       },
       "deliverables": {
         "presented.nativeUnavailable": "이 파일에는 쓸 수 있는 호스트 경로가 없어요. 사이드바에서 미리 보기로 확인해 주세요.",
@@ -3109,8 +3142,8 @@ window.__ModuleLoader__.load({
         "reorderModel": "모델 순서 변경",
         "reorderModelHelp": "끌어서 순서를 바꾸거나 위아래 화살표 키를 사용해 주세요.",
         "modelsEmpty": "선택기에 모델이 표시되지 않아요. 목록에 없는 ID도 직접 보낼 수는 있어요.",
-        "keyBlank": "API 키를 입력하거나, 저장된 키를 그대로 쓰려면 입력란을 비워 두세요.",
-        "keyBlankNew": "API 키를 입력하거나, 이 공급자가 다른 방식으로 인증한다면 입력란을 비워 두세요.",
+        "keyBlank": "API 키를 입력하거나, 저장된 키를 그대로 쓰려면 입력창을 비워 두세요.",
+        "keyBlankNew": "API 키를 입력하거나, 이 공급자가 다른 방식으로 인증한다면 입력창을 비워 두세요.",
         "keyIllegalCharacters": "API 키 형식이 올바르지 않아요. 확인해 주세요.",
         "modelIdRequired": "모델 ID는 꼭 입력해야 해요.",
         "modelIdDuplicate": "모델 ID는 겹치면 안 돼요.",
@@ -3316,7 +3349,8 @@ window.__ModuleLoader__.load({
         "searchSection": "웹 검색 공급자",
         "fetchSection": "웹 가져오기 공급자",
         "providerDeepSeek": "DeepSeek Search API",
-        "providerLegacy": "DeepSeek(레거시)",
+        "providerLegacy": "DeepSeek 서버 측 검색",
+        "searchAutoHint": "대화에 선택한 모델을 따라요. DeepSeek 모델은 건당 요금이 없는 DeepSeek 서버 측 검색을 쓰고, 다른 모델은 DeepSeek Search API를 써요.",
         "legacyKeyHint": "계정 모델 요청에는 로그인한 계정을 쓰고, 그 밖에는 이 API 키({ref})를 써요. 이 키는 기본적으로 모델 페이지와 함께 써요.",
         "maxUses": "요청당 최대 검색 횟수",
         "maxUsesHint": "Messages 요청 한 번에 서버 쪽에서 실행하는 최대 검색 횟수예요. 양의 정수이고 기본값은 5예요.",
@@ -3404,7 +3438,7 @@ window.__ModuleLoader__.load({
         "search": "단축키 검색",
         "close": "키보드 단축키 닫기",
         "application": "애플리케이션",
-        "input": "메시지 입력란",
+        "input": "메시지 입력창",
         "menus": "메뉴와 대화 상자",
         "approval": "승인 영역",
         "unbound": "단축키 없음",
@@ -4367,14 +4401,14 @@ window.__ModuleLoader__.load({
         "status.running": "실행 중",
         "status.subagentsRunning.one": "하위 에이전트 {n}개 실행 중",
         "status.subagentsRunning.other": "하위 에이전트 {n}개 실행 중",
-        "status.idle": "쉬는 중",
+        "status.idle": "대기 중",
         "status.waitingApproval": "승인 대기 중",
         "status.planReview": "계획 검토 대기 중",
         "status.waitingAnswer": "답변 대기 중",
         "status.compact.approval": "승인",
         "status.compact.planReview": "계획 검토",
         "status.compact.answer": "답변",
-        "status.completed": "완료",
+        "status.completed": "완료됨",
         "hover.created": "생성: {time}",
         "hover.copied": "복사됨",
         "date.ymd": "{y}-{m}-{d}",
@@ -4389,51 +4423,236 @@ window.__ModuleLoader__.load({
     }
     // 내장 플러그인 카드의 이름·설명. 영어 원문 → 한국어.
     const PACKAGE_TEXT = new Map(Object.entries({
+      "Timer service for cordis": "Cordis용 타이머 서비스를 제공해요.",
+      "timer": "타이머",
       "Provide automation-only ACP communication and process lifecycle management over dsh-base.": "dsh-base 위에서 자동화 전용 ACP 통신과 프로세스 수명 주기 관리를 제공해요.",
       "ACP profile": "ACP 프로필",
       "Run agents through JSON-RPC over standard input and output for automation.": "자동화를 위해 표준 입력과 출력의 JSON-RPC로 에이전트를 실행해요.",
       "ACP server": "ACP 서버",
       "Show optional action cards below answers for enabled experiments, and report the user's choices back to the conversation.": "켜 둔 실험 기능의 선택형 액션 카드를 답변 아래에 보여 주고, 사용자가 고른 내용을 대화에 알려 줘요.",
       "Action cards": "액션 카드",
+      "Default model selection shared by Agent entry points": "에이전트 진입점이 함께 쓰는 기본 모델 선택 기능이에요.",
+      "agent-default-model": "에이전트 기본 모델",
+      "Workspace context loader for AGENTS.md/CLAUDE.md instruction files": "에이전트용 AGENTS.md와 CLAUDE.md 지침 파일을 불러오는 작업 공간 컨텍스트 로더예요.",
+      "agent-instructions": "에이전트 지침",
+      "The concrete agent loop plugin for the DeepSeek Harness": "DeepSeek Harness의 실제 에이전트 루프 플러그인이에요.",
+      "agent-loop": "에이전트 루프",
+      "Declarative Agent preset registry and profile-backed editing": "선언형 에이전트 프리셋 레지스트리와 프로필 기반 편집을 제공해요.",
+      "agent-preset-registry": "에이전트 프리셋 레지스트리",
       "Displays a blue circle below the message composer.": "메시지 입력창 아래에 파란 원을 표시해요.",
       "Composer decoration": "입력창 장식",
       "Connects a remote MCP server to make its tools available to the agent.": "원격 MCP 서버를 연결해 에이전트가 그 도구를 쓸 수 있게 해요.",
       "Demo MCP connection": "데모 MCP 연결",
+      "Declare an Agent capability composition in Cordis YAML": "Cordis YAML로 에이전트 기능 구성을 선언해요.",
+      "agent-preset": "에이전트 프리셋",
       "Manage the shared task board for a subagent tree.": "하위 에이전트 트리가 함께 쓰는 작업 보드를 관리해요.",
       "Team collaboration": "팀 협업",
+      "Deprecated tool presentation selector; use dsh-tool-executor-native or dsh-tool-executor-ptc directly": "지원 중단된 도구 실행 방식 선택기예요. 대신 dsh-tool-executor-native나 dsh-tool-executor-ptc를 직접 쓰세요.",
+      "agent-tool-presentation": "에이전트 도구 실행 방식",
+      "Agent interface, registry, initiator scope, and event vocabulary for the DeepSeek Harness": "DeepSeek Harness의 에이전트 인터페이스, 레지스트리, 시작자 범위, 이벤트 체계를 제공해요.",
+      "agent": "에이전트",
+      "Typert Remote Host dispatcher and Client API endpoint": "Typert Remote 호스트 디스패처와 클라이언트 API 엔드포인트예요.",
+      "api-gateway": "API 게이트웨이",
+      "Job Remote observation stream and the reference-counted client job-output service": "작업 Remote 관찰 스트림과 참조 횟수 기반 클라이언트 작업 출력 서비스예요.",
+      "api-job-controller": "백그라운드 작업 API 컨트롤러",
       "Control which methods non-owner connections can access and retain permission snapshots for each connection.": "소유자가 아닌 연결이 쓸 수 있는 메서드를 제어하고, 연결마다 권한 스냅샷을 보관해요.",
       "Remote access control": "원격 접근 제어",
+      "Remote BFF assembly for application-selected Host capabilities": "애플리케이션이 선택한 호스트 기능을 위한 Remote BFF를 구성해요.",
+      "api-remotes": "API 리모트",
+      "Session Remote commands, cold reads, and live control transport": "세션 Remote 명령, 초기 상태 읽기, 실시간 제어 전송을 담당해요.",
+      "api-session-controller": "세션 API 컨트롤러",
+      "Remote owner for the configuration surfaces over the settings-domain seams": "설정 도메인 계층 위에서 동작하는 구성 화면용 Remote 소유자예요.",
+      "api-settings-controller": "설정 API 컨트롤러",
+      "Session-owned interactive terminals with shell discovery, screen recovery and typed Remote control": "셸 탐색, 화면 복구, 타입이 지정된 Remote 제어를 갖춘 세션 전용 대화형 터미널이에요.",
+      "api-terminal-controller": "터미널 API 컨트롤러",
+      "Workspace Remote commands and reconnect-safe state transport": "작업 공간 Remote 명령과 재연결 안전 상태 전송을 담당해요.",
+      "api-workspace-controller": "작업 공간 API 컨트롤러",
+      "Workspace file service and Client resource provider: bounded reads, directory listing, and live metadata over the workspaceFiles Remote namespace": "작업 공간 파일 서비스와 클라이언트 리소스 공급자예요. workspaceFiles Remote 네임스페이스로 범위 제한 읽기, 폴더 목록 조회, 실시간 메타데이터를 제공해요.",
+      "api-workspace-files": "작업 공간 파일 API",
+      "Private content-addressed DSH_HOME attachment storage": "내용 주소 기반의 비공개 DSH_HOME 첨부 파일 저장소예요.",
+      "attachment-local": "로컬 첨부 파일 저장소",
+      "Authorization seam (ctx.authorization): plugin-owned flows that obtain a credential through a conversation with the human": "권한 부여 계층(ctx.authorization)이에요. 사람과의 대화를 통해 자격 증명을 얻는 플러그인 자체 흐름을 제공해요.",
+      "authorization": "권한 부여",
       "Run Bash commands in local subprocesses.": "로컬 하위 프로세스에서 Bash 명령을 실행해요.",
       "Local Bash execution": "로컬 Bash 실행",
+      "Sandbox-consuming implementation of the DeepSeek Harness bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)": "DeepSeek Harness Bash 실행기 계층의 샌드박스 구현이에요. ctx.sandbox로 모든 명령을 격리하고 거부 및 적용 결과를 보고해요.",
+      "bash-sandbox": "샌드박스 Bash",
+      "Authenticated RPC transport and generation lifecycle": "인증된 RPC 전송과 세대 수명 주기를 관리해요.",
+      "connection": "연결",
+      "Agent-scoped browser file upload, streaming intake, and staged receipt service": "에이전트 범위 브라우저 파일 업로드, 스트리밍 수신, 임시 저장 접수 서비스예요.",
+      "file-upload": "파일 업로드",
+      "Web client graph synchronization and rebuilt-bundle reload transport": "웹 클라이언트 그래프 동기화와 다시 빌드된 번들 다시 불러오기 전송을 담당해요.",
+      "hmr": "실시간 다시 불러오기 (HMR)",
+      "Locale plugin: Host-backed preference, extensible language catalog, browser fallback, and typed built-in dictionaries": "언어 플러그인이에요. 호스트 기반 기본 설정, 확장 가능한 언어 목록, 브라우저 폴백, 타입이 지정된 기본 사전을 제공해요.",
+      "locale": "언어",
+      "Client module system, dual-face: node half composes the __DSH_BOOT__ entry graph (incremental dsh.client scan, bundle route, index tap, webPlugins service); browser half is the lazy-CJS module table the vendored cordis Loader consumes as its internal seam": "양면 구조의 클라이언트 모듈 시스템이에요. Node 쪽은 __DSH_BOOT__ 진입 그래프를 구성하고, 브라우저 쪽은 내장 Cordis 로더가 쓰는 지연 CJS 모듈 표를 제공해요.",
+      "modules": "클라이언트 모듈",
+      "Desktop product event collection and authenticated Host reporting": "데스크톱 제품 이벤트를 수집하고 인증된 호스트 보고를 처리해요.",
+      "product-analytics": "제품 분석",
+      "Unified client resource model: protocol-registered providers turn URL addresses into live values, consumed through the useResource global standard hook": "통합 클라이언트 리소스 모델이에요. 프로토콜로 등록한 공급자가 URL 주소를 실시간 값으로 바꾸고 useResource 표준 훅으로 사용해요.",
+      "resources": "클라이언트 리소스",
+      "Application keyboard command registry and physical-key routing": "애플리케이션 키보드 명령 레지스트리와 물리 키 라우팅을 담당해요.",
+      "shortcuts": "단축키",
+      "Display account notifications and refresh localized content": "계정 알림을 표시하고 현지화된 내용을 새로 고쳐요.",
       "Account notifications": "계정 알림",
       "Show optional action cards below answers, with each experiment's own controls.": "선택형 액션 카드를 답변 아래에 보여 주고, 실험 기능마다 전용 조작 버튼을 함께 표시해요.",
       "Action card display": "액션 카드 표시",
+      "Agent-preset surfaces: the default for later sessions, this session's seat, and the composition editor": "에이전트 프리셋 화면이에요. 이후 세션 기본값, 현재 세션 자리, 구성 편집기를 제공해요.",
+      "ui-agent-preset": "에이전트 프리셋 UI",
       "View shared tasks for the subagent tree.": "하위 에이전트 트리가 함께 쓰는 작업을 확인해요.",
       "Task board": "작업 보드",
+      "Approval composer takeover over the scoped Remote Event waterfall": "범위가 지정된 Remote 이벤트 흐름 위에서 동작하는 승인 입력창 전환 UI예요.",
+      "ui-approval": "승인 UI",
+      "Dynamic attachment presentation plugin for conversation input, message-image, and trajectory image slots": "대화 입력, 메시지 이미지, 실행 흐름 이미지 슬롯을 위한 동적 첨부 파일 표시 플러그인이에요.",
+      "ui-attachment": "첨부 파일 UI",
+      "Official DeepSeek Harness brand artwork and click-triggered home background": "공식 DeepSeek Harness 브랜드 아트워크와 클릭으로 여는 홈 배경을 제공해요.",
+      "ui-brand-official": "공식 브랜드 UI",
+      "Chat Conversation target, node definitions, renderers, and details surface": "채팅 대화 대상, 노드 정의, 렌더러, 세부 정보 화면을 제공해요.",
+      "ui-chat": "채팅 UI",
+      "Client command surface: global directory cache, '/' source, three command UI kinds, popupSelect registry": "클라이언트 명령 화면이에요. 전역 폴더 캐시, '/' 입력 소스, 세 가지 명령 UI 유형, popupSelect 레지스트리를 제공해요.",
+      "ui-commands": "명령 UI",
+      "Typed, plugin-extensible context menus with captured targets and shared Web presentation": "대상 캡처와 공용 웹 표시를 지원하는 플러그인 확장형 컨텍스트 메뉴예요.",
       "Context menus": "컨텍스트 메뉴",
+      "Target-neutral Conversation assembly, shell, composer, queue, and view navigation": "대상에 구애받지 않는 대화 조합, 셸, 입력창, 대기열, 보기 탐색을 제공해요.",
+      "ui-conversation": "대화 UI",
+      "Cordis dynamic-plugin definition card: the keyed cordis_define tool row with its run/stop switch": "실행/중지 스위치가 달린 cordis_define 도구 줄로 동적 플러그인 정의 카드를 보여 줘요.",
+      "ui-cordis": "동적 플러그인 카드 UI",
       "Show the proposal card after an answer with location choice, creation progress, undo and restore.": "답변 뒤에 제안 카드를 보여 줘요. 위치 선택, 만드는 진행 상황, 실행 취소와 복원을 지원해요.",
       "Personalized page cards": "맞춤 페이지 카드",
+      "Changed-files card with per-file comparison tabs, delivery cards, and clickable final-response file references for Web": "파일별 비교 탭이 있는 변경 파일 카드, 전달 카드, 웹용 클릭 가능한 최종 응답 파일 참조를 제공해요.",
+      "ui-deliverables": "결과물 UI",
+      "In-app directory browsing surface: the workspace directory-flow owner rendering the host's listing and creation primitives": "호스트의 목록·생성 기본 요소를 그리는 앱 내 작업 공간 폴더 탐색 흐름 화면이에요.",
+      "ui-directory-picker-browse": "폴더 찾아보기 UI",
+      "Native directory-picker surface: the renderless workspace directory-flow occupant driving the local Desktop or Host OS chooser": "로컬 데스크톱이나 호스트 OS 선택기를 여는 화면 없는 기본 작업 공간 폴더 선택 흐름이에요.",
+      "ui-directory-picker-native": "시스템 폴더 선택 UI",
       "Customize plugin entries in the left sidebar, conversation views, and right sidebar, and quickly create new plugins.": "왼쪽 사이드바, 대화 보기, 오른쪽 사이드바의 플러그인 항목을 원하는 대로 바꾸고, 새 플러그인을 빠르게 만들어요.",
       "Interface customization": "화면 사용자 지정",
+      "Original-file saving and image clipboard actions for Web and Desktop": "웹과 데스크톱에서 원본 파일을 저장하고 이미지 클립보드 동작을 제공해요.",
       "File actions": "파일 작업",
       "Drag original files into the composer or other applications, with localized failure feedback.": "원본 파일을 입력창이나 다른 앱으로 끌어다 놓아요. 실패하면 화면 언어로 피드백을 보여 줘요.",
       "File dragging": "파일 끌어다 놓기",
+      "Session goal surface: GoalBar docked above the composer, read from the goal session projection": "입력창 위에 고정되어 목표 세션 프로젝션을 보여 주는 GoalBar 화면이에요.",
+      "ui-goal": "목표 UI",
+      "Input trigger pipeline: '/' and '@' detection, candidate menu, pick routing to registered sources": "'/'와 '@' 감지를 포함해 후보 메뉴와 등록된 소스 선택 라우팅을 처리해요.",
+      "ui-input-trigger": "입력 트리거 UI",
+      "Session-header background-job list with on-demand streaming record panels": "필요할 때 스트리밍 기록 패널을 여는 세션 상단 백그라운드 작업 목록이에요.",
+      "ui-jobs": "백그라운드 작업 UI",
+      "Shell plugin: three-column AppFrame with drag handles, ctx.layout viewing-state service (navigation + panels)": "크기 조절 핸들이 있는 3단 AppFrame과 탐색·패널 상태 서비스(ctx.layout)를 제공하는 셸 플러그인이에요.",
+      "ui-layout": "레이아웃 UI",
+      "The Web feedback surface: per-message Like/Dislike in the assistant-message action strip and the feedback dialog behind both ratings and /feedback, backed by the messageFeedback and sessionFeedback Host Remotes": "메시지별 좋아요/싫어요 피드백과 /feedback 창을 제공하며 messageFeedback·sessionFeedback 호스트 Remote와 연결돼요.",
+      "ui-message-feedback": "메시지 피드백 UI",
+      "Model selection over the shared model catalog, Session projection, and session.selectModel": "공용 모델 목록, 세션 프로젝션, session.selectModel로 모델을 선택해요.",
+      "ui-model-selection": "모델 선택 UI",
+      "Session application submenus and native opening controls for directories and previewed files": "세션에서 폴더와 미리 보기 중인 파일을 외부 앱으로 여는 하위 메뉴와 기본 제어 기능을 제공해요.",
+      "ui-open-in-app": "앱으로 열기 UI",
+      "Permission surfaces: a new-session default in General settings and a current-session /permission popup over the permissions projection": "일반 설정의 새 세션 기본값과 현재 세션 /permission 팝업을 제공하는 권한 화면이에요.",
+      "ui-permission-presets": "권한 프리셋 UI",
+      "Plan mode controls, persistent transcript plan cards, and sidebar Markdown previews": "계획 모드 제어, 대화 기록 속 계획 카드, 사이드바 Markdown 미리 보기를 제공해요.",
+      "ui-plan": "계획 UI",
+      "Plugin management for the dsh web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages": "사이드바 플러그인 패널에서 설치된 플러그인 패키지를 설치, 활성화, 비활성화, 재시도, 구성해요.",
+      "ui-plugin-manager": "플러그인 관리자 UI",
       "Browse configured plugin indexes and install their packages.": "설정해 둔 플러그인 인덱스를 둘러보고 패키지를 설치해요.",
       "Plugin discovery": "플러그인 둘러보기",
       "Show the Enable card for a recommended official plugin after an answer, with its details and your choice.": "답변 뒤에 추천하는 공식 플러그인의 켜기 카드를 보여 줘요. 세부 정보와 선택 결과도 함께 표시해요.",
       "Plugin recommendation cards": "플러그인 추천 카드",
+      "Unified Web @file and @session reference source": "웹 통합 @파일 및 @세션 참조 소스를 제공해요.",
+      "ui-reference": "참조 UI",
+      "Browser UI renderer: React slot bindings, ctx.uiRenderer, and the assembled application root": "React 슬롯 바인딩, ctx.uiRenderer, 조합된 애플리케이션 루트를 제공하는 브라우저 UI 렌더러예요.",
+      "ui-renderer": "UI 렌더러",
       "The Automation tasks page in the sidebar, plus task cards and reminder marks in sessions.": "사이드바의 자동화 작업 페이지와, 세션에 보이는 작업 카드와 알림 표시를 제공해요.",
       "Task interface": "작업 화면",
       "Masks recognized keys, tokens, and passwords in sent messages.": "보낸 메시지에서 키, 토큰, 비밀번호로 인식한 부분을 가려요.",
+      "ui-secret-mask": "비밀 정보 가리기 UI",
+      "Session Controller adapter for React and session-scoped slots": "React용 세션 컨트롤러 어댑터와 세션 범위 슬롯을 제공해요.",
+      "ui-session": "세션 UI",
+      "Manage DeepSeek login and open Platform billing pages": "DeepSeek 로그인을 관리하고 플랫폼 결제 페이지를 열어요.",
+      "ui-settings-account": "계정 설정 UI",
+      "Settings page of the agent loop on the dsh web client's Plugins page: the parallel tool-call cap of the agent-loop namespace": "플러그인 페이지의 에이전트 루프 설정에서 병렬 도구 호출 상한을 관리해요.",
+      "ui-settings-agent-loop": "에이전트 루프 설정 UI",
+      "Settings ownerless-copy and product onboarding plugin: the General section, shell trigger/header chrome content, settings dictionaries, and the versioned welcome notice": "일반 설정 구역, 셸 상단 크롬 문구, 설정 사전, 버전별 환영 안내를 제공하는 플러그인이에요.",
+      "ui-settings-general": "일반 설정 UI",
+      "Models settings and shared product-onboarding dialogs over existing settings and credential joins": "기존 설정·자격 증명 연동 위에서 동작하는 모델 설정과 공용 제품 온보딩 대화 상자를 제공해요.",
+      "ui-settings-models": "모델 설정 UI",
+      "Read-only Cordis Loader inventory tab in Web Plugins settings": "웹 플러그인 설정의 읽기 전용 Cordis 로더 목록 탭이에요.",
+      "ui-settings-plugin-inventory": "내장 플러그인 목록 UI",
+      "Built-in plugins settings section for the dsh web client: the Settings navigation entry and the tab chrome feature-owned tabs register into": "설정 탐색 항목과 각 기능이 등록하는 탭 틀을 포함한 내장 플러그인 설정 구역이에요.",
+      "ui-settings-plugins": "플러그인 설정 UI",
+      "General settings control for Session-log upload with DeepSeek API requests": "DeepSeek API 요청 시 세션 로그 업로드 여부를 정하는 일반 설정 항목이에요.",
+      "ui-settings-session-log": "세션 로그 설정 UI",
+      "Settings page of the shell executor on the dsh web client's Plugins page: the command timeout and the per-stream output cap of the shell namespace": "플러그인 페이지의 셸 실행기 설정에서 명령 제한 시간과 스트림별 출력 상한을 관리해요.",
+      "ui-settings-shell": "셸 설정 UI",
+      "Settings page of Subagent delegation on the dsh web client's Plugins page: recursion depth, parallel capacity, and the models agents may choose for subagents": "플러그인 페이지의 하위 에이전트 위임 설정에서 재귀 깊이, 병렬 용량, 허용 모델을 관리해요.",
+      "ui-settings-subagent": "하위 에이전트 설정 UI",
+      "Settings page for web search and fetch on the dsh web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings": "웹 검색과 가져오기 플러그인 설정 페이지에서 공급자 메뉴, 검색 결과 수, API 요금 청구, 서버 측 검색 설정을 관리해요.",
+      "ui-settings-web-search": "웹 검색 설정 UI",
+      "Settings domain base plugin: shared configuration forms and the canonical settings slot-type contract": "공용 구성 폼과 표준 설정 슬롯 타입 계약을 제공하는 설정 도메인 기본 플러그인이에요.",
+      "ui-settings": "설정 UI",
+      "Keyboard shortcut reference, recording, and local preference editing": "키보드 단축키 안내, 키 입력 기록, 로컬 기본 설정 편집을 제공해요.",
+      "ui-shortcuts": "단축키 UI",
+      "Sandboxed Web browser tabs for the right Sidebar": "오른쪽 사이드바용 샌드박스 웹 브라우저 탭을 제공해요.",
+      "ui-sidebar-browser": "사이드바 브라우저 UI",
+      "Extensible Sidebar previews for Office documents, spreadsheets, Markdown, code, images, PDF, HTML, and plain text": "Office 문서, 스프레드시트, Markdown, 코드, 이미지, PDF, HTML, 일반 텍스트용 확장 가능한 사이드바 미리 보기를 제공해요.",
+      "ui-sidebar-documentpreview": "사이드바 문서 미리 보기 UI",
+      "The workspace files page and one workspace directory tree per pane beside docked and floating file previews, listed lazily over the workspaceFiles Remote namespace": "고정 및 플로팅 파일 미리 보기 옆의 작업 공간 파일 페이지와 각 창 옆 폴더 트리를 제공하며 workspaceFiles Remote 네임스페이스로 지연 목록 조회를 해요.",
+      "ui-sidebar-files": "사이드바 파일 UI",
+      "Right Sidebar: the docking surface's session-bound state, its panel and header expand control, and the navigation service over it": "오른쪽 사이드바의 세션별 도킹 상태, 패널·상단 확장 제어, 탐색 서비스를 제공해요.",
+      "ui-sidebar-right": "오른쪽 사이드바 UI",
+      "Interactive shell tabs for the right Sidebar": "오른쪽 사이드바용 대화형 셸 탭을 제공해요.",
+      "ui-sidebar-terminal": "사이드바 터미널 UI",
+      "Sidebar plugin: session multi-level tree, search, grouping, state dots": "세션 다단계 트리, 검색, 그룹화, 상태 점을 제공하는 사이드바 플러그인이에요.",
+      "ui-sidebar": "사이드바 UI",
+      "Web skill references and the dedicated skill tool row": "웹 스킬 참조와 전용 스킬 도구 줄을 제공해요.",
+      "ui-skill": "스킬 UI",
+      "Subagent conversation catalog, continuation routing UI, and '@' reference source": "하위 에이전트 대화 목록, 이어가기 라우팅 UI, '@' 참조 소스를 제공해요.",
+      "ui-subagent": "하위 에이전트 UI",
+      "Theme plugin: Host bootstrap for the pre-plugin palette; ThemeRuntime for light/dark/system state and icon replacements; --dsw-* token styles and Appearance settings row": "호스트 초기 팔레트 부트스트랩, 라이트/다크/시스템 테마용 ThemeRuntime, 아이콘 교체, --dsw-* 토큰 스타일, 모양 설정 줄을 제공하는 플러그인이에요.",
+      "ui-theme": "테마 UI",
+      "Client Tool call-tree renderer and keyed per-tool presentation slot": "클라이언트 도구 호출 트리 렌더러와 도구별 표시 슬롯을 제공해요.",
+      "ui-tool": "도구 UI",
+      "Trajectory event ledger and timing overview with live tool-result inspection": "실행 흐름 이벤트 원장과 시간 요약, 실시간 도구 결과 검사를 제공해요.",
+      "ui-trajectory": "실행 흐름 UI",
+      "Web ask_user_question composer takeover and plan-review presentation UI": "웹 ask_user_question 입력창 전환과 계획 검토 화면 UI를 제공해요.",
+      "ui-user-questions": "사용자 질문 UI",
+      "Durable workflow-run Conversation Node and nested member disclosure for dsh web": "dsh 웹용 지속형 워크플로 실행 대화 노드와 중첩 멤버 펼침 보기를 제공해요.",
+      "ui-workflow-run": "워크플로 실행 UI",
+      "Workspace picker plugin: one WorkspacePicker registered into the sidebar and empty-state workspace slots": "사이드바와 빈 상태 작업 공간 슬롯에 WorkspacePicker를 등록하는 작업 공간 선택기 플러그인이에요.",
+      "ui-workspace": "작업 공간 UI",
+      "Human-facing slash command for explicit session compaction": "세션을 직접 압축하는 사용자용 슬래시 명령이에요.",
+      "command-compact": "압축 명령",
+      "Log-only session feedback: the record event, the sessionFeedback Host Remote, and the human-facing slash command": "기록 전용 세션 피드백의 이벤트, sessionFeedback 호스트 Remote, 사용자용 슬래시 명령을 제공해요.",
+      "command-feedback": "피드백 명령",
+      "Human-facing slash command for persisted same-session goals": "같은 세션에 저장되는 목표를 다루는 사용자용 슬래시 명령이에요.",
+      "command-goal": "목표 관리 명령",
+      "Plugin-owned human command registry for DeepSeek Harness UIs": "DeepSeek Harness UI용 플러그인 소유 사용자 명령 레지스트리예요.",
+      "commands": "명령 레지스트리",
+      "Token-meter-driven compaction policy and LLM summarization backend for the DeepSeek Harness": "DeepSeek Harness의 토큰 측정 기반 압축 정책과 LLM 요약 백엔드예요.",
+      "compaction-basic": "컨텍스트 압축",
+      "Durable image offload for image-capable routes: replace over-budget request images with placeholders and retry": "이미지 지원 경로에서 한도를 넘은 요청 이미지를 자리 표시자로 바꾸고 다시 시도하는 지속형 이미지 오프로드예요.",
+      "compaction-image-offload": "이미지 오프로드 압축",
+      "Replay-safe model-free head/middle/tail pruning for tool-result surface nodes": "도구 결과 표시 노드의 앞·중간·끝 부분을 모델 없이 안전하게 줄여 재현 일관성을 유지해요.",
+      "compaction-tool-result-pruner": "도구 결과 정리",
       "Register Computer Use providers by name, with one provider per name.": "컴퓨터 사용 공급자를 이름으로 등록해요. 이름 하나에 공급자 하나만 둘 수 있어요.",
       "Computer provider registry": "컴퓨터 공급자 레지스트리",
+      "Persist plugin configuration through profile patches and Loader reconciliation": "프로필 패치와 로더 조정을 통해 플러그인 설정을 저장해요.",
+      "config-editor": "설정 편집기",
+      "Browser half of dynamic dual-half plugin packages: event subscription, closure evaluation, guard facade, and loader entries": "동적 양면 플러그인 패키지의 브라우저 쪽 모듈이에요. 이벤트 구독, 클로저 평가, 가드 퍼사드, 로더 항목을 맡아요.",
+      "cordis-client-runner": "Cordis 클라이언트 실행기",
+      "Dynamic package definition registry, host-half sandbox lifecycle, and invoke handler table for model-mounted dual-half packages": "모델이 올리는 동적 양면 패키지를 위한 정의 레지스트리, 호스트 쪽 샌드박스 수명 주기, 호출 핸들러 표를 제공해요.",
+      "cordis-host-runner": "Cordis 호스트 실행기",
       "Proposes a page or small tool you can keep, below the answer; after you click Create it is built in the background as a plugin page that you can cancel, undo and restore. A build takes minutes and many tokens.": "계속 쓸 수 있는 페이지나 작은 도구를 답변 아래에 제안해요. 만들기를 누르면 백그라운드에서 플러그인 페이지로 만들고, 취소, 실행 취소, 복원을 할 수 있어요. 만드는 데 몇 분이 걸리고 토큰을 많이 써요.",
       "Personalized pages": "맞춤 페이지",
+      "File-backed credentials provider ($DSH_HOME/.env under the live process environment) for the DeepSeek Harness": "실행 프로세스 환경 아래의 파일 기반 자격 증명 공급자($DSH_HOME/.env)예요.",
+      "credentials-local": "로컬 자격 증명",
       "Currently supports macOS; Windows support is in development. Loads computer use for existing and new PTC sessions. Switch to PTC mode and grant Accessibility and Screen Recording permissions to use it.": "지금은 macOS를 지원하고, Windows 지원은 개발 중이에요. 기존 PTC 세션과 새 PTC 세션에 컴퓨터 사용을 불러와요. 쓰려면 PTC 모드로 전환하고 손쉬운 사용과 화면 기록 권한을 허용해 주세요.",
       "Computer use": "컴퓨터 사용",
       "Manage application access, permissions, and logged tool execution for Computer Use.": "컴퓨터 사용의 앱 접근, 권한, 기록이 남는 도구 실행을 관리해요.",
       "Computer Use service": "컴퓨터 사용 서비스",
+      "Sign in to DeepSeek and manage account credentials and notifications": "DeepSeek에 로그인하고 계정 자격 증명과 알림을 관리해요.",
       "DeepSeek account": "DeepSeek 계정",
+      "Upload a chat export ZIP from the DeepSeek website with the button next to New session; each conversation becomes a session in the workspace you choose.": "새 세션 옆 버튼으로 DeepSeek 웹사이트의 대화 내보내기 ZIP을 업로드해요. 각 대화는 고른 작업 공간의 세션이 돼요.",
+      "DeepSeek chat import": "DeepSeek 대화 가져오기",
+      "Additive request-field registry for the official DeepSeek LLM API adapter": "공식 DeepSeek LLM API 어댑터에 요청 필드를 더하는 레지스트리예요.",
+      "deepseek-llm-api-extensions": "DeepSeek LLM API 확장",
       "Provide shared model guidance for file links and deliverables across application environments.": "어느 실행 환경에서나 모델이 파일 링크와 결과물을 같은 방식으로 다루도록 공통 안내를 제공해요.",
       "Deliverable file references": "결과물 파일 참조",
       "Provide speech transcription for browser clients.": "브라우저 클라이언트에 음성 받아쓰기를 제공해요.",
@@ -4491,77 +4710,544 @@ window.__ModuleLoader__.load({
       "Voice input": "음성 입력",
       "Create named Git worktrees and change the current session's working directory.": "이름 붙인 Git 워크트리를 만들고 현재 세션의 작업 폴더를 바꿔요.",
       "Worktree service": "워크트리 서비스",
+      "Local-filesystem ctx.fileReferences provider with bounded fuzzy indexes": "제한된 퍼지 색인을 갖춘 로컬 파일 시스템 ctx.fileReferences 공급자예요.",
+      "file-reference-local": "로컬 파일 참조",
       "Access files through the local filesystem.": "로컬 파일 시스템으로 파일에 접근해요.",
       "Local filesystem": "로컬 파일 시스템",
+      "File-context policy plugin for the DeepSeek Harness — observed-state, read-before-edit, and version-guarded write/edit added over the ctx.fs provider seam through the fs/* event gate (no service API)": "fs/* 이벤트 게이트를 통해 ctx.fs 공급자 계층에 관찰 상태, 수정 전 읽기, 버전 검증 쓰기/수정을 더하는 파일 컨텍스트 정책 플러그인이에요.",
+      "fs-observation-policy": "파일 관찰 정책",
+      "Sandbox-enforcing implementation of the DeepSeek Harness filesystem seam: fences write/edit by the per-call sandbox mode (read-only denies mutation, workspace-write contains it to the workspace + temp roots) while reads pass through": "호출별 샌드박스 모드에 따라 쓰기와 수정을 제한하는 파일 시스템 구현이에요. 읽기는 허용하고 읽기 전용에서는 변경을 막으며 작업 공간 쓰기는 작업 공간과 임시 폴더로 제한해요.",
+      "fs-sandbox": "샌드박스 파일 시스템",
+      "Race-fenced same-session goal-round driver": "경합을 방지하는 같은 세션 목표 라운드 드라이버예요.",
+      "goal-round-driver": "목표 라운드 드라이버",
+      "Event-sourced same-session goal state and lifecycle service for the DeepSeek Harness": "DeepSeek Harness용 이벤트 소싱 기반의 같은 세션 목표 상태와 수명 주기 서비스예요.",
+      "goal": "목표 관리",
       "Give the model the Harness source directory and Web URL without changing its system prompt.": "시스템 프롬프트를 바꾸지 않고 Harness 소스 폴더와 웹 URL을 모델에 알려 줘요.",
       "Harness development context": "Harness 개발 컨텍스트",
       "Run a single task directly with the core Agent/Session runner over dsh-base, without a Host, HTTP, or browser layer.": "호스트, HTTP, 브라우저 계층 없이 dsh-base 위에서 핵심 에이전트/세션 실행기로 작업 하나를 바로 실행해요.",
       "Headless profile": "헤드리스 프로필",
+      "Coordinated module and profile configuration hot reload": "모듈과 프로필 설정의 조정된 실시간 다시 불러오기를 처리해요.",
+      "Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the DeepSeek Harness web GUI host": "부팅 시 호스트 환경을 판별해 기본 선택기나 앱 내 탐색 백엔드를 올리는 적응형 폴더 선택기예요.",
+      "directory-picker-auto": "자동 폴더 선택기",
+      "In-app browsing backend of the directory-picker seam (listing/creation primitives over the host filesystem)": "호스트 파일 시스템 위에서 목록 조회와 폴더 생성을 제공하는 앱 내 폴더 탐색 백엔드예요.",
+      "directory-picker-browse": "폴더 탐색 백엔드",
+      "Native-OS-chooser backend of the directory-picker seam for the DeepSeek Harness web GUI host": "DeepSeek Harness 웹 GUI 호스트용 OS 기본 폴더 선택기 백엔드예요.",
+      "directory-picker-native": "시스템 폴더 선택기 백엔드",
       "Serve the Web application's entry page and static files, reject paths outside their directory, and return 404 for missing resources.": "웹 앱의 시작 페이지와 정적 파일을 제공해요. 지정된 폴더 밖의 경로는 거부하고, 없는 리소스에는 404를 돌려줘요.",
       "Static frontend server": "정적 프런트엔드 서버",
+      "Host half of open-in-app: resolved application catalog, icons, and the launch endpoint as three webServer routes": "open-in-app의 호스트 쪽 모듈이에요. 확인된 앱 목록, 아이콘, 실행 엔드포인트를 세 개의 webServer 경로로 제공해요.",
+      "open-in-app": "앱으로 열기 호스트",
+      "Read-only Remote projection of current Cordis Loader plugin state": "현재 Cordis 로더 플러그인 상태의 읽기 전용 Remote 프로젝션이에요.",
+      "plugin-inventory": "플러그인 목록 호스트",
+      "Explicit product usage events exported through OpenTelemetry HTTP logs": "OpenTelemetry HTTP 로그로 명시적인 제품 사용 이벤트를 내보내요.",
+      "product-telemetry-otel": "제품 텔레메트리 (OTel)",
+      "Web route-registration plugin: HTTP and upgrade routes, per-Peer index transform taps, and static dist fallback": "HTTP 및 업그레이드 경로, Peer별 인덱스 변환 탭, 정적 dist 폴백을 제공하는 웹 경로 등록 플러그인이에요.",
+      "webserver": "웹 서버",
+      "Process-local implementation of the DeepSeek Harness background job registry seam": "DeepSeek Harness 백그라운드 작업 레지스트리 계층의 프로세스 로컬 구현이에요.",
+      "jobs-local": "로컬 백그라운드 작업",
+      "DeepSeek account provider authentication and discovery": "DeepSeek 계정 공급자 인증과 검색을 처리해요.",
+      "llm-deepseek-account": "DeepSeek 계정 LLM",
+      "DeepSeek api-key provider authentication and discovery": "DeepSeek API 키 공급자 인증과 검색을 처리해요.",
+      "llm-deepseek-api-key": "DeepSeek API 키 LLM",
+      "pi-ai-backed DeepSeek adapter for the DeepSeek Harness LLM seam (design-verification twin of dsh-llm-deepseek)": "DeepSeek Harness LLM 계층용 pi-ai 기반 DeepSeek 어댑터예요.",
+      "llm-pi-ai": "pi-ai LLM 어댑터",
+      "Provider-routed LLM request retry policy for the DeepSeek Harness": "DeepSeek Harness의 공급자별 LLM 요청 다시 시도 정책이에요.",
+      "llm-retry": "LLM 재시도 정책",
+      "Provider-neutral LLM service interface for the DeepSeek Harness": "DeepSeek Harness의 공급자 중립 LLM 서비스 인터페이스예요.",
+      "llm": "LLM 서비스",
       "Connect to MCP servers and make their tools available in Harness.": "MCP 서버에 연결해 그 도구를 Harness에서 쓸 수 있게 해요.",
       "MCP client": "MCP 클라이언트",
       "Manage the MCP servers configured in Settings or registered by plugins, and report their connection status.": "설정에서 구성했거나 플러그인이 등록한 MCP 서버를 관리하고 연결 상태를 알려 줘요.",
       "MCP server manager": "MCP 서버 관리자",
+      "Scoped MCP resource discovery and reading through shared model tools": "공용 모델 도구로 범위가 지정된 MCP 리소스를 찾고 읽어요.",
+      "mcp-resources": "MCP 리소스",
+      "Canonical Session-log ratings and notes for finalized assistant messages": "완료된 어시스턴트 메시지에 대한 표준 세션 로그 평가와 메모를 관리해요.",
+      "message-feedback": "메시지 피드백",
       "Quote selected text and display it as a Markdown block quote.": "선택한 텍스트를 인용해 Markdown 인용문으로 보여 줘요.",
       "Message quotes": "메시지 인용",
       "Renders, converts, and recalculates Word, Excel, and PowerPoint documents for previews and the Office tools.": "미리 보기와 Office 도구를 위해 Word, Excel, PowerPoint 문서를 렌더링하고, 변환하고, 다시 계산해요.",
       "Office kit": "Office 키트",
+      "Cordis service for independent ordinary-event and byte-bounded Session-log OTLP channels": "일반 이벤트와 바이트 제한 세션 로그 OTLP 채널을 독립적으로 다루는 Cordis 서비스예요.",
+      "otel": "OpenTelemetry 서비스",
+      "User-facing permission presets (ctx.permissionPresets) for the DeepSeek Harness: one product-level Permissions select bundling the sandbox-mode and approval-policy knobs, written through to their own session events": "샌드박스 모드와 승인 정책을 묶어 하나의 제품 권한 프리셋 선택기로 제공하고 세션 이벤트에 기록해요.",
+      "permission-presets": "권한 프리셋",
+      "Composition-authored deployment persona section for the DeepSeek Harness": "DeepSeek Harness의 구성 기반 배포 환경 페르소나 구역이에요.",
+      "persona": "페르소나",
       "Shows recommendation cards below the answer for what you want from DSH: when you want a page or small tool you can keep, it proposes a new personalized page, built in the background after you click Create; when you ask how to do something in this app or say a capability is missing, it recommends the built-in plugin that provides it, turned on when you click Enable.": "DSH에서 하려는 일에 맞는 추천 카드를 답변 아래에 보여 줘요. 계속 쓸 페이지나 작은 도구가 필요하면 새 맞춤 페이지를 제안하고, 만들기를 누르면 백그라운드에서 만들어요. 이 앱에서 어떤 일을 하는 방법을 묻거나 기능이 없다고 하면 그 기능을 제공하는 내장 플러그인을 추천하고, 켜기를 누르면 켜요.",
       "Personalized recommendations": "맞춤 추천",
+      "Logged per-agent plan mode with deployment guidance, a direct slash command, and a user-reviewed exit": "배포 환경 안내, 직접 슬래시 명령, 사용자 검토 종료를 갖춘 에이전트별 기록형 계획 모드예요.",
+      "plan-mode": "계획 모드",
+      "plugin-manager/tools": "플러그인 관리 도구",
+      "Current-profile plugin and bundle management shared by dsh CLI, Web and agent tools": "dsh CLI, 웹, 에이전트 도구가 함께 쓰는 현재 프로필의 플러그인과 번들 관리를 맡아요.",
+      "plugin-manager": "플러그인 관리",
       "Manage configured plugin indexes for plugin discovery and the plugin_market tool.": "플러그인 둘러보기와 plugin_market 도구가 쓰는 플러그인 인덱스를 관리해요.",
       "Plugin indexes": "플러그인 인덱스",
+      "Active Loader-backed plugin package inventory for official DeepSeek LLM API requests": "공식 DeepSeek LLM API 요청에 실리는 활성 로더 기반 플러그인 패키지 목록이에요.",
+      "plugin-package-inventory-deepseek": "DeepSeek 플러그인 패키지 목록",
       "When you ask how to do something in this app or say a capability is missing, recommends the built-in plugin that provides it below the answer; Enable turns it on for every conversation, and you can turn it off on the Plugins page.": "이 앱에서 어떤 일을 하는 방법을 묻거나 기능이 없다고 하면, 그 기능을 제공하는 내장 플러그인을 답변 아래에 추천해요. 켜기를 누르면 모든 대화에 켜지고, 플러그인 페이지에서 끌 수 있어요.",
       "Plugin recommendations": "플러그인 추천",
+      "Node PTC execution with async function, REPL and VM Script evaluators and optional retained state": "비동기 함수, REPL, VM Script 평가기와 선택적 상태 유지를 지원하는 Node PTC 실행 환경이에요.",
+      "ptc-runtime-node": "Node PTC 런타임",
       "Run commands through local PowerShell.": "로컬 PowerShell로 명령을 실행해요.",
       "Local PowerShell execution": "로컬 PowerShell 실행",
+      "Sandbox-consuming implementation of the DeepSeek Harness PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)": "DeepSeek Harness PowerShell 실행기 계층의 샌드박스 구현이에요. ctx.sandbox로 모든 명령을 격리하고 거부 및 적용 결과를 보고해요.",
+      "pwsh-sandbox": "샌드박스 PowerShell",
+      "Repeat-tool-call guard plugin: advisory reminders when an agent loops on identical tool calls": "에이전트가 같은 도구 호출을 반복할 때 안내 메시지를 주는 반복 호출 방지 플러그인이에요.",
+      "repeat-tool-reminder": "반복 도구 호출 알림",
+      "Local process-sandbox backends for the DeepSeek Harness sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed": "bwrap, landlock-run, macOS Seatbelt, Windows ACL 제한 토큰 실행기 등 기능 점검을 거쳐 안전하게 실패하는 로컬 프로세스 샌드박스 백엔드예요.",
+      "sandbox-local": "로컬 샌드박스",
+      "Per-call sandbox policy resolver and current model context: deployment fallbacks plus each session's mode and workspace root, shared by every enforcing capability family": "배포 환경 기본값과 각 세션의 모드·작업 공간 루트를 바탕으로 호출별 샌드박스 정책과 모델 컨텍스트를 결정해요.",
+      "sandbox-policy": "샌드박스 정책",
       "Stores automation tasks, runs each in its original session when it is due, and gives the agent tools to manage them.": "자동화 작업을 저장하고, 때가 되면 각 작업을 원래 세션에서 실행하고, 에이전트에게 작업을 관리하는 도구를 줘요.",
       "Task scheduling": "작업 예약",
       "Provide JSON-RPC over standard input and output and manage the process lifecycle over dsh-base.": "표준 입력과 출력으로 JSON-RPC를 제공하고, dsh-base 위에서 프로세스 수명 주기를 관리해요.",
       "SDK profile": "SDK 프로필",
       "Serve SDK clients in separate processes through JSON-RPC over standard input and output.": "표준 입력과 출력의 JSON-RPC로, 별도 프로세스의 SDK 클라이언트에 서비스를 제공해요.",
       "SDK server": "SDK 서버",
+      "Semantic session durability checkpoints before model requests and tool side effects": "모델 요청과 도구 부수 효과 전에 의미론적 세션 보존 체크포인트를 남겨요.",
+      "session-checkpoint-policy": "세션 체크포인트 정책",
+      "Incremental lossless session-log request extension for the official DeepSeek LLM API": "공식 DeepSeek LLM API를 위한 증분 무손실 세션 로그 요청 확장이에요.",
+      "session-log-deepseek": "DeepSeek 세션 로그",
+      "Web Session-log ZIP export and Session Markdown copy": "웹 세션 로그 ZIP 내보내기와 세션 Markdown 복사를 제공해요.",
+      "session-log-export": "세션 로그 내보내기",
+      "JSONL durable session persistence backend for the DeepSeek Harness": "DeepSeek Harness의 JSONL 기반 지속형 세션 저장 백엔드예요.",
+      "session-persistence-jsonl": "JSONL 세션 저장",
+      "Persisted projection cache (ctx.sessionProjectionCache): durable per-session checkpoint records on the session_projcache storage domain (per-record layout), throttled write-behind, and the cached listing read": "session_projcache 저장 도메인에 세션별 체크포인트 기록을 보관하고 지연 쓰기와 캐시 목록 읽기를 제공해요.",
+      "session-projection-cache": "세션 프로젝션 캐시",
+      "Session-projection seam: the merge-extensible projection type table, the provider contract, and the ctx.sessionProjections registry serving whole current values of log-derived per-session state": "로그에서 파생된 세션별 상태의 현재 값을 제공하는 프로젝션 타입 표, 공급자 계약, ctx.sessionProjections 레지스트리예요.",
+      "session-projection": "세션 프로젝션",
+      "Concrete ctx.sessionQuery backend with SQLite FTS5 search": "SQLite FTS5 검색을 지원하는 ctx.sessionQuery 구현이에요.",
+      "session-query-sqlite": "SQLite 세션 검색",
+      "Cross-session snapshot references and durable untrusted model context (ctx.sessionReferenceResolver)": "다른 세션 스냅샷 참조와 신뢰되지 않은 모델 컨텍스트 보존(ctx.sessionReferenceResolver)을 처리해요.",
+      "session-reference": "세션 참조",
+      "Whole-log conversation counts and wall times projection (sessionStats) for the DeepSeek Harness": "전체 로그의 대화 수와 경과 시간 프로젝션(sessionStats)을 계산해요.",
+      "session-stats": "세션 통계",
+      "Feedback-authorized Session logs over byte-bounded OpenTelemetry HTTP requests": "바이트 제한 OpenTelemetry HTTP 요청으로 피드백에 승인된 세션 로그를 보내요.",
+      "session-telemetry-otel": "세션 텔레메트리 (OTel)",
       "Generate session titles from all user messages in the session.": "세션에서 사용자가 보낸 메시지 전체로 세션 제목을 만들어요.",
       "All-message session titles": "전체 메시지 기반 세션 제목",
+      "First-message LLM provider plugin for DeepSeek Harness session titles": "첫 메시지를 바탕으로 LLM이 세션 제목을 만들어 주는 공급자 플러그인이에요.",
+      "session-title-first-prompt-llm": "첫 메시지 기반 세션 제목",
+      "Log-backed session title service and provider registry for the DeepSeek Harness": "DeepSeek Harness용 로그 기반 세션 제목 서비스와 공급자 레지스트리예요.",
+      "session-title": "세션 제목",
+      "Whole-log turn outline projection (turnOutline) for the DeepSeek Harness": "전체 로그의 턴 개요 프로젝션(turnOutline)을 만들어요.",
+      "session-turn-outline": "세션 턴 개요",
+      "Event-sourced session store for the DeepSeek Harness": "DeepSeek Harness의 이벤트 소싱 기반 세션 저장소예요.",
+      "session": "세션 저장소",
+      "Abstract user-settings seam (ctx.settings) for the DeepSeek Harness": "DeepSeek Harness의 추상 사용자 설정 계층(ctx.settings)이에요.",
+      "settings": "설정 서비스",
+      "Tool-independent managed DSH_* shell environment registry": "도구에 독립적인 DSH_* 셸 환경 변수 관리 레지스트리예요.",
+      "shell-env": "셸 환경 변수",
       "Provide the official powered-by-DSH badge skill.": "공식 powered-by-DSH 배지 스킬을 제공해요.",
+      "Local filesystem skill provider for the DeepSeek Harness": "DeepSeek Harness의 로컬 파일 시스템 스킬 공급자예요.",
+      "skill-filesystem": "로컬 스킬 공급자",
       "Provide built-in Word, PowerPoint, and Excel workflows and LibreOffice Kit operations.": "내장 Word, PowerPoint, Excel 워크플로와 LibreOffice Kit 기능을 제공해요.",
       "Office skills": "Office 스킬",
+      "Agent skill provider registry for the DeepSeek Harness": "DeepSeek Harness의 에이전트 스킬 공급자 레지스트리예요.",
+      "skill": "스킬 서비스",
+      "Local-filesystem implementation of the DeepSeek Harness spill storage seam (private session-scoped files)": "DeepSeek Harness 초과 출력 저장 계층의 로컬 파일 시스템 구현이에요. 세션 범위 비공개 파일을 저장해요.",
+      "spill-local": "로컬 초과 출력 저장소",
+      "Token-budgeted tool-result retention with recoverable text and image paths": "복구 가능한 텍스트·이미지 경로와 함께 토큰 예산에 맞춰 도구 결과를 유지해요.",
+      "spill-policy": "초과 출력 정책",
+      "Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the DeepSeek Harness": "저장소 백엔드 위에서 스키마 검증과 이벤트 발행을 갖춘 키-값 도메인(ctx.storage.domain)을 제공해요.",
+      "storage-domain": "도메인 저장소",
+      "JSON file KV storage backend for the DeepSeek Harness storage hub": "DeepSeek Harness 저장소 허브의 JSON 파일 키-값 저장 백엔드예요.",
+      "storage-json": "JSON 저장소",
+      "Storage hub (ctx.storage): named backend registry plus mounted data-form facilities for the DeepSeek Harness": "이름 붙은 백엔드 레지스트리와 도메인 데이터 폼 기능을 갖춘 저장소 허브(ctx.storage)예요.",
+      "storage": "저장소 허브",
+      "In-process fork subagent backend: runs a child agent seeded with a prefix of the parent's log": "상위 세션 로그의 앞부분을 이어받아 같은 프로세스 안에서 하위 에이전트를 실행하는 분기 백엔드예요.",
+      "subagent-fork-in-process": "분기 하위 에이전트",
+      "In-process spawn subagent backend: runs a fresh child agent on ctx.agents": "ctx.agents 위에서 새 하위 에이전트를 같은 프로세스 안에 실행하는 생성 백엔드예요.",
+      "subagent-spawn-in-process": "하위 에이전트 생성 백엔드",
+      "Abstract subagent seam (ctx.subagents): named-provider registry for delegating to child agents": "자식 하위 에이전트 위임을 위한 이름 기반 공급자 레지스트리(ctx.subagents)예요.",
+      "subagent": "하위 에이전트 서비스",
+      "Local-subprocess implementation of the DeepSeek Harness subprocess seam": "DeepSeek Harness 하위 프로세스 계층의 로컬 구현이에요.",
+      "subprocess-local": "로컬 하위 프로세스",
+      "System prompt assembly registry for the DeepSeek Harness": "DeepSeek Harness의 시스템 프롬프트 조립 레지스트리예요.",
+      "system-prompt": "시스템 프롬프트",
+      "Persistent shell PTY backend over the DeepSeek Harness subprocess terminal primitive": "DeepSeek Harness 하위 프로세스 터미널 기반의 유지되는 셸 PTY 백엔드예요.",
+      "terminal-bash": "Bash 터미널 백엔드",
       "Run the agent's persistent terminals as sidebar tabs the user can watch and take over, and let the agent read the user's own terminals.": "에이전트의 유지되는 터미널을 사이드바 탭으로 실행해 사용자가 지켜보고 넘겨받을 수 있게 하고, 에이전트가 사용자의 터미널을 읽을 수 있게 해요.",
       "Sidebar terminal backend": "사이드바 터미널 백엔드",
+      "Persistent PTY session seam for the DeepSeek Harness — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup": "소유자별 ID, 백엔드 레지스트리, 대화형 입력, 출력 읽기, 시그널, 대기형 정리를 갖춘 유지되는 PTY 세션 계층이에요.",
+      "terminal": "터미널 서비스",
       "Tells the model the current time, the browser's time zone, and the time since the previous message at each step.": "단계마다 현재 시각, 브라우저의 시간대, 이전 메시지 뒤로 지난 시간을 모델에 알려 줘요.",
       "Time awareness": "시간 인식",
       "Save tmux pane and window locations for each step when needed.": "필요할 때 단계마다 tmux 창과 구획의 위치를 저장해요.",
       "tmux context": "tmux 컨텍스트",
+      "Replay-aware token measurement service (ctx.tokenMeter) for the DeepSeek Harness": "DeepSeek Harness의 재현 인식 토큰 측정 서비스(ctx.tokenMeter)예요.",
+      "token-meter": "토큰 측정기",
       "Give agents tools to manage their shared task board.": "에이전트에게 공유 작업 보드를 관리하는 도구를 줘요.",
       "Team tools": "팀 도구",
+      "Model-facing ask_user_question tool over the ctx.userQuestions seam": "ctx.userQuestions 계층 위에서 동작하는 모델용 ask_user_question 도구예요.",
+      "tool-ask-user": "사용자 질문 도구",
+      "Model-facing owner-scoped persistent Bash tool backed by the Harness PTY service": "Harness PTY 서비스 위에서 동작하는 소유자 범위의 모델용 유지되는 Bash 도구예요.",
+      "tool-bash-persistent": "유지되는 Bash 도구",
+      "Model-facing bash tool with optional generic background-job and sandbox-escalation support": "공용 백그라운드 작업과 샌드박스 권한 상승을 지원하는 모델용 Bash 도구예요.",
+      "tool-bash": "Bash 도구",
+      "Tool-call timeout policy: a tools/execute wrapper that arms a per-tool deadline on exec.signal and returns TOOL_TIMEOUT when it wins": "exec.signal에 도구별 제한 시간을 걸고 시간 초과 시 TOOL_TIMEOUT을 돌려주는 tools/execute 도구 호출 시간 제한 정책이에요.",
+      "tool-call-timeout-policy": "도구 호출 시간 제한 정책",
+      "tool-cordis/host": "플러그인 API 호스트 검사 서비스",
+      "Read-only runtime API inspection for Harness plugin development": "Harness 플러그인 개발용 읽기 전용 런타임 API 검사 도구예요.",
+      "tool-cordis": "플러그인 API 검사 도구",
       "Executes model tool calls directly.": "모델의 도구 호출을 직접 실행해요.",
       "Native tool execution": "네이티브 도구 실행",
       "Executes tools through run_code programs and generates SDK bindings.": "run_code 프로그램으로 도구를 실행하고 SDK 바인딩을 만들어요.",
       "PTC tool execution": "PTC 도구 실행",
+      "Model-facing filesystem discovery tools (glob, grep) backed by the packaged ripgrep binary (@vscode/ripgrep)": "포함된 ripgrep(@vscode/ripgrep)으로 동작하는 모델용 파일 검색 도구(glob, grep)예요.",
+      "tool-fs-search": "파일 검색 도구",
+      "Model-facing filesystem tools (read, write, edit) over the DeepSeek Harness filesystem seam (ctx.fs)": "DeepSeek Harness 파일 시스템 계층(ctx.fs) 위에서 동작하는 모델용 파일 도구(read, write, edit)예요.",
+      "tool-fs": "파일 시스템 도구",
+      "Model-facing same-session goal tools with execution-time authority checks": "실행 시점 권한 검사를 갖춘 모델용 같은 세션 목표 도구예요.",
+      "tool-goal": "목표 도구",
+      "Model-facing background job control tools (job_output, job_list, job_kill) over the ctx.jobs registry": "ctx.jobs 레지스트리 위에서 동작하는 모델용 백그라운드 작업 제어 도구(job_output, job_list, job_kill)예요.",
+      "tool-jobs": "백그라운드 작업 도구",
       "Lets the agent view document pages as images, convert documents to other formats, and recalculate spreadsheets.": "에이전트가 문서 페이지를 이미지로 보고, 문서를 다른 형식으로 변환하고, 스프레드시트를 다시 계산할 수 있게 해요.",
       "Office tools": "Office 도구",
+      "Explicit workspace file delivery declarations for the DeepSeek Harness": "DeepSeek Harness의 명시적 작업 공간 파일 전달 선언 도구예요.",
+      "tool-present": "결과물 전달 도구",
+      "Model-facing owner-scoped persistent PowerShell tool backed by the Harness PTY service": "Harness PTY 서비스 위에서 동작하는 소유자 범위의 모델용 유지되는 PowerShell 도구예요.",
+      "tool-pwsh-persistent": "유지되는 PowerShell 도구",
+      "Model-facing pwsh tool over the bash executor seam": "Bash 실행기 계층 위에서 동작하는 모델용 pwsh 도구예요.",
+      "tool-pwsh": "PowerShell 도구",
+      "Model-facing fresh-agent Ralph loop over the workflow and subagent seams": "워크플로와 하위 에이전트 계층 위에서 동작하는 모델용 새 에이전트 Ralph 루프 도구예요.",
+      "tool-ralph": "Ralph 루프 도구",
       "Create, view, update, and delete automated tasks.": "자동화 작업을 만들고, 보고, 고치고, 삭제해요.",
       "Scheduling tools": "예약 도구",
       "Search session history and read trajectories and events according to workspace permissions.": "작업 공간 권한에 따라 세션 기록을 검색하고 실행 흐름과 이벤트를 읽어요.",
       "Session history tools": "세션 기록 도구",
+      "Model-facing skill loading tool for the DeepSeek Harness": "DeepSeek Harness의 모델용 스킬 불러오기 도구예요.",
+      "tool-skill": "스킬 도구",
       "View, create, replace, and insert text through the filesystem service.": "파일 시스템 서비스로 텍스트를 보고, 만들고, 바꾸고, 끼워 넣어요.",
       "Text editor tools": "텍스트 편집 도구",
+      "Shared messaging, interruption, and child discovery tools for subagents": "하위 에이전트용 공용 메시지 전송, 중단, 자식 에이전트 조회 도구예요.",
+      "tool-subagent-control": "하위 에이전트 제어 도구",
+      "tool-subagent/model-selection-settings": "하위 에이전트 모델 선택 설정",
+      "Model-facing subagent delegation tool over the ctx.subagents seam": "ctx.subagents 계층 위에서 동작하는 모델용 하위 에이전트 위임 도구예요.",
+      "tool-subagent": "하위 에이전트 도구",
       "Provide six persistent PTY tools with isolated session ownership and background task integration.": "유지되는 PTY 도구 여섯 개를 제공해요. 세션마다 소유권이 분리되고 백그라운드 작업과 연동돼요.",
       "Persistent terminal tools": "유지되는 터미널 도구",
+      "Model-facing todo_write tool over the DeepSeek Harness event-sourced session log": "DeepSeek Harness 이벤트 소싱 세션 로그 위에서 동작하는 모델용 todo_write 도구예요.",
+      "tool-todo": "할 일 도구",
+      "Model-facing web tools (web_search, web_fetch) over the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web) 위에서 동작하는 모델용 웹 도구(web_search, web_fetch)예요.",
+      "tool-web": "웹 도구",
+      "Model-facing workflow tool: run a JavaScript orchestration script over ctx.workflowEngine": "ctx.workflowEngine 위에서 JavaScript 오케스트레이션 스크립트를 실행하는 모델용 워크플로 도구예요.",
+      "tool-workflow": "워크플로 도구",
       "Read and change the current session's working directory.": "현재 세션의 작업 폴더를 읽고 바꿔요.",
       "Working directory tools": "작업 폴더 도구",
       "Provide absolute paths to the bundled Python, Node.js, and pnpm runtimes.": "함께 들어 있는 Python, Node.js, pnpm 런타임의 절대 경로를 제공해요.",
       "Workspace dependencies": "작업 공간 의존성",
+      "Tool registry and execution pipeline for the DeepSeek Harness": "DeepSeek Harness의 도구 레지스트리와 실행 파이프라인이에요.",
+      "tools": "도구 실행 파이프라인",
+      "Loader integration for generated Typert package contributions": "생성된 Typert 패키지 기여분의 로더 통합을 맡아요.",
+      "typert-loader": "Typert 로더",
+      "Runtime registry for generated package reflection and Zod schemas": "생성된 패키지 리플렉션과 Zod 스키마용 런타임 레지스트리예요.",
+      "typert-registry": "Typert 레지스트리",
+      "User-approval seam (ctx.approval) for the DeepSeek Harness: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default": "approval/request 흐름에 등록된 응답기로 일회성 권한 결정을 전달하고 기본적으로 거부로 실패하는 사용자 승인 계층(ctx.approval)이에요.",
+      "user-approval": "사용자 승인 서비스",
+      "Abstract user-questions seam (ctx.userQuestions) for asking the human during agent runs": "에이전트 실행 중 사람에게 질문하기 위한 추상 사용자 질문 계층(ctx.userQuestions)이에요.",
+      "user-questions": "사용자 질문 서비스",
+      "web-app/startup": "웹 앱 시작",
+      "The dsh browser-surface bundle: the web patch layer over dsh-base plus the runtime glue plugin (frontend dist serving, bash runtime variables, URL line)": "dsh 브라우저 화면 번들이에요. dsh-base 위의 웹 패치 계층과 프런트엔드 dist 서빙, Bash 런타임 변수, URL 줄을 맡는 런타임 연결 플러그인을 담고 있어요.",
+      "web-app": "웹 앱",
+      "DeepSeek Search and Fetch API providers for the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web)의 DeepSeek Search 및 Fetch API 공급자예요.",
+      "web-deepseek-api": "DeepSeek 웹 API 공급자",
+      "Anonymous HTTP(S) fetch provider for the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web)의 익명 HTTP(S) 가져오기 공급자예요.",
+      "web-fetch-http": "HTTP 웹 가져오기",
+      "DeepSeek-backed search provider (native web_search via the Anthropic-compatible API) for the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web)의 DeepSeek 기반 검색 공급자예요(Anthropic 호환 API의 기본 web_search).",
+      "web-search-deepseek": "DeepSeek 웹 검색",
+      "Abstract web access capability seam (ctx.web) for the DeepSeek Harness — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy": "검색·가져오기 공급자 레지스트리, 등록 순서에 독립적인 선택, 요청/결과 체계, WebError 분류를 갖춘 웹 접근 기능 계층(ctx.web)이에요.",
+      "web": "웹 접근 서비스",
+      "Workflow orchestration in the shared sandboxed Node PTC runtime": "공유 샌드박스 Node PTC 런타임에서 워크플로 오케스트레이션을 실행해요.",
+      "workflow-ptc": "워크플로 PTC 엔진",
       "Manage session working directories, save directory changes, and provide the model with working-directory context.": "세션 작업 폴더를 관리하고, 폴더 변경을 저장하고, 모델에 작업 폴더 컨텍스트를 제공해요.",
-      "Session working directories": "세션 작업 폴더"
+      "Session working directories": "세션 작업 폴더",
+      "Per-turn workspace file changes recorded from git working-tree snapshots and whole-file captures, with per-file comparisons, for the DeepSeek Harness": "Git 작업 트리 스냅샷과 전체 파일 캡처로 턴별 작업 공간 파일 변경과 파일별 비교를 기록해요.",
+      "workspace-changes": "작업 공간 변경 기록",
+      "Workspace entity registry (ctx.workspaceRegistry): durable workspace records with validated session attachment over the domain data form for the DeepSeek Harness": "도메인 데이터 폼 위에서 검증된 세션 연결과 함께 지속형 작업 공간 기록을 관리하는 레지스트리(ctx.workspaceRegistry)예요.",
+      "workspace": "작업 공간 관리"
+    }))
+    // 언어 표({ en, zh, … }) 대신 package.json 문자열 그대로 들어오는 설명 문구.
+    const PACKAGE_DESCRIPTIONS = new Map(Object.entries({
+      "Timer service for cordis": "Cordis용 타이머 서비스를 제공해요.",
+      "Provide automation-only ACP communication and process lifecycle management over dsh-base.": "dsh-base 위에서 자동화 전용 ACP 통신과 프로세스 수명 주기 관리를 제공해요.",
+      "Run agents through JSON-RPC over standard input and output for automation.": "자동화를 위해 표준 입력과 출력의 JSON-RPC로 에이전트를 실행해요.",
+      "Show optional action cards below answers for enabled experiments, and report the user's choices back to the conversation.": "켜 둔 실험 기능의 선택형 액션 카드를 답변 아래에 보여 주고, 사용자가 고른 내용을 대화에 알려 줘요.",
+      "Default model selection shared by Agent entry points": "에이전트 진입점이 함께 쓰는 기본 모델 선택 기능이에요.",
+      "Workspace context loader for AGENTS.md/CLAUDE.md instruction files": "에이전트용 AGENTS.md와 CLAUDE.md 지침 파일을 불러오는 작업 공간 컨텍스트 로더예요.",
+      "The concrete agent loop plugin for the DeepSeek Harness": "DeepSeek Harness의 실제 에이전트 루프 플러그인이에요.",
+      "Declarative Agent preset registry and profile-backed editing": "선언형 에이전트 프리셋 레지스트리와 프로필 기반 편집을 제공해요.",
+      "Displays a blue circle below the message composer.": "메시지 입력창 아래에 파란 원을 표시해요.",
+      "Connects a remote MCP server to make its tools available to the agent.": "원격 MCP 서버를 연결해 에이전트가 그 도구를 쓸 수 있게 해요.",
+      "Declare an Agent capability composition in Cordis YAML": "Cordis YAML로 에이전트 기능 구성을 선언해요.",
+      "Manage the shared task board for a subagent tree.": "하위 에이전트 트리가 함께 쓰는 작업 보드를 관리해요.",
+      "Deprecated tool presentation selector; use dsh-tool-executor-native or dsh-tool-executor-ptc directly": "지원 중단된 도구 실행 방식 선택기예요. 대신 dsh-tool-executor-native나 dsh-tool-executor-ptc를 직접 쓰세요.",
+      "Agent interface, registry, initiator scope, and event vocabulary for the DeepSeek Harness": "DeepSeek Harness의 에이전트 인터페이스, 레지스트리, 시작자 범위, 이벤트 체계를 제공해요.",
+      "Typert Remote Host dispatcher and Client API endpoint": "Typert Remote 호스트 디스패처와 클라이언트 API 엔드포인트예요.",
+      "Job Remote observation stream and the reference-counted client job-output service": "작업 Remote 관찰 스트림과 참조 횟수 기반 클라이언트 작업 출력 서비스예요.",
+      "Control which methods non-owner connections can access and retain permission snapshots for each connection.": "소유자가 아닌 연결이 쓸 수 있는 메서드를 제어하고, 연결마다 권한 스냅샷을 보관해요.",
+      "Remote BFF assembly for application-selected Host capabilities": "애플리케이션이 선택한 호스트 기능을 위한 Remote BFF를 구성해요.",
+      "Session Remote commands, cold reads, and live control transport": "세션 Remote 명령, 초기 상태 읽기, 실시간 제어 전송을 담당해요.",
+      "Remote owner for the configuration surfaces over the settings-domain seams": "설정 도메인 계층 위에서 동작하는 구성 화면용 Remote 소유자예요.",
+      "Session-owned interactive terminals with shell discovery, screen recovery and typed Remote control": "셸 탐색, 화면 복구, 타입이 지정된 Remote 제어를 갖춘 세션 전용 대화형 터미널이에요.",
+      "Workspace Remote commands and reconnect-safe state transport": "작업 공간 Remote 명령과 재연결 안전 상태 전송을 담당해요.",
+      "Workspace file service and Client resource provider: bounded reads, directory listing, and live metadata over the workspaceFiles Remote namespace": "작업 공간 파일 서비스와 클라이언트 리소스 공급자예요. workspaceFiles Remote 네임스페이스로 범위 제한 읽기, 폴더 목록 조회, 실시간 메타데이터를 제공해요.",
+      "Private content-addressed DSH_HOME attachment storage": "내용 주소 기반의 비공개 DSH_HOME 첨부 파일 저장소예요.",
+      "Authorization seam (ctx.authorization): plugin-owned flows that obtain a credential through a conversation with the human": "권한 부여 계층(ctx.authorization)이에요. 사람과의 대화를 통해 자격 증명을 얻는 플러그인 자체 흐름을 제공해요.",
+      "Run Bash commands in local subprocesses.": "로컬 하위 프로세스에서 Bash 명령을 실행해요.",
+      "Sandbox-consuming implementation of the DeepSeek Harness bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)": "DeepSeek Harness Bash 실행기 계층의 샌드박스 구현이에요. ctx.sandbox로 모든 명령을 격리하고 거부 및 적용 결과를 보고해요.",
+      "Authenticated RPC transport and generation lifecycle": "인증된 RPC 전송과 세대 수명 주기를 관리해요.",
+      "Agent-scoped browser file upload, streaming intake, and staged receipt service": "에이전트 범위 브라우저 파일 업로드, 스트리밍 수신, 임시 저장 접수 서비스예요.",
+      "Web client graph synchronization and rebuilt-bundle reload transport": "웹 클라이언트 그래프 동기화와 다시 빌드된 번들 다시 불러오기 전송을 담당해요.",
+      "Locale plugin: Host-backed preference, extensible language catalog, browser fallback, and typed built-in dictionaries": "언어 플러그인이에요. 호스트 기반 기본 설정, 확장 가능한 언어 목록, 브라우저 폴백, 타입이 지정된 기본 사전을 제공해요.",
+      "Client module system, dual-face: node half composes the __DSH_BOOT__ entry graph (incremental dsh.client scan, bundle route, index tap, webPlugins service); browser half is the lazy-CJS module table the vendored cordis Loader consumes as its internal seam": "양면 구조의 클라이언트 모듈 시스템이에요. Node 쪽은 __DSH_BOOT__ 진입 그래프를 구성하고, 브라우저 쪽은 내장 Cordis 로더가 쓰는 지연 CJS 모듈 표를 제공해요.",
+      "Desktop product event collection and authenticated Host reporting": "데스크톱 제품 이벤트를 수집하고 인증된 호스트 보고를 처리해요.",
+      "Unified client resource model: protocol-registered providers turn URL addresses into live values, consumed through the useResource global standard hook": "통합 클라이언트 리소스 모델이에요. 프로토콜로 등록한 공급자가 URL 주소를 실시간 값으로 바꾸고 useResource 표준 훅으로 사용해요.",
+      "Application keyboard command registry and physical-key routing": "애플리케이션 키보드 명령 레지스트리와 물리 키 라우팅을 담당해요.",
+      "Display account notifications and refresh localized content": "계정 알림을 표시하고 현지화된 내용을 새로 고쳐요.",
+      "Show optional action cards below answers, with each experiment's own controls.": "선택형 액션 카드를 답변 아래에 보여 주고, 실험 기능마다 전용 조작 버튼을 함께 표시해요.",
+      "Agent-preset surfaces: the default for later sessions, this session's seat, and the composition editor": "에이전트 프리셋 화면이에요. 이후 세션 기본값, 현재 세션 자리, 구성 편집기를 제공해요.",
+      "View shared tasks for the subagent tree.": "하위 에이전트 트리가 함께 쓰는 작업을 확인해요.",
+      "Approval composer takeover over the scoped Remote Event waterfall": "범위가 지정된 Remote 이벤트 흐름 위에서 동작하는 승인 입력창 전환 UI예요.",
+      "Dynamic attachment presentation plugin for conversation input, message-image, and trajectory image slots": "대화 입력, 메시지 이미지, 실행 흐름 이미지 슬롯을 위한 동적 첨부 파일 표시 플러그인이에요.",
+      "Official DeepSeek Harness brand artwork and click-triggered home background": "공식 DeepSeek Harness 브랜드 아트워크와 클릭으로 여는 홈 배경을 제공해요.",
+      "Chat Conversation target, node definitions, renderers, and details surface": "채팅 대화 대상, 노드 정의, 렌더러, 세부 정보 화면을 제공해요.",
+      "Client command surface: global directory cache, '/' source, three command UI kinds, popupSelect registry": "클라이언트 명령 화면이에요. 전역 폴더 캐시, '/' 입력 소스, 세 가지 명령 UI 유형, popupSelect 레지스트리를 제공해요.",
+      "Typed, plugin-extensible context menus with captured targets and shared Web presentation": "대상 캡처와 공용 웹 표시를 지원하는 플러그인 확장형 컨텍스트 메뉴예요.",
+      "Target-neutral Conversation assembly, shell, composer, queue, and view navigation": "대상에 구애받지 않는 대화 조합, 셸, 입력창, 대기열, 보기 탐색을 제공해요.",
+      "Cordis dynamic-plugin definition card: the keyed cordis_define tool row with its run/stop switch": "실행/중지 스위치가 달린 cordis_define 도구 줄로 동적 플러그인 정의 카드를 보여 줘요.",
+      "Show the proposal card after an answer with location choice, creation progress, undo and restore.": "답변 뒤에 제안 카드를 보여 줘요. 위치 선택, 만드는 진행 상황, 실행 취소와 복원을 지원해요.",
+      "Changed-files card with per-file comparison tabs, delivery cards, and clickable final-response file references for Web": "파일별 비교 탭이 있는 변경 파일 카드, 전달 카드, 웹용 클릭 가능한 최종 응답 파일 참조를 제공해요.",
+      "In-app directory browsing surface: the workspace directory-flow owner rendering the host's listing and creation primitives": "호스트의 목록·생성 기본 요소를 그리는 앱 내 작업 공간 폴더 탐색 흐름 화면이에요.",
+      "Native directory-picker surface: the renderless workspace directory-flow occupant driving the local Desktop or Host OS chooser": "로컬 데스크톱이나 호스트 OS 선택기를 여는 화면 없는 기본 작업 공간 폴더 선택 흐름이에요.",
+      "Customize plugin entries in the left sidebar, conversation views, and right sidebar, and quickly create new plugins.": "왼쪽 사이드바, 대화 보기, 오른쪽 사이드바의 플러그인 항목을 원하는 대로 바꾸고, 새 플러그인을 빠르게 만들어요.",
+      "Original-file saving and image clipboard actions for Web and Desktop": "웹과 데스크톱에서 원본 파일을 저장하고 이미지 클립보드 동작을 제공해요.",
+      "Drag original files into the composer or other applications, with localized failure feedback.": "원본 파일을 입력창이나 다른 앱으로 끌어다 놓아요. 실패하면 화면 언어로 피드백을 보여 줘요.",
+      "Session goal surface: GoalBar docked above the composer, read from the goal session projection": "입력창 위에 고정되어 목표 세션 프로젝션을 보여 주는 GoalBar 화면이에요.",
+      "Input trigger pipeline: '/' and '@' detection, candidate menu, pick routing to registered sources": "'/'와 '@' 감지를 포함해 후보 메뉴와 등록된 소스 선택 라우팅을 처리해요.",
+      "Session-header background-job list with on-demand streaming record panels": "필요할 때 스트리밍 기록 패널을 여는 세션 상단 백그라운드 작업 목록이에요.",
+      "Shell plugin: three-column AppFrame with drag handles, ctx.layout viewing-state service (navigation + panels)": "크기 조절 핸들이 있는 3단 AppFrame과 탐색·패널 상태 서비스(ctx.layout)를 제공하는 셸 플러그인이에요.",
+      "The Web feedback surface: per-message Like/Dislike in the assistant-message action strip and the feedback dialog behind both ratings and /feedback, backed by the messageFeedback and sessionFeedback Host Remotes": "메시지별 좋아요/싫어요 피드백과 /feedback 창을 제공하며 messageFeedback·sessionFeedback 호스트 Remote와 연결돼요.",
+      "Model selection over the shared model catalog, Session projection, and session.selectModel": "공용 모델 목록, 세션 프로젝션, session.selectModel로 모델을 선택해요.",
+      "Session application submenus and native opening controls for directories and previewed files": "세션에서 폴더와 미리 보기 중인 파일을 외부 앱으로 여는 하위 메뉴와 기본 제어 기능을 제공해요.",
+      "Permission surfaces: a new-session default in General settings and a current-session /permission popup over the permissions projection": "일반 설정의 새 세션 기본값과 현재 세션 /permission 팝업을 제공하는 권한 화면이에요.",
+      "Plan mode controls, persistent transcript plan cards, and sidebar Markdown previews": "계획 모드 제어, 대화 기록 속 계획 카드, 사이드바 Markdown 미리 보기를 제공해요.",
+      "Plugin management for the dsh web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages": "사이드바 플러그인 패널에서 설치된 플러그인 패키지를 설치, 활성화, 비활성화, 재시도, 구성해요.",
+      "Browse configured plugin indexes and install their packages.": "설정해 둔 플러그인 인덱스를 둘러보고 패키지를 설치해요.",
+      "Show the Enable card for a recommended official plugin after an answer, with its details and your choice.": "답변 뒤에 추천하는 공식 플러그인의 켜기 카드를 보여 줘요. 세부 정보와 선택 결과도 함께 표시해요.",
+      "Unified Web @file and @session reference source": "웹 통합 @파일 및 @세션 참조 소스를 제공해요.",
+      "Browser UI renderer: React slot bindings, ctx.uiRenderer, and the assembled application root": "React 슬롯 바인딩, ctx.uiRenderer, 조합된 애플리케이션 루트를 제공하는 브라우저 UI 렌더러예요.",
+      "The Automation tasks page in the sidebar, plus task cards and reminder marks in sessions.": "사이드바의 자동화 작업 페이지와, 세션에 보이는 작업 카드와 알림 표시를 제공해요.",
+      "Masks recognized keys, tokens, and passwords in sent messages.": "보낸 메시지에서 키, 토큰, 비밀번호로 인식한 부분을 가려요.",
+      "Session Controller adapter for React and session-scoped slots": "React용 세션 컨트롤러 어댑터와 세션 범위 슬롯을 제공해요.",
+      "Manage DeepSeek login and open Platform billing pages": "DeepSeek 로그인을 관리하고 플랫폼 결제 페이지를 열어요.",
+      "Settings page of the agent loop on the dsh web client's Plugins page: the parallel tool-call cap of the agent-loop namespace": "플러그인 페이지의 에이전트 루프 설정에서 병렬 도구 호출 상한을 관리해요.",
+      "Settings ownerless-copy and product onboarding plugin: the General section, shell trigger/header chrome content, settings dictionaries, and the versioned welcome notice": "일반 설정 구역, 셸 상단 크롬 문구, 설정 사전, 버전별 환영 안내를 제공하는 플러그인이에요.",
+      "Models settings and shared product-onboarding dialogs over existing settings and credential joins": "기존 설정·자격 증명 연동 위에서 동작하는 모델 설정과 공용 제품 온보딩 대화 상자를 제공해요.",
+      "Read-only Cordis Loader inventory tab in Web Plugins settings": "웹 플러그인 설정의 읽기 전용 Cordis 로더 목록 탭이에요.",
+      "Built-in plugins settings section for the dsh web client: the Settings navigation entry and the tab chrome feature-owned tabs register into": "설정 탐색 항목과 각 기능이 등록하는 탭 틀을 포함한 내장 플러그인 설정 구역이에요.",
+      "General settings control for Session-log upload with DeepSeek API requests": "DeepSeek API 요청 시 세션 로그 업로드 여부를 정하는 일반 설정 항목이에요.",
+      "Settings page of the shell executor on the dsh web client's Plugins page: the command timeout and the per-stream output cap of the shell namespace": "플러그인 페이지의 셸 실행기 설정에서 명령 제한 시간과 스트림별 출력 상한을 관리해요.",
+      "Settings page of Subagent delegation on the dsh web client's Plugins page: recursion depth, parallel capacity, and the models agents may choose for subagents": "플러그인 페이지의 하위 에이전트 위임 설정에서 재귀 깊이, 병렬 용량, 허용 모델을 관리해요.",
+      "Settings page for web search and fetch on the dsh web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings": "웹 검색과 가져오기 플러그인 설정 페이지에서 공급자 메뉴, 검색 결과 수, API 요금 청구, 서버 측 검색 설정을 관리해요.",
+      "Settings domain base plugin: shared configuration forms and the canonical settings slot-type contract": "공용 구성 폼과 표준 설정 슬롯 타입 계약을 제공하는 설정 도메인 기본 플러그인이에요.",
+      "Keyboard shortcut reference, recording, and local preference editing": "키보드 단축키 안내, 키 입력 기록, 로컬 기본 설정 편집을 제공해요.",
+      "Sandboxed Web browser tabs for the right Sidebar": "오른쪽 사이드바용 샌드박스 웹 브라우저 탭을 제공해요.",
+      "Extensible Sidebar previews for Office documents, spreadsheets, Markdown, code, images, PDF, HTML, and plain text": "Office 문서, 스프레드시트, Markdown, 코드, 이미지, PDF, HTML, 일반 텍스트용 확장 가능한 사이드바 미리 보기를 제공해요.",
+      "The workspace files page and one workspace directory tree per pane beside docked and floating file previews, listed lazily over the workspaceFiles Remote namespace": "고정 및 플로팅 파일 미리 보기 옆의 작업 공간 파일 페이지와 각 창 옆 폴더 트리를 제공하며 workspaceFiles Remote 네임스페이스로 지연 목록 조회를 해요.",
+      "Right Sidebar: the docking surface's session-bound state, its panel and header expand control, and the navigation service over it": "오른쪽 사이드바의 세션별 도킹 상태, 패널·상단 확장 제어, 탐색 서비스를 제공해요.",
+      "Interactive shell tabs for the right Sidebar": "오른쪽 사이드바용 대화형 셸 탭을 제공해요.",
+      "Sidebar plugin: session multi-level tree, search, grouping, state dots": "세션 다단계 트리, 검색, 그룹화, 상태 점을 제공하는 사이드바 플러그인이에요.",
+      "Web skill references and the dedicated skill tool row": "웹 스킬 참조와 전용 스킬 도구 줄을 제공해요.",
+      "Subagent conversation catalog, continuation routing UI, and '@' reference source": "하위 에이전트 대화 목록, 이어가기 라우팅 UI, '@' 참조 소스를 제공해요.",
+      "Theme plugin: Host bootstrap for the pre-plugin palette; ThemeRuntime for light/dark/system state and icon replacements; --dsw-* token styles and Appearance settings row": "호스트 초기 팔레트 부트스트랩, 라이트/다크/시스템 테마용 ThemeRuntime, 아이콘 교체, --dsw-* 토큰 스타일, 모양 설정 줄을 제공하는 플러그인이에요.",
+      "Client Tool call-tree renderer and keyed per-tool presentation slot": "클라이언트 도구 호출 트리 렌더러와 도구별 표시 슬롯을 제공해요.",
+      "Trajectory event ledger and timing overview with live tool-result inspection": "실행 흐름 이벤트 원장과 시간 요약, 실시간 도구 결과 검사를 제공해요.",
+      "Web ask_user_question composer takeover and plan-review presentation UI": "웹 ask_user_question 입력창 전환과 계획 검토 화면 UI를 제공해요.",
+      "Durable workflow-run Conversation Node and nested member disclosure for dsh web": "dsh 웹용 지속형 워크플로 실행 대화 노드와 중첩 멤버 펼침 보기를 제공해요.",
+      "Workspace picker plugin: one WorkspacePicker registered into the sidebar and empty-state workspace slots": "사이드바와 빈 상태 작업 공간 슬롯에 WorkspacePicker를 등록하는 작업 공간 선택기 플러그인이에요.",
+      "Human-facing slash command for explicit session compaction": "세션을 직접 압축하는 사용자용 슬래시 명령이에요.",
+      "Log-only session feedback: the record event, the sessionFeedback Host Remote, and the human-facing slash command": "기록 전용 세션 피드백의 이벤트, sessionFeedback 호스트 Remote, 사용자용 슬래시 명령을 제공해요.",
+      "Human-facing slash command for persisted same-session goals": "같은 세션에 저장되는 목표를 다루는 사용자용 슬래시 명령이에요.",
+      "Plugin-owned human command registry for DeepSeek Harness UIs": "DeepSeek Harness UI용 플러그인 소유 사용자 명령 레지스트리예요.",
+      "Token-meter-driven compaction policy and LLM summarization backend for the DeepSeek Harness": "DeepSeek Harness의 토큰 측정 기반 압축 정책과 LLM 요약 백엔드예요.",
+      "Durable image offload for image-capable routes: replace over-budget request images with placeholders and retry": "이미지 지원 경로에서 한도를 넘은 요청 이미지를 자리 표시자로 바꾸고 다시 시도하는 지속형 이미지 오프로드예요.",
+      "Replay-safe model-free head/middle/tail pruning for tool-result surface nodes": "도구 결과 표시 노드의 앞·중간·끝 부분을 모델 없이 안전하게 줄여 재현 일관성을 유지해요.",
+      "Register Computer Use providers by name, with one provider per name.": "컴퓨터 사용 공급자를 이름으로 등록해요. 이름 하나에 공급자 하나만 둘 수 있어요.",
+      "Persist plugin configuration through profile patches and Loader reconciliation": "프로필 패치와 로더 조정을 통해 플러그인 설정을 저장해요.",
+      "Browser half of dynamic dual-half plugin packages: event subscription, closure evaluation, guard facade, and loader entries": "동적 양면 플러그인 패키지의 브라우저 쪽 모듈이에요. 이벤트 구독, 클로저 평가, 가드 퍼사드, 로더 항목을 맡아요.",
+      "Dynamic package definition registry, host-half sandbox lifecycle, and invoke handler table for model-mounted dual-half packages": "모델이 올리는 동적 양면 패키지를 위한 정의 레지스트리, 호스트 쪽 샌드박스 수명 주기, 호출 핸들러 표를 제공해요.",
+      "Proposes a page or small tool you can keep, below the answer; after you click Create it is built in the background as a plugin page that you can cancel, undo and restore. A build takes minutes and many tokens.": "계속 쓸 수 있는 페이지나 작은 도구를 답변 아래에 제안해요. 만들기를 누르면 백그라운드에서 플러그인 페이지로 만들고, 취소, 실행 취소, 복원을 할 수 있어요. 만드는 데 몇 분이 걸리고 토큰을 많이 써요.",
+      "File-backed credentials provider ($DSH_HOME/.env under the live process environment) for the DeepSeek Harness": "실행 프로세스 환경 아래의 파일 기반 자격 증명 공급자($DSH_HOME/.env)예요.",
+      "Currently supports macOS; Windows support is in development. Loads computer use for existing and new PTC sessions. Switch to PTC mode and grant Accessibility and Screen Recording permissions to use it.": "지금은 macOS를 지원하고, Windows 지원은 개발 중이에요. 기존 PTC 세션과 새 PTC 세션에 컴퓨터 사용을 불러와요. 쓰려면 PTC 모드로 전환하고 손쉬운 사용과 화면 기록 권한을 허용해 주세요.",
+      "Manage application access, permissions, and logged tool execution for Computer Use.": "컴퓨터 사용의 앱 접근, 권한, 기록이 남는 도구 실행을 관리해요.",
+      "Sign in to DeepSeek and manage account credentials and notifications": "DeepSeek에 로그인하고 계정 자격 증명과 알림을 관리해요.",
+      "Upload a chat export ZIP from the DeepSeek website with the button next to New session; each conversation becomes a session in the workspace you choose.": "새 세션 옆 버튼으로 DeepSeek 웹사이트의 대화 내보내기 ZIP을 업로드해요. 각 대화는 고른 작업 공간의 세션이 돼요.",
+      "Additive request-field registry for the official DeepSeek LLM API adapter": "공식 DeepSeek LLM API 어댑터에 요청 필드를 더하는 레지스트리예요.",
+      "Provide shared model guidance for file links and deliverables across application environments.": "어느 실행 환경에서나 모델이 파일 링크와 결과물을 같은 방식으로 다루도록 공통 안내를 제공해요.",
+      "Provide speech transcription for browser clients.": "브라우저 클라이언트에 음성 받아쓰기를 제공해요.",
+      "Adds an Auto review access mode: before each tool call, a model checks it against what you asked for, runs allowed calls at once, and holds denied calls for your approval.": "접근 모드에 자동 검토를 추가해요. 도구 호출마다 실행 전에 모델이 요청하신 내용과 맞는지 확인해서, 허용한 호출은 바로 실행하고 거부한 호출은 승인을 기다려요.",
+      "Let agents add a “powered by dsh” badge to documents, pull requests, and other outputs.": "에이전트가 문서, 풀 리퀘스트 같은 결과물에 “powered by dsh” 배지를 넣을 수 있게 해요.",
+      "Display expanded reasoning in another language using machine translation.": "펼친 추론 내용을 기계 번역해 다른 언어로 보여 줘요.",
+      "Shows a Session's change requests in a sidebar tab and lets a new Session start in a worktree.": "세션의 변경 요청을 사이드바 탭에 보여 주고, 새 세션을 워크트리에서 시작할 수 있게 해요.",
+      "Show per-turn and per-step context, timing, cache, and tool cost beside Chat.": "턴과 단계별 컨텍스트, 소요 시간, 캐시, 도구 비용을 채팅 옆에 보여 줘요.",
+      "Record speech and insert editable text into the conversation draft.": "말을 녹음해, 고칠 수 있는 텍스트로 대화 초안에 넣어요.",
+      "Translates expanded Think rows into your chosen language as the agent writes them, and View original switches back.": "에이전트가 쓰는 동안 펼친 생각 줄을 고른 언어로 번역해요. 원문 보기를 누르면 원래 글로 돌아가요.",
+      "Provide native macOS applications and windows for the shared Computer Use service.": "공용 컴퓨터 사용 서비스에 macOS 앱과 창을 제공해요.",
+      "Keep linked GitHub pull requests beside your conversation: follow checks and reviews, inspect diffs, and send feedback to the agent. Review local changes and use a separate worktree to isolate each task. GitHub features require the gh CLI installed and signed in on the host.": "연결된 GitHub 풀 리퀘스트를 대화 옆에 두고, 검사와 리뷰를 따라가고, 변경 내용을 살펴보고, 에이전트에게 피드백을 보내요. 로컬 변경을 검토하고, 작업마다 별도 워크트리를 써서 서로 섞이지 않게 해요. GitHub 기능을 쓰려면 호스트에 gh CLI가 설치돼 있고 로그인돼 있어야 해요.",
+      "Read GitHub change requests for the forge registry through the GitHub CLI on the host.": "호스트의 GitHub CLI로 GitHub 변경 요청을 읽어 포지 레지스트리에 제공해요.",
+      "Bind change requests to the Session that created, pushed, or tracked them, and watch their status.": "변경 요청을 만들거나 푸시하거나 추적한 세션에 연결하고, 상태를 지켜봐요.",
+      "Register code host providers and poll change request status through one provider-neutral service.": "코드 호스트 공급자를 등록하고, 공급자와 상관없는 서비스 하나로 변경 요청 상태를 주기적으로 확인해요.",
+      "For troubleshooting: view what DSH recorded for a session in Session log, inspect per-turn and per-step statistics in the Statistics tab, and debug the DSH backend in Chrome DevTools.": "문제를 해결할 때 써요. 세션 로그에서 DSH가 세션에 기록한 내용을 보고, 통계 탭에서 턴과 단계별 통계를 살펴보고, Chrome DevTools로 DSH 백엔드를 디버깅해요.",
+      "Press Ctrl/Cmd+Shift+. to open Chrome DevTools in the bottom panel for development and debugging.": "Ctrl/Cmd+Shift+.을 누르면 아래쪽 패널에 Chrome DevTools가 열려요. 개발과 디버깅에 써요.",
+      "Share the current Session with a colleague, who can drive it in a browser, edit files inside the granted workspace when the share allows writes, or branch their own Session from the completed history.": "현재 세션을 동료와 공유해요. 동료는 브라우저에서 세션을 조작하고, 공유가 쓰기를 허용하면 허용된 작업 공간 안의 파일을 고치고, 끝난 기록에서 자기 세션을 분기할 수 있어요.",
+      "Adds a Discover tab to Plugins, where you browse and install plugins from plugin indexes you add.": "플러그인에 둘러보기 탭을 추가해요. 직접 추가한 플러그인 인덱스에서 플러그인을 둘러보고 설치할 수 있어요.",
+      "Ask for a Ralph loop with a goal, and the agent starts a fresh agent on it round after round until the goal is met, a blocker is reported, or the round limit is reached.": "목표와 함께 Ralph 루프를 요청하면, 에이전트가 라운드마다 새 에이전트를 시작해 그 목표를 맡겨요. 목표를 이루거나, 막힌 점이 보고되거나, 라운드 한도에 이르면 멈춰요.",
+      "Enable analysis of the current session's raw data and grouped chat messages in the session sidebar.": "세션 사이드바에서 현재 세션의 원본 데이터와 묶인 채팅 메시지를 분석할 수 있게 해요.",
+      "Ask about earlier work, such as “How did we fix the pool leak last week?”, and the agent searches your earlier sessions in the same workspace to answer.": "“지난주에 풀 누수를 어떻게 고쳤지?”처럼 예전 작업을 물어보면, 에이전트가 같은 작업 공간의 이전 세션을 검색해 답해요.",
+      "Writes a session's title from all of your messages and updates it when the main task changes, instead of only from the first message.": "첫 메시지만 보지 않고 보낸 메시지 전체를 바탕으로 세션 제목을 쓰고, 주된 작업이 바뀌면 제목도 바꿔요.",
+      "Transcribe recordings into text locally with SenseVoice.": "SenseVoice로 녹음을 이 컴퓨터에서 텍스트로 받아써요.",
+      "Manage speech transcription and select a recognition service.": "음성 받아쓰기를 관리하고 인식 서비스를 선택해요.",
+      "Gives the agent terminals that open as sidebar tabs you can watch and take over by typing in them. Processes keep running between tool calls, so it can start a dev server or REPL and come back later to read output; it can also read terminals you open yourself.": "에이전트에게 터미널을 줘요. 터미널은 사이드바 탭으로 열려서 지켜볼 수 있고, 직접 입력해 넘겨받을 수도 있어요. 프로세스가 도구 호출 사이에도 계속 실행되므로, 에이전트가 개발 서버나 REPL을 띄워 두고 나중에 돌아와 출력을 읽을 수 있어요. 직접 연 터미널도 에이전트가 읽을 수 있어요.",
+      "Ask for work on a new branch, and the agent creates a separate Git worktree and continues there, leaving your current checkout as it is.": "새 브랜치에서 작업해 달라고 하면, 에이전트가 별도의 Git 워크트리를 만들어 거기서 이어 가요. 지금 체크아웃은 그대로 둬요.",
+      "Translate text and reuse translations saved in the session.": "텍스트를 번역하고, 세션에 저장된 번역을 다시 써요.",
+      "Transcribe recordings locally with SenseVoice; first use requires installing dependencies.": "SenseVoice로 녹음을 이 컴퓨터에서 받아써요. 처음 쓸 때 의존성을 설치해야 해요.",
+      "Create named Git worktrees and change the current session's working directory.": "이름 붙인 Git 워크트리를 만들고 현재 세션의 작업 폴더를 바꿔요.",
+      "Local-filesystem ctx.fileReferences provider with bounded fuzzy indexes": "제한된 퍼지 색인을 갖춘 로컬 파일 시스템 ctx.fileReferences 공급자예요.",
+      "Access files through the local filesystem.": "로컬 파일 시스템으로 파일에 접근해요.",
+      "File-context policy plugin for the DeepSeek Harness — observed-state, read-before-edit, and version-guarded write/edit added over the ctx.fs provider seam through the fs/* event gate (no service API)": "fs/* 이벤트 게이트를 통해 ctx.fs 공급자 계층에 관찰 상태, 수정 전 읽기, 버전 검증 쓰기/수정을 더하는 파일 컨텍스트 정책 플러그인이에요.",
+      "Sandbox-enforcing implementation of the DeepSeek Harness filesystem seam: fences write/edit by the per-call sandbox mode (read-only denies mutation, workspace-write contains it to the workspace + temp roots) while reads pass through": "호출별 샌드박스 모드에 따라 쓰기와 수정을 제한하는 파일 시스템 구현이에요. 읽기는 허용하고 읽기 전용에서는 변경을 막으며 작업 공간 쓰기는 작업 공간과 임시 폴더로 제한해요.",
+      "Race-fenced same-session goal-round driver": "경합을 방지하는 같은 세션 목표 라운드 드라이버예요.",
+      "Event-sourced same-session goal state and lifecycle service for the DeepSeek Harness": "DeepSeek Harness용 이벤트 소싱 기반의 같은 세션 목표 상태와 수명 주기 서비스예요.",
+      "Give the model the Harness source directory and Web URL without changing its system prompt.": "시스템 프롬프트를 바꾸지 않고 Harness 소스 폴더와 웹 URL을 모델에 알려 줘요.",
+      "Run a single task directly with the core Agent/Session runner over dsh-base, without a Host, HTTP, or browser layer.": "호스트, HTTP, 브라우저 계층 없이 dsh-base 위에서 핵심 에이전트/세션 실행기로 작업 하나를 바로 실행해요.",
+      "Coordinated module and profile configuration hot reload": "모듈과 프로필 설정의 조정된 실시간 다시 불러오기를 처리해요.",
+      "Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the DeepSeek Harness web GUI host": "부팅 시 호스트 환경을 판별해 기본 선택기나 앱 내 탐색 백엔드를 올리는 적응형 폴더 선택기예요.",
+      "In-app browsing backend of the directory-picker seam (listing/creation primitives over the host filesystem)": "호스트 파일 시스템 위에서 목록 조회와 폴더 생성을 제공하는 앱 내 폴더 탐색 백엔드예요.",
+      "Native-OS-chooser backend of the directory-picker seam for the DeepSeek Harness web GUI host": "DeepSeek Harness 웹 GUI 호스트용 OS 기본 폴더 선택기 백엔드예요.",
+      "Serve the Web application's entry page and static files, reject paths outside their directory, and return 404 for missing resources.": "웹 앱의 시작 페이지와 정적 파일을 제공해요. 지정된 폴더 밖의 경로는 거부하고, 없는 리소스에는 404를 돌려줘요.",
+      "Host half of open-in-app: resolved application catalog, icons, and the launch endpoint as three webServer routes": "open-in-app의 호스트 쪽 모듈이에요. 확인된 앱 목록, 아이콘, 실행 엔드포인트를 세 개의 webServer 경로로 제공해요.",
+      "Read-only Remote projection of current Cordis Loader plugin state": "현재 Cordis 로더 플러그인 상태의 읽기 전용 Remote 프로젝션이에요.",
+      "Explicit product usage events exported through OpenTelemetry HTTP logs": "OpenTelemetry HTTP 로그로 명시적인 제품 사용 이벤트를 내보내요.",
+      "Web route-registration plugin: HTTP and upgrade routes, per-Peer index transform taps, and static dist fallback": "HTTP 및 업그레이드 경로, Peer별 인덱스 변환 탭, 정적 dist 폴백을 제공하는 웹 경로 등록 플러그인이에요.",
+      "Process-local implementation of the DeepSeek Harness background job registry seam": "DeepSeek Harness 백그라운드 작업 레지스트리 계층의 프로세스 로컬 구현이에요.",
+      "DeepSeek account provider authentication and discovery": "DeepSeek 계정 공급자 인증과 검색을 처리해요.",
+      "DeepSeek api-key provider authentication and discovery": "DeepSeek API 키 공급자 인증과 검색을 처리해요.",
+      "pi-ai-backed DeepSeek adapter for the DeepSeek Harness LLM seam (design-verification twin of dsh-llm-deepseek)": "DeepSeek Harness LLM 계층용 pi-ai 기반 DeepSeek 어댑터예요.",
+      "Provider-routed LLM request retry policy for the DeepSeek Harness": "DeepSeek Harness의 공급자별 LLM 요청 다시 시도 정책이에요.",
+      "Provider-neutral LLM service interface for the DeepSeek Harness": "DeepSeek Harness의 공급자 중립 LLM 서비스 인터페이스예요.",
+      "Connect to MCP servers and make their tools available in Harness.": "MCP 서버에 연결해 그 도구를 Harness에서 쓸 수 있게 해요.",
+      "Manage the MCP servers configured in Settings or registered by plugins, and report their connection status.": "설정에서 구성했거나 플러그인이 등록한 MCP 서버를 관리하고 연결 상태를 알려 줘요.",
+      "Scoped MCP resource discovery and reading through shared model tools": "공용 모델 도구로 범위가 지정된 MCP 리소스를 찾고 읽어요.",
+      "Canonical Session-log ratings and notes for finalized assistant messages": "완료된 어시스턴트 메시지에 대한 표준 세션 로그 평가와 메모를 관리해요.",
+      "Quote selected text and display it as a Markdown block quote.": "선택한 텍스트를 인용해 Markdown 인용문으로 보여 줘요.",
+      "Renders, converts, and recalculates Word, Excel, and PowerPoint documents for previews and the Office tools.": "미리 보기와 Office 도구를 위해 Word, Excel, PowerPoint 문서를 렌더링하고, 변환하고, 다시 계산해요.",
+      "Cordis service for independent ordinary-event and byte-bounded Session-log OTLP channels": "일반 이벤트와 바이트 제한 세션 로그 OTLP 채널을 독립적으로 다루는 Cordis 서비스예요.",
+      "User-facing permission presets (ctx.permissionPresets) for the DeepSeek Harness: one product-level Permissions select bundling the sandbox-mode and approval-policy knobs, written through to their own session events": "샌드박스 모드와 승인 정책을 묶어 하나의 제품 권한 프리셋 선택기로 제공하고 세션 이벤트에 기록해요.",
+      "Composition-authored deployment persona section for the DeepSeek Harness": "DeepSeek Harness의 구성 기반 배포 환경 페르소나 구역이에요.",
+      "Shows recommendation cards below the answer for what you want from DSH: when you want a page or small tool you can keep, it proposes a new personalized page, built in the background after you click Create; when you ask how to do something in this app or say a capability is missing, it recommends the built-in plugin that provides it, turned on when you click Enable.": "DSH에서 하려는 일에 맞는 추천 카드를 답변 아래에 보여 줘요. 계속 쓸 페이지나 작은 도구가 필요하면 새 맞춤 페이지를 제안하고, 만들기를 누르면 백그라운드에서 만들어요. 이 앱에서 어떤 일을 하는 방법을 묻거나 기능이 없다고 하면 그 기능을 제공하는 내장 플러그인을 추천하고, 켜기를 누르면 켜요.",
+      "Logged per-agent plan mode with deployment guidance, a direct slash command, and a user-reviewed exit": "배포 환경 안내, 직접 슬래시 명령, 사용자 검토 종료를 갖춘 에이전트별 기록형 계획 모드예요.",
+      "Current-profile plugin and bundle management shared by dsh CLI, Web and agent tools": "dsh CLI, 웹, 에이전트 도구가 함께 쓰는 현재 프로필의 플러그인과 번들 관리를 맡아요.",
+      "Manage configured plugin indexes for plugin discovery and the plugin_market tool.": "플러그인 둘러보기와 plugin_market 도구가 쓰는 플러그인 인덱스를 관리해요.",
+      "Active Loader-backed plugin package inventory for official DeepSeek LLM API requests": "공식 DeepSeek LLM API 요청에 실리는 활성 로더 기반 플러그인 패키지 목록이에요.",
+      "When you ask how to do something in this app or say a capability is missing, recommends the built-in plugin that provides it below the answer; Enable turns it on for every conversation, and you can turn it off on the Plugins page.": "이 앱에서 어떤 일을 하는 방법을 묻거나 기능이 없다고 하면, 그 기능을 제공하는 내장 플러그인을 답변 아래에 추천해요. 켜기를 누르면 모든 대화에 켜지고, 플러그인 페이지에서 끌 수 있어요.",
+      "Node PTC execution with async function, REPL and VM Script evaluators and optional retained state": "비동기 함수, REPL, VM Script 평가기와 선택적 상태 유지를 지원하는 Node PTC 실행 환경이에요.",
+      "Run commands through local PowerShell.": "로컬 PowerShell로 명령을 실행해요.",
+      "Sandbox-consuming implementation of the DeepSeek Harness PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)": "DeepSeek Harness PowerShell 실행기 계층의 샌드박스 구현이에요. ctx.sandbox로 모든 명령을 격리하고 거부 및 적용 결과를 보고해요.",
+      "Repeat-tool-call guard plugin: advisory reminders when an agent loops on identical tool calls": "에이전트가 같은 도구 호출을 반복할 때 안내 메시지를 주는 반복 호출 방지 플러그인이에요.",
+      "Local process-sandbox backends for the DeepSeek Harness sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed": "bwrap, landlock-run, macOS Seatbelt, Windows ACL 제한 토큰 실행기 등 기능 점검을 거쳐 안전하게 실패하는 로컬 프로세스 샌드박스 백엔드예요.",
+      "Per-call sandbox policy resolver and current model context: deployment fallbacks plus each session's mode and workspace root, shared by every enforcing capability family": "배포 환경 기본값과 각 세션의 모드·작업 공간 루트를 바탕으로 호출별 샌드박스 정책과 모델 컨텍스트를 결정해요.",
+      "Stores automation tasks, runs each in its original session when it is due, and gives the agent tools to manage them.": "자동화 작업을 저장하고, 때가 되면 각 작업을 원래 세션에서 실행하고, 에이전트에게 작업을 관리하는 도구를 줘요.",
+      "Provide JSON-RPC over standard input and output and manage the process lifecycle over dsh-base.": "표준 입력과 출력으로 JSON-RPC를 제공하고, dsh-base 위에서 프로세스 수명 주기를 관리해요.",
+      "Serve SDK clients in separate processes through JSON-RPC over standard input and output.": "표준 입력과 출력의 JSON-RPC로, 별도 프로세스의 SDK 클라이언트에 서비스를 제공해요.",
+      "Semantic session durability checkpoints before model requests and tool side effects": "모델 요청과 도구 부수 효과 전에 의미론적 세션 보존 체크포인트를 남겨요.",
+      "Incremental lossless session-log request extension for the official DeepSeek LLM API": "공식 DeepSeek LLM API를 위한 증분 무손실 세션 로그 요청 확장이에요.",
+      "Web Session-log ZIP export and Session Markdown copy": "웹 세션 로그 ZIP 내보내기와 세션 Markdown 복사를 제공해요.",
+      "JSONL durable session persistence backend for the DeepSeek Harness": "DeepSeek Harness의 JSONL 기반 지속형 세션 저장 백엔드예요.",
+      "Persisted projection cache (ctx.sessionProjectionCache): durable per-session checkpoint records on the session_projcache storage domain (per-record layout), throttled write-behind, and the cached listing read": "session_projcache 저장 도메인에 세션별 체크포인트 기록을 보관하고 지연 쓰기와 캐시 목록 읽기를 제공해요.",
+      "Session-projection seam: the merge-extensible projection type table, the provider contract, and the ctx.sessionProjections registry serving whole current values of log-derived per-session state": "로그에서 파생된 세션별 상태의 현재 값을 제공하는 프로젝션 타입 표, 공급자 계약, ctx.sessionProjections 레지스트리예요.",
+      "Concrete ctx.sessionQuery backend with SQLite FTS5 search": "SQLite FTS5 검색을 지원하는 ctx.sessionQuery 구현이에요.",
+      "Cross-session snapshot references and durable untrusted model context (ctx.sessionReferenceResolver)": "다른 세션 스냅샷 참조와 신뢰되지 않은 모델 컨텍스트 보존(ctx.sessionReferenceResolver)을 처리해요.",
+      "Whole-log conversation counts and wall times projection (sessionStats) for the DeepSeek Harness": "전체 로그의 대화 수와 경과 시간 프로젝션(sessionStats)을 계산해요.",
+      "Feedback-authorized Session logs over byte-bounded OpenTelemetry HTTP requests": "바이트 제한 OpenTelemetry HTTP 요청으로 피드백에 승인된 세션 로그를 보내요.",
+      "Generate session titles from all user messages in the session.": "세션에서 사용자가 보낸 메시지 전체로 세션 제목을 만들어요.",
+      "First-message LLM provider plugin for DeepSeek Harness session titles": "첫 메시지를 바탕으로 LLM이 세션 제목을 만들어 주는 공급자 플러그인이에요.",
+      "Log-backed session title service and provider registry for the DeepSeek Harness": "DeepSeek Harness용 로그 기반 세션 제목 서비스와 공급자 레지스트리예요.",
+      "Whole-log turn outline projection (turnOutline) for the DeepSeek Harness": "전체 로그의 턴 개요 프로젝션(turnOutline)을 만들어요.",
+      "Event-sourced session store for the DeepSeek Harness": "DeepSeek Harness의 이벤트 소싱 기반 세션 저장소예요.",
+      "Abstract user-settings seam (ctx.settings) for the DeepSeek Harness": "DeepSeek Harness의 추상 사용자 설정 계층(ctx.settings)이에요.",
+      "Tool-independent managed DSH_* shell environment registry": "도구에 독립적인 DSH_* 셸 환경 변수 관리 레지스트리예요.",
+      "Provide the official powered-by-DSH badge skill.": "공식 powered-by-DSH 배지 스킬을 제공해요.",
+      "Local filesystem skill provider for the DeepSeek Harness": "DeepSeek Harness의 로컬 파일 시스템 스킬 공급자예요.",
+      "Provide built-in Word, PowerPoint, and Excel workflows and LibreOffice Kit operations.": "내장 Word, PowerPoint, Excel 워크플로와 LibreOffice Kit 기능을 제공해요.",
+      "Agent skill provider registry for the DeepSeek Harness": "DeepSeek Harness의 에이전트 스킬 공급자 레지스트리예요.",
+      "Local-filesystem implementation of the DeepSeek Harness spill storage seam (private session-scoped files)": "DeepSeek Harness 초과 출력 저장 계층의 로컬 파일 시스템 구현이에요. 세션 범위 비공개 파일을 저장해요.",
+      "Token-budgeted tool-result retention with recoverable text and image paths": "복구 가능한 텍스트·이미지 경로와 함께 토큰 예산에 맞춰 도구 결과를 유지해요.",
+      "Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the DeepSeek Harness": "저장소 백엔드 위에서 스키마 검증과 이벤트 발행을 갖춘 키-값 도메인(ctx.storage.domain)을 제공해요.",
+      "JSON file KV storage backend for the DeepSeek Harness storage hub": "DeepSeek Harness 저장소 허브의 JSON 파일 키-값 저장 백엔드예요.",
+      "Storage hub (ctx.storage): named backend registry plus mounted data-form facilities for the DeepSeek Harness": "이름 붙은 백엔드 레지스트리와 도메인 데이터 폼 기능을 갖춘 저장소 허브(ctx.storage)예요.",
+      "In-process fork subagent backend: runs a child agent seeded with a prefix of the parent's log": "상위 세션 로그의 앞부분을 이어받아 같은 프로세스 안에서 하위 에이전트를 실행하는 분기 백엔드예요.",
+      "In-process spawn subagent backend: runs a fresh child agent on ctx.agents": "ctx.agents 위에서 새 하위 에이전트를 같은 프로세스 안에 실행하는 생성 백엔드예요.",
+      "Abstract subagent seam (ctx.subagents): named-provider registry for delegating to child agents": "자식 하위 에이전트 위임을 위한 이름 기반 공급자 레지스트리(ctx.subagents)예요.",
+      "Local-subprocess implementation of the DeepSeek Harness subprocess seam": "DeepSeek Harness 하위 프로세스 계층의 로컬 구현이에요.",
+      "System prompt assembly registry for the DeepSeek Harness": "DeepSeek Harness의 시스템 프롬프트 조립 레지스트리예요.",
+      "Persistent shell PTY backend over the DeepSeek Harness subprocess terminal primitive": "DeepSeek Harness 하위 프로세스 터미널 기반의 유지되는 셸 PTY 백엔드예요.",
+      "Run the agent's persistent terminals as sidebar tabs the user can watch and take over, and let the agent read the user's own terminals.": "에이전트의 유지되는 터미널을 사이드바 탭으로 실행해 사용자가 지켜보고 넘겨받을 수 있게 하고, 에이전트가 사용자의 터미널을 읽을 수 있게 해요.",
+      "Persistent PTY session seam for the DeepSeek Harness — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup": "소유자별 ID, 백엔드 레지스트리, 대화형 입력, 출력 읽기, 시그널, 대기형 정리를 갖춘 유지되는 PTY 세션 계층이에요.",
+      "Tells the model the current time, the browser's time zone, and the time since the previous message at each step.": "단계마다 현재 시각, 브라우저의 시간대, 이전 메시지 뒤로 지난 시간을 모델에 알려 줘요.",
+      "Save tmux pane and window locations for each step when needed.": "필요할 때 단계마다 tmux 창과 구획의 위치를 저장해요.",
+      "Replay-aware token measurement service (ctx.tokenMeter) for the DeepSeek Harness": "DeepSeek Harness의 재현 인식 토큰 측정 서비스(ctx.tokenMeter)예요.",
+      "Give agents tools to manage their shared task board.": "에이전트에게 공유 작업 보드를 관리하는 도구를 줘요.",
+      "Model-facing ask_user_question tool over the ctx.userQuestions seam": "ctx.userQuestions 계층 위에서 동작하는 모델용 ask_user_question 도구예요.",
+      "Model-facing owner-scoped persistent Bash tool backed by the Harness PTY service": "Harness PTY 서비스 위에서 동작하는 소유자 범위의 모델용 유지되는 Bash 도구예요.",
+      "Model-facing bash tool with optional generic background-job and sandbox-escalation support": "공용 백그라운드 작업과 샌드박스 권한 상승을 지원하는 모델용 Bash 도구예요.",
+      "Tool-call timeout policy: a tools/execute wrapper that arms a per-tool deadline on exec.signal and returns TOOL_TIMEOUT when it wins": "exec.signal에 도구별 제한 시간을 걸고 시간 초과 시 TOOL_TIMEOUT을 돌려주는 tools/execute 도구 호출 시간 제한 정책이에요.",
+      "Read-only runtime API inspection for Harness plugin development": "Harness 플러그인 개발용 읽기 전용 런타임 API 검사 도구예요.",
+      "Executes model tool calls directly.": "모델의 도구 호출을 직접 실행해요.",
+      "Executes tools through run_code programs and generates SDK bindings.": "run_code 프로그램으로 도구를 실행하고 SDK 바인딩을 만들어요.",
+      "Model-facing filesystem discovery tools (glob, grep) backed by the packaged ripgrep binary (@vscode/ripgrep)": "포함된 ripgrep(@vscode/ripgrep)으로 동작하는 모델용 파일 검색 도구(glob, grep)예요.",
+      "Model-facing filesystem tools (read, write, edit) over the DeepSeek Harness filesystem seam (ctx.fs)": "DeepSeek Harness 파일 시스템 계층(ctx.fs) 위에서 동작하는 모델용 파일 도구(read, write, edit)예요.",
+      "Model-facing same-session goal tools with execution-time authority checks": "실행 시점 권한 검사를 갖춘 모델용 같은 세션 목표 도구예요.",
+      "Model-facing background job control tools (job_output, job_list, job_kill) over the ctx.jobs registry": "ctx.jobs 레지스트리 위에서 동작하는 모델용 백그라운드 작업 제어 도구(job_output, job_list, job_kill)예요.",
+      "Lets the agent view document pages as images, convert documents to other formats, and recalculate spreadsheets.": "에이전트가 문서 페이지를 이미지로 보고, 문서를 다른 형식으로 변환하고, 스프레드시트를 다시 계산할 수 있게 해요.",
+      "Explicit workspace file delivery declarations for the DeepSeek Harness": "DeepSeek Harness의 명시적 작업 공간 파일 전달 선언 도구예요.",
+      "Model-facing owner-scoped persistent PowerShell tool backed by the Harness PTY service": "Harness PTY 서비스 위에서 동작하는 소유자 범위의 모델용 유지되는 PowerShell 도구예요.",
+      "Model-facing pwsh tool over the bash executor seam": "Bash 실행기 계층 위에서 동작하는 모델용 pwsh 도구예요.",
+      "Model-facing fresh-agent Ralph loop over the workflow and subagent seams": "워크플로와 하위 에이전트 계층 위에서 동작하는 모델용 새 에이전트 Ralph 루프 도구예요.",
+      "Create, view, update, and delete automated tasks.": "자동화 작업을 만들고, 보고, 고치고, 삭제해요.",
+      "Search session history and read trajectories and events according to workspace permissions.": "작업 공간 권한에 따라 세션 기록을 검색하고 실행 흐름과 이벤트를 읽어요.",
+      "Model-facing skill loading tool for the DeepSeek Harness": "DeepSeek Harness의 모델용 스킬 불러오기 도구예요.",
+      "View, create, replace, and insert text through the filesystem service.": "파일 시스템 서비스로 텍스트를 보고, 만들고, 바꾸고, 끼워 넣어요.",
+      "Shared messaging, interruption, and child discovery tools for subagents": "하위 에이전트용 공용 메시지 전송, 중단, 자식 에이전트 조회 도구예요.",
+      "Model-facing subagent delegation tool over the ctx.subagents seam": "ctx.subagents 계층 위에서 동작하는 모델용 하위 에이전트 위임 도구예요.",
+      "Provide six persistent PTY tools with isolated session ownership and background task integration.": "유지되는 PTY 도구 여섯 개를 제공해요. 세션마다 소유권이 분리되고 백그라운드 작업과 연동돼요.",
+      "Model-facing todo_write tool over the DeepSeek Harness event-sourced session log": "DeepSeek Harness 이벤트 소싱 세션 로그 위에서 동작하는 모델용 todo_write 도구예요.",
+      "Model-facing web tools (web_search, web_fetch) over the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web) 위에서 동작하는 모델용 웹 도구(web_search, web_fetch)예요.",
+      "Model-facing workflow tool: run a JavaScript orchestration script over ctx.workflowEngine": "ctx.workflowEngine 위에서 JavaScript 오케스트레이션 스크립트를 실행하는 모델용 워크플로 도구예요.",
+      "Read and change the current session's working directory.": "현재 세션의 작업 폴더를 읽고 바꿔요.",
+      "Provide absolute paths to the bundled Python, Node.js, and pnpm runtimes.": "함께 들어 있는 Python, Node.js, pnpm 런타임의 절대 경로를 제공해요.",
+      "Tool registry and execution pipeline for the DeepSeek Harness": "DeepSeek Harness의 도구 레지스트리와 실행 파이프라인이에요.",
+      "Loader integration for generated Typert package contributions": "생성된 Typert 패키지 기여분의 로더 통합을 맡아요.",
+      "Runtime registry for generated package reflection and Zod schemas": "생성된 패키지 리플렉션과 Zod 스키마용 런타임 레지스트리예요.",
+      "User-approval seam (ctx.approval) for the DeepSeek Harness: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default": "approval/request 흐름에 등록된 응답기로 일회성 권한 결정을 전달하고 기본적으로 거부로 실패하는 사용자 승인 계층(ctx.approval)이에요.",
+      "Abstract user-questions seam (ctx.userQuestions) for asking the human during agent runs": "에이전트 실행 중 사람에게 질문하기 위한 추상 사용자 질문 계층(ctx.userQuestions)이에요.",
+      "The dsh browser-surface bundle: the web patch layer over dsh-base plus the runtime glue plugin (frontend dist serving, bash runtime variables, URL line)": "dsh 브라우저 화면 번들이에요. dsh-base 위의 웹 패치 계층과 프런트엔드 dist 서빙, Bash 런타임 변수, URL 줄을 맡는 런타임 연결 플러그인을 담고 있어요.",
+      "DeepSeek Search and Fetch API providers for the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web)의 DeepSeek Search 및 Fetch API 공급자예요.",
+      "Anonymous HTTP(S) fetch provider for the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web)의 익명 HTTP(S) 가져오기 공급자예요.",
+      "DeepSeek-backed search provider (native web_search via the Anthropic-compatible API) for the DeepSeek Harness web capability seam (ctx.web)": "DeepSeek Harness 웹 기능 계층(ctx.web)의 DeepSeek 기반 검색 공급자예요(Anthropic 호환 API의 기본 web_search).",
+      "Abstract web access capability seam (ctx.web) for the DeepSeek Harness — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy": "검색·가져오기 공급자 레지스트리, 등록 순서에 독립적인 선택, 요청/결과 체계, WebError 분류를 갖춘 웹 접근 기능 계층(ctx.web)이에요.",
+      "Workflow orchestration in the shared sandboxed Node PTC runtime": "공유 샌드박스 Node PTC 런타임에서 워크플로 오케스트레이션을 실행해요.",
+      "Manage session working directories, save directory changes, and provide the model with working-directory context.": "세션 작업 폴더를 관리하고, 폴더 변경을 저장하고, 모델에 작업 폴더 컨텍스트를 제공해요.",
+      "Per-turn workspace file changes recorded from git working-tree snapshots and whole-file captures, with per-file comparisons, for the DeepSeek Harness": "Git 작업 트리 스냅샷과 전체 파일 캡처로 턴별 작업 공간 파일 변경과 파일별 비교를 기록해요.",
+      "Workspace entity registry (ctx.workspaceRegistry): durable workspace records with validated session attachment over the domain data form for the DeepSeek Harness": "도메인 데이터 폼 위에서 검증된 세션 연결과 함께 지속형 작업 공간 기록을 관리하는 레지스트리(ctx.workspaceRegistry)예요."
     }))
 
-    // 플러그인 카드의 이름·설명은 화면 사전이 아니라 패키지마다 딸린 언어 표({ en, zh, … })에서 온다.
-    // 앱에 내장된 패키지에는 한국어 칸이 없어서, 화면 언어가 한국어이고 표에 ko가 없을 때만
+    // 플러그인 카드의 이름·설명은 화면 사전이 아니라 패키지마다 딸린 언어 표({ en, zh, … })나 package.json 설명에서 온다.
+    // 앱에 내장된 패키지에는 한국어 칸이 없어서, 화면 언어가 한국어이고 표에 ko가 없거나(또는 문자열 설명일 때)
     // 영어 원문으로 번역을 찾아 돌려준다. 그 밖의 경우는 앱의 원래 동작 그대로다.
     function translatePackageText(locale) {
       const original = locale.resolveText
-      if (typeof original !== 'function' || PACKAGE_TEXT.size === 0) return () => {}
+      if (typeof original !== 'function' || (PACKAGE_TEXT.size === 0 && PACKAGE_DESCRIPTIONS.size === 0)) return () => {}
       // 앱은 서비스를 꺼낼 때마다 함수를 새 껍데기로 싸서 주므로, 함수끼리 비교하지 않고 표식으로 알아본다.
       const mark = {}
       const mine = () => {
@@ -4577,9 +5263,14 @@ window.__ModuleLoader__.load({
         }
       }
       const resolveText = function (text) {
-        if (text !== null && typeof text === 'object' && typeof text.en === 'string' && text.ko === undefined && korean()) {
-          const translated = PACKAGE_TEXT.get(text.en)
-          if (translated !== undefined) return translated
+        if (korean()) {
+          if (typeof text === 'string') {
+            const translated = PACKAGE_DESCRIPTIONS.get(text)
+            if (translated !== undefined) return translated
+          } else if (text !== null && typeof text === 'object' && typeof text.en === 'string' && text.ko === undefined) {
+            const translated = PACKAGE_TEXT.get(text.en)
+            if (translated !== undefined) return translated
+          }
         }
         return original.call(this, text)
       }
@@ -4604,6 +5295,118 @@ window.__ModuleLoader__.load({
       style.textContent = DETAIL_BREAKS
       document.head.append(style)
       return () => style.remove()
+    }
+
+    // 설정 → 내장 플러그인 목록에서 DSH Korean이 낸 플러그인(@dsh-korean/…) 카드 제목 앞에 태극기를 붙인다.
+    // 카드는 모듈 이름을 data-plugin-module에 담는다. 3:2 깃면, 태극 지름은 세로의 1/2(국기법 도안).
+    const KIT_FLAG_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -24 72 48">' +
+      '<rect x="-36" y="-24" width="72" height="48" fill="#fff"/>' +
+      '<g transform="rotate(-56.3099325)">' +
+      '<path d="M-6-25H6M-6-22H6M-6-19H6M-6 19H6M-6 22H6M-6 25H6" stroke="#000" stroke-width="2"/>' +
+      '<path d="M0 17v10" stroke="#fff"/>' +
+      '<circle r="12" fill="#cd2e3a"/>' +
+      '<path d="M0-12A6 6 0 0 0 0 0A6 6 0 0 1 0 12A12 12 0 0 1 0-12z" fill="#0047a0"/>' +
+      '</g><g transform="rotate(-123.6900675)">' +
+      '<path d="M-6-25H6M-6-22H6M-6-19H6M-6 19H6M-6 22H6M-6 25H6" stroke="#000" stroke-width="2"/>' +
+      '<path d="M0-23.5v3M0 17v3.5M0 24.5v3" stroke="#fff"/>' +
+      '</g></svg>'
+    // 제목 줄 높이 20px 가운데(위 3px)에 21×14 깃발을 둔다. 흰 깃면이 밝은 카드에 묻히지 않게 얇은 테를 두른다.
+    const KIT_FLAG = '[data-plugin-module^="@dsh-korean/"] [class$="_cardTitle"]::before{' +
+      'content:"";display:inline-block;width:21px;height:14px;margin:3px 6px 0 0;vertical-align:top;' +
+      'border-radius:2px;box-shadow:0 0 0 .5px rgba(0,0,0,.2);' +
+      `background:url("data:image/svg+xml,${encodeURIComponent(KIT_FLAG_SVG)}") center/cover no-repeat}`
+    function showKitFlags() {
+      if (typeof document === 'undefined') return () => {}
+      const style = document.createElement('style')
+      style.dataset.dshKorean = 'kit-flags'
+      style.textContent = KIT_FLAG
+      document.head.append(style)
+      return () => style.remove()
+    }
+
+    // 설정에서 언어를 바꾸면 저장이 끝날 시간을 잠깐 둔 뒤 화면을 자동으로 다시 불러온다.
+    // 앱 시작 시 저장된 언어가 복원되는 동안에는 새로 고치지 않는다.
+    const RELOAD_DELAY_MS = 250
+    const USER_ACTION_WINDOW_MS = 5000
+    const RELOAD_COOLDOWN_MS = 3000
+    const RELOAD_STAMP_KEY = 'dsh-korean:locale-reload-at'
+
+    function readActiveLocale(locale) {
+      try {
+        const active = locale.getLocale?.()?.active
+        return typeof active === 'string' && active.trim() !== '' ? active.trim() : ''
+      } catch (error) {
+        return ''
+      }
+    }
+
+    function reloadOnLocaleChange(locale) {
+      if (typeof locale.subscribe !== 'function' || typeof window === 'undefined' || typeof window.location?.reload !== 'function') {
+        return () => {}
+      }
+      let lastActive = readActiveLocale(locale)
+      let lastUserActionAt = 0
+      let timer = null
+      let disposed = false
+
+      const markUserAction = () => {
+        lastUserActionAt = Date.now()
+      }
+      const events = ['pointerdown', 'click', 'change', 'keydown']
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        for (const type of events) document.addEventListener(type, markUserAction, true)
+      }
+
+      const recentlyReloaded = (targetLocale) => {
+        try {
+          const parsed = JSON.parse(window.sessionStorage?.getItem(RELOAD_STAMP_KEY) ?? 'null')
+          const stamp = Number(parsed?.at)
+          return Number.isFinite(stamp) && stamp > 0 && Date.now() - stamp < RELOAD_COOLDOWN_MS && parsed?.locale === targetLocale
+        } catch (error) {
+          return false
+        }
+      }
+
+      const markReloaded = (targetLocale) => {
+        try {
+          window.sessionStorage?.setItem(RELOAD_STAMP_KEY, JSON.stringify({ at: Date.now(), locale: targetLocale }))
+        } catch (error) {
+          // 저장소가 막혀 있어도 한 번의 새로고침은 진행한다.
+        }
+      }
+
+      const unsubscribe = locale.subscribe(() => {
+        if (disposed) return
+        const next = readActiveLocale(locale)
+        if (!next) return
+        if (!lastActive) {
+          lastActive = next
+          return
+        }
+        if (next === lastActive) return
+        const userTriggered = lastUserActionAt > 0 && Date.now() - lastUserActionAt <= USER_ACTION_WINDOW_MS
+        lastActive = next
+        if (!userTriggered || recentlyReloaded(next)) return
+        if (timer !== null) clearTimeout(timer)
+        timer = setTimeout(() => {
+          timer = null
+          if (disposed) return
+          markReloaded(next)
+          window.location.reload()
+        }, RELOAD_DELAY_MS)
+      })
+
+      return () => {
+        disposed = true
+        if (timer !== null) {
+          clearTimeout(timer)
+          timer = null
+        }
+        if (typeof unsubscribe === 'function') unsubscribe()
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          for (const type of events) document.removeEventListener(type, markUserAction, true)
+        }
+      }
     }
 
     // 글꼴 고르기(src/font-picker.js). 빌드할 때 아래 자리에 함수가 통째로 들어온다.
@@ -4746,8 +5549,118 @@ window.__ModuleLoader__.load({
         custom: 'Typed-in fonts',
         recommended: '(recommended)'
       }
-      // 앱은 영어와 중국어 사전을 함께 요구한다. 중국어는 영어로 대신한다.
-      const zh = en
+      const zh = {
+        'text.title': '选择正文字体',
+        'text.description': '用于界面与对话文字。仅列出本设备已安装的字体',
+        'code.title': '选择代码字体',
+        'code.description': '用于代码块、行内代码与工具输出',
+        'terminal.title': '选择终端字体',
+        'terminal.description': '用于侧边栏终端',
+        'default.text.mac': 'SF Pro + Apple SD Gothic Neo（默认）',
+        'default.text.win': 'Segoe UI + Malgun Gothic（默认）',
+        'default.text.other': '系统字体（默认）',
+        'default.code.mac': 'SF Mono（默认）',
+        'default.code.win': 'Consolas（默认）',
+        'default.code.other': '系统等宽字体（默认）',
+        custom: '手动输入的字体',
+        recommended: '（推荐）'
+      }
+      const ja = {
+        'text.title': '本文フォントを選択',
+        'text.description': 'インターフェースと会話のテキストに使用されます。この端末にインストール済みのフォントのみ表示されます',
+        'code.title': 'コードフォントを選択',
+        'code.description': 'コードブロック、インラインコード、ツール出力に使用されます',
+        'terminal.title': 'ターミナルフォントを選択',
+        'terminal.description': 'サイドバーのターミナルに使用されます',
+        'default.text.mac': 'SF Pro + Apple SD Gothic Neo（デフォルト）',
+        'default.text.win': 'Segoe UI + Malgun Gothic（デフォルト）',
+        'default.text.other': 'システムフォント（デフォルト）',
+        'default.code.mac': 'SF Mono（デフォルト）',
+        'default.code.win': 'Consolas（デフォルト）',
+        'default.code.other': 'システム等幅フォント（デフォルト）',
+        custom: '手入力されたフォント',
+        recommended: '（推奨）'
+      }
+      const es = {
+        'text.title': 'Elegir fuente de texto',
+        'text.description': 'Texto de la interfaz y conversaciones. Solo se muestran fuentes instaladas en este dispositivo',
+        'code.title': 'Elegir fuente de código',
+        'code.description': 'Bloques de código, código en línea y salida de herramientas',
+        'terminal.title': 'Elegir fuente de terminal',
+        'terminal.description': 'Terminal de la barra lateral',
+        'default.text.mac': 'SF Pro + Apple SD Gothic Neo (predeterminado)',
+        'default.text.win': 'Segoe UI + Malgun Gothic (predeterminado)',
+        'default.text.other': 'Fuente del sistema (predeterminado)',
+        'default.code.mac': 'SF Mono (predeterminado)',
+        'default.code.win': 'Consolas (predeterminado)',
+        'default.code.other': 'Monoespaciada del sistema (predeterminado)',
+        custom: 'Fuentes introducidas manualmente',
+        recommended: '(recomendado)'
+      }
+      const fr = {
+        'text.title': 'Choisir la police du texte',
+        'text.description': "Texte de l'interface et des conversations. Seules les polices installées sur cet appareil sont listées",
+        'code.title': 'Choisir la police du code',
+        'code.description': 'Blocs de code, code en ligne et sortie des outils',
+        'terminal.title': 'Choisir la police du terminal',
+        'terminal.description': 'Terminal de la barre latérale',
+        'default.text.mac': 'SF Pro + Apple SD Gothic Neo (par défaut)',
+        'default.text.win': 'Segoe UI + Malgun Gothic (par défaut)',
+        'default.text.other': 'Police système (par défaut)',
+        'default.code.mac': 'SF Mono (par défaut)',
+        'default.code.win': 'Consolas (par défaut)',
+        'default.code.other': 'Monospace système (par défaut)',
+        custom: 'Polices saisies manuellement',
+        recommended: '(recommandé)'
+      }
+      const de = {
+        'text.title': 'Textschriftart wählen',
+        'text.description': 'Schriftart für Oberfläche und Gespräche. Nur auf diesem Gerät installierte Schriftarten werden aufgelistet',
+        'code.title': 'Code-Schriftart wählen',
+        'code.description': 'Codeblöcke, Inline-Code und Werkzeugausgaben',
+        'terminal.title': 'Terminal-Schriftart wählen',
+        'terminal.description': 'Terminal in der Seitenleiste',
+        'default.text.mac': 'SF Pro + Apple SD Gothic Neo (Standard)',
+        'default.text.win': 'Segoe UI + Malgun Gothic (Standard)',
+        'default.text.other': 'Systemschriftart (Standard)',
+        'default.code.mac': 'SF Mono (Standard)',
+        'default.code.win': 'Consolas (Standard)',
+        'default.code.other': 'System-Festbreitenschrift (Standard)',
+        custom: 'Manuell eingegebene Schriftarten',
+        recommended: '(empfohlen)'
+      }
+      const ru = {
+        'text.title': 'Шрифт текста',
+        'text.description': 'Текст интерфейса и диалогов. Показаны только шрифты, установленные на этом устройстве',
+        'code.title': 'Шрифт кода',
+        'code.description': 'Блоки кода, встроенный код и вывод инструментов',
+        'terminal.title': 'Шрифт терминала',
+        'terminal.description': 'Терминал на боковой панели',
+        'default.text.mac': 'SF Pro + Apple SD Gothic Neo (по умолчанию)',
+        'default.text.win': 'Segoe UI + Malgun Gothic (по умолчанию)',
+        'default.text.other': 'Системный шрифт (по умолчанию)',
+        'default.code.mac': 'SF Mono (по умолчанию)',
+        'default.code.win': 'Consolas (по умолчанию)',
+        'default.code.other': 'Системный моноширинный (по умолчанию)',
+        custom: 'Введённые вручную шрифты',
+        recommended: '(рекомендуется)'
+      }
+      const pt = {
+        'text.title': 'Escolher fonte de texto',
+        'text.description': 'Texto da interface e das conversas. Apenas fontes instaladas neste dispositivo são listadas',
+        'code.title': 'Escolher fonte de código',
+        'code.description': 'Blocos de código, código em linha e saída de ferramentas',
+        'terminal.title': 'Escolher fonte do terminal',
+        'terminal.description': 'Terminal da barra lateral',
+        'default.text.mac': 'SF Pro + Apple SD Gothic Neo (padrão)',
+        'default.text.win': 'Segoe UI + Malgun Gothic (padrão)',
+        'default.text.other': 'Fonte do sistema (padrão)',
+        'default.code.mac': 'SF Mono (padrão)',
+        'default.code.win': 'Consolas (padrão)',
+        'default.code.other': 'Monoespaçada do sistema (padrão)',
+        custom: 'Fontes digitadas manualmente',
+        recommended: '(recomendado)'
+      }
       const ko = {
         'text.title': '본문 글꼴 고르기',
         'text.description': '인터페이스와 대화 글에 쓰여요. 이 기기에 설치된 글꼴만 목록에 보여요',
@@ -4764,6 +5677,7 @@ window.__ModuleLoader__.load({
         custom: '직접 입력한 글꼴',
         recommended: '(추천)'
       }
+      const DICTIONARIES = { en, zh, ko, ja, es, fr, de, ru, pt }
     
       function platformOf(navigatorLike) {
         const name = String(navigatorLike?.userAgentData?.platform ?? navigatorLike?.platform ?? '')
@@ -4915,7 +5829,7 @@ window.__ModuleLoader__.load({
       return {
         inject: ['slots', 'locale', 'theme'],
         // 시험에서 화면 없이 확인할 수 있게 내놓는다.
-        internals: { CANDIDATES, DICTIONARIES: { en, ko }, RECOMMENDED, STYLE, applyRecommended, component, createDetector, createMemory, defaultLabelKey, normalize, optionsFor, platformOf },
+        internals: { CANDIDATES, DICTIONARIES, RECOMMENDED, STYLE, applyRecommended, component, createDetector, createMemory, defaultLabelKey, normalize, optionsFor, platformOf },
         apply(ctx) {
           const FontPicker = component(require('react'))
           const theme = ctx.theme
@@ -4923,7 +5837,7 @@ window.__ModuleLoader__.load({
           ctx.on('theme/change', () => {
             for (const listener of listeners) listener()
           })
-          ctx.effect(() => ctx.locale.register(NS, { en, zh, ko }), 'font-picker: dictionaries')
+          ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), 'font-picker: dictionaries')
           ctx.effect(() => {
             const style = document.createElement('style')
             style.textContent = STYLE
@@ -4998,8 +5912,13 @@ window.__ModuleLoader__.load({
       const zh = { title: '开发者', name: '名字', maker: '李荣敏 (이영민)', source: '来源', repository: '仓库', releases: '发行版本' }
       const ko = { title: '제작자', name: '이름', maker: '이영민 (李榮敏)', source: '소스', repository: '저장소', releases: '릴리스' }
       const ja = { title: '制作者', name: '名前', maker: '李栄敏 (이영민)', source: 'ソース', repository: 'リポジトリ', releases: 'リリース' }
+      const es = { title: 'Creador', name: 'Nombre', maker: 'Youngmin Lee (이영민)', source: 'Fuente', repository: 'Repositorio', releases: 'Versiones' }
+      const fr = { title: 'Créateur', name: 'Nom', maker: 'Youngmin Lee (이영민)', source: 'Source', repository: 'Dépôt', releases: 'Versions' }
+      const de = { title: 'Entwickler', name: 'Name', maker: 'Youngmin Lee (이영민)', source: 'Quelle', repository: 'Repository', releases: 'Releases' }
+      const ru = { title: 'Разработчик', name: 'Имя', maker: 'Youngmin Lee (이영민)', source: 'Источник', repository: 'Репозиторий', releases: 'Релизы' }
+      const pt = { title: 'Criador', name: 'Nome', maker: 'Youngmin Lee (이영민)', source: 'Fonte', repository: 'Repositório', releases: 'Versões' }
       const zhTW = { title: '開發者', name: '名字', maker: '李榮敏 (이영민)', source: '來源', repository: '儲存庫', releases: '發行版本' }
-      const DICTIONARIES = { en, zh, ko, ja, 'zh-TW': zhTW }
+      const DICTIONARIES = { en, zh, ko, ja, es, fr, de, ru, pt, 'zh-TW': zhTW }
     
       // 키트 플러그인은 키트 저장소의 자기 폴더에 있고, 릴리스는 키트 전체 판으로 낸다.
       const KIT_REPO = 'https://github.com/dsh-korean/dsh-korean'
@@ -5158,10 +6077,12 @@ window.__ModuleLoader__.load({
         // 사전 등록보다 먼저 걸어 두면, 등록이 화면을 다시 그릴 때 카드 문구도 함께 바뀐다.
         own('plugin cards', () => translatePackageText(locale))
         own('detail breaks', showDetailBreaks)
+        own('kit flags', showKitFlags)
         own('language', () => locale.addLanguage(LANGUAGE))
         for (const [namespace, dictionary] of Object.entries(DICTIONARIES)) {
           own(namespace, () => locale.register(namespace, LANGUAGE.id, dictionary))
         }
+        own('locale reload', () => reloadOnLocaleChange(locale))
 
         // 글꼴 고르기는 테마와 설정 화면 서비스가 준비됐을 때만 붙는 하위 플러그인이다.
         // 그 서비스가 없는 앱에서도 번역은 그대로 동작한다.

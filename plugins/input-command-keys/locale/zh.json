@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "命令快捷键",
+    "description": "通过快捷键直接触发计划、目标、压缩、权限与模型切换，并在输入框下方以徽章显示计划模式与当前目标。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

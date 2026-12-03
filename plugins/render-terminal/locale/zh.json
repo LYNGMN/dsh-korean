@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "终端代码块",
+    "description": "将对话回复中的终端命令代码块展示为终端窗口样式，点击按钮即可在右侧打开终端执行命令。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

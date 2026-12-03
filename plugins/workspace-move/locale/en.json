@@ -2,6 +2,6 @@
   "meta": {
     "title": "Workspace Move",
     "description": "Moves a conversation to another workspace or deletes an unneeded one from the sidebar. Moves keep the title, history and session id; deletes send the record to the Trash.\n\nNot an official DeepSeek plugin.",
-    "detail": "docs/DETAIL.md"
+    "detail": "docs/DETAIL.en.md"
   }
 }

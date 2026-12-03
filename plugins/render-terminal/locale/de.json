@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Terminal-Blöcke",
+    "description": "Zeigt Shell-Codeblöcke in Chat-Antworten als Terminalfenster an und öffnet rechts per Klick das Terminal zum Ausführen des Befehls.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

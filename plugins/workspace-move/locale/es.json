@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mover espacio de trabajo",
+    "description": "Mueve una conversación a otro espacio de trabajo o elimina una innecesaria desde la barra lateral. Al mover conserva título, historial e ID de sesión; al eliminar envía el registro a la Papelera.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

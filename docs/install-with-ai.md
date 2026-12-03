@@ -231,4 +231,4 @@ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://<주소>/h/
 | 로그인 뒤 `403`이 나온다 | 로그인한 이메일이 5.7의 `--emails`와 Access 정책에 모두 들어 있는지 봅니다. |
 | iPhone 설정에 알림 버튼이 없다 | Safari 탭이 아니라 홈 화면 아이콘으로 열어야 합니다. |
 
-해결되지 않으면 [이슈](https://github.com/dsh-korean/dsh-korean/issues)에 증상과 DSH 판을 적어 주세요. 토큰·이메일·주소 같은 개인 값은 적지 않습니다.
+해결되지 않으면 [이슈](https://github.com/dsh-korean/dsh-korean/issues)에 증상과 DSH 버전을 적어 주세요. 토큰·이메일·주소 같은 개인 값은 적지 않습니다.

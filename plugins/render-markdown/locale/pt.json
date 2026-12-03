@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Markdown",
+    "description": "Aprimora o Markdown em um só lugar: prévia de notas de rodapé e saltos, diagramas Mermaid nas cores do tema DSH, links em caminhos absolutos com botão do Finder, blocos markdown/md formatados no chat e modo leitura, copiar tudo, baixar e rolagem em /plan e prévias de arquivos.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

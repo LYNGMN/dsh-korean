@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Reglas de aprobación",
+    "description": "Mantiene permitidos los comandos que aprobaste y deja pasar comprobaciones de solo lectura sin preguntar, mientras que eliminaciones, fusiones, despliegues y secretos siempre piden confirmación.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

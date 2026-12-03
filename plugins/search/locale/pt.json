@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Busca",
+    "description": "Adiciona vários mecanismos de busca na web (Exa, Brave e outros), um modo automático na ordem definida, o grupo Busca no menu / (/search, /exa, /brave) e um botão por conversa para escolher o motor ou desativar a busca. Chaves, ordem e limites ficam nesta página.\n\nNão é um plug-in oficial de Exa, Brave ou da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

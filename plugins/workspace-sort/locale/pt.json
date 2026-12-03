@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ordenação de espaço de trabalho",
+    "description": "Adiciona um menu Ordenar por por pasta no menu do espaço de trabalho (última atualização, data de criação, nome ou ordem personalizada, crescente ou decrescente). Só a pasta escolhida é reordenada.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

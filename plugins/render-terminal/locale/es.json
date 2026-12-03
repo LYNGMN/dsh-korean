@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Bloques de terminal",
+    "description": "Muestra los bloques de comandos shell en las respuestas del chat como una ventana de terminal y abre la terminal a la derecha para ejecutar el comando con un botón.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

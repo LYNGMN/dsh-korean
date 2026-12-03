@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Espace mobile",
+    "description": "Suivez vos sessions et envoyez des messages depuis une application sur votre téléphone. Les demandes d’approbation arrivent par notification pour autoriser ou refuser, avec aperçu du code modifié.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

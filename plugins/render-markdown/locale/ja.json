@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Markdown",
+    "description": "脚注プレビューと本文への移動、DSH テーマ色の Mermaid 図描画、プレビュー内絶対パスのリンク化、チャット内 markdown/md コードブロックの整形表示、/plan やテキスト・コード・CSV プレビューの閲覧モード・全コピー・ダウンロード・スクロールボタンをまとめました。機能ごとにこのページで設定できます。\n\nDeepSeek の公式プラグインではありません。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

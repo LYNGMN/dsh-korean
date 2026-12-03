@@ -95,112 +95,224 @@ export const PROVIDER_TEXT = Object.freeze({
     title: 'Exa',
     description: {
       en: 'Exa web search, good for research and long questions. Needs EXA_API_KEY; each search uses Exa credits.',
-      ko: 'Exa 웹검색이에요. 자료 조사나 긴 질문에 잘 맞아요. EXA_API_KEY가 필요하고, 검색할 때마다 Exa 크레딧을 써요.'
+      ko: 'Exa 웹검색이에요. 자료 조사나 긴 질문에 잘 맞아요. EXA_API_KEY가 필요하고, 검색할 때마다 Exa 크레딧을 써요.',
+      zh: 'Exa 网页搜索，适合调研与长问题。需要 EXA_API_KEY，每次搜索消耗 Exa 额度。',
+      ja: '調査や長文の質問に向いた Exa Web 検索です。EXA_API_KEY が必要で、検索ごとに Exa クレジットを消費します。',
+      es: 'Búsqueda web Exa, ideal para investigación y preguntas largas. Requiere EXA_API_KEY; cada búsqueda consume créditos de Exa.',
+      fr: 'Recherche web Exa, adaptée aux recherches et questions longues. Nécessite EXA_API_KEY ; chaque recherche consomme des crédits Exa.',
+      de: 'Exa-Websuche, ideal für Recherche und lange Fragen. Benötigt EXA_API_KEY; jede Suche verbraucht Exa-Guthaben.',
+      ru: 'Веб-поиск Exa для исследований и длинных вопросов. Требует EXA_API_KEY; каждый запрос расходует кредиты Exa.',
+      pt: 'Busca na web Exa, ótima para pesquisas e perguntas longas. Requer EXA_API_KEY; cada busca usa créditos Exa.'
     }
   },
   brave: {
     title: 'Brave',
     description: {
       en: 'Brave web search. Needs BRAVE_API_KEY; each search counts toward your Brave plan.',
-      ko: 'Brave 웹검색이에요. BRAVE_API_KEY가 필요하고, 검색할 때마다 Brave 요금제 사용량에 들어가요.'
+      ko: 'Brave 웹검색이에요. BRAVE_API_KEY가 필요하고, 검색할 때마다 Brave 요금제 사용량에 들어가요.',
+      zh: 'Brave 网页搜索。需要 BRAVE_API_KEY，每次搜索计入你的 Brave 套餐用量。',
+      ja: 'Brave Web 検索です。BRAVE_API_KEY が必要で、検索ごとに Brave プランの使用量に計上されます。',
+      es: 'Búsqueda web Brave. Requiere BRAVE_API_KEY; cada búsqueda cuenta en tu plan de Brave.',
+      fr: 'Recherche web Brave. Nécessite BRAVE_API_KEY ; chaque recherche est décomptée de votre forfait Brave.',
+      de: 'Brave-Websuche. Benötigt BRAVE_API_KEY; jede Suche zählt auf deinen Brave-Tarif.',
+      ru: 'Веб-поиск Brave. Требует EXA/BRAVE_API_KEY (BRAVE_API_KEY); каждый запрос учитывается в тарифе Brave.',
+      pt: 'Busca na web Brave. Requer BRAVE_API_KEY; cada busca conta no seu plano Brave.'
     }
   },
   you: {
     title: 'You.com',
     description: {
       en: 'You.com web search. Works without a key up to 100 searches a day; YDC_API_KEY raises the limit.',
-      ko: 'You.com 웹검색이에요. 키 없이 하루 100번까지 쓰고, YDC_API_KEY를 넣으면 한도가 늘어요.'
+      ko: 'You.com 웹검색이에요. 키 없이 하루 100번까지 쓰고, YDC_API_KEY를 넣으면 한도가 늘어요.',
+      zh: 'You.com 网页搜索。无需密钥每天可用 100 次；添加 YDC_API_KEY 可提升上限。',
+      ja: 'You.com Web 検索です。キーなしで1日100回まで使え、YDC_API_KEY で上限を増やせます。',
+      es: 'Búsqueda web You.com. Funciona sin clave hasta 100 búsquedas al día; YDC_API_KEY amplía el límite.',
+      fr: 'Recherche web You.com. Fonctionne sans clé jusqu’à 100 recherches par jour ; YDC_API_KEY augmente la limite.',
+      de: 'You.com-Websuche. Funktioniert ohne Schlüssel bis zu 100-mal täglich; YDC_API_KEY erhöht das Limit.',
+      ru: 'Веб-поиск You.com. До 100 запросов в день без ключа; YDC_API_KEY повышает лимит.',
+      pt: 'Busca na web You.com. Funciona sem chave até 100 buscas por dia; YDC_API_KEY aumenta o limite.'
     }
   },
   parallel: {
     title: 'Parallel',
     description: {
       en: 'Parallel web search, strong on official documentation. The keyless tier allows only a few searches in a row; PARALLEL_API_KEY lifts that.',
-      ko: 'Parallel 웹검색이에요. 공식 문서를 잘 찾아요. 키 없이는 연달아 몇 번만 쓸 수 있고, PARALLEL_API_KEY를 넣으면 풀려요.'
+      ko: 'Parallel 웹검색이에요. 공식 문서를 잘 찾아요. 키 없이는 연달아 몇 번만 쓸 수 있고, PARALLEL_API_KEY를 넣으면 풀려요.',
+      zh: 'Parallel 网页搜索，擅长查找官方文档。无密钥模式连续搜索次数有限；添加 PARALLEL_API_KEY 可解除限制。',
+      ja: '公式ドキュメントに強い Parallel Web 検索です。キーなしでは連続検索回数が限られますが、PARALLEL_API_KEY で解除できます。',
+      es: 'Búsqueda web Parallel, sólida en documentación oficial. Sin clave solo permite unas pocas búsquedas seguidas; PARALLEL_API_KEY lo amplía.',
+      fr: 'Recherche web Parallel, efficace sur les documentations officielles. Sans clé, quelques recherches consécutives seulement ; PARALLEL_API_KEY lève la limite.',
+      de: 'Parallel-Websuche, stark bei offizieller Doku. Ohne Schlüssel nur wenige Suchen in Folge; PARALLEL_API_KEY hebt das Limit auf.',
+      ru: 'Веб-поиск Parallel, силён в поиске официальной документации. Без ключа лимит невелик; PARALLEL_API_KEY снимает ограничение.',
+      pt: 'Busca na web Parallel, forte em documentação oficial. Sem chave permite poucas buscas seguidas; PARALLEL_API_KEY libera o limite.'
     }
   },
   keenable: {
     title: 'Keenable',
     description: {
       en: 'Keenable web search. Works without a key; KEENABLE_API_KEY raises the limit.',
-      ko: 'Keenable 웹검색이에요. 키 없이 쓰고, KEENABLE_API_KEY를 넣으면 한도가 늘어요.'
+      ko: 'Keenable 웹검색이에요. 키 없이 쓰고, KEENABLE_API_KEY를 넣으면 한도가 늘어요.',
+      zh: 'Keenable 网页搜索。无需密钥即可使用；添加 KEENABLE_API_KEY 可提升上限。',
+      ja: 'Keenable Web 検索です。キーなしで利用でき、KEENABLE_API_KEY で上限を増やせます。',
+      es: 'Búsqueda web Keenable. Funciona sin clave; KEENABLE_API_KEY amplía el límite.',
+      fr: 'Recherche web Keenable. Fonctionne sans clé ; KEENABLE_API_KEY augmente la limite.',
+      de: 'Keenable-Websuche. Funktioniert ohne Schlüssel; KEENABLE_API_KEY erhöht das Limit.',
+      ru: 'Веб-поиск Keenable. Работает без ключа; KEENABLE_API_KEY увеличивает лимит.',
+      pt: 'Busca na web Keenable. Funciona sem chave; KEENABLE_API_KEY aumenta o limite.'
     }
   },
   tavily: {
     title: 'Tavily',
     description: {
       en: 'Tavily web search. The keyless tier has a very small daily cap; a free TAVILY_API_KEY lifts it.',
-      ko: 'Tavily 웹검색이에요. 키 없이는 하루 한도가 아주 작고, 무료 TAVILY_API_KEY를 넣으면 넉넉해져요.'
+      ko: 'Tavily 웹검색이에요. 키 없이는 하루 한도가 아주 작고, 무료 TAVILY_API_KEY를 넣으면 넉넉해져요.',
+      zh: 'Tavily 网页搜索。无密钥每日限额很小；添加免费的 TAVILY_API_KEY 即可放宽。',
+      ja: 'Tavily Web 検索です。キーなしは1日の上限が非常に小さいですが、無料の TAVILY_API_KEY で広がります。',
+      es: 'Búsqueda web Tavily. Sin clave el límite diario es muy bajo; una clave gratuita TAVILY_API_KEY lo amplía.',
+      fr: 'Recherche web Tavily. Sans clé le quota quotidien est très faible ; une clé gratuite TAVILY_API_KEY le lève.',
+      de: 'Tavily-Websuche. Ohne Schlüssel sehr geringes Tageslimit; ein kostenloser TAVILY_API_KEY hebt es auf.',
+      ru: 'Веб-поиск Tavily. Без ключа дневной лимит мал; бесплатный TAVILY_API_KEY снимает его.',
+      pt: 'Busca na web Tavily. Sem chave o limite diário é muito pequeno; uma chave gratuita TAVILY_API_KEY amplia.'
     }
   },
   tinyfish: {
     title: 'TinyFish',
     description: {
       en: 'TinyFish web search. Needs TINYFISH_API_KEY; the free plan covers many searches a day.',
-      ko: 'TinyFish 웹검색이에요. TINYFISH_API_KEY가 필요하고, 무료 요금제로 하루에 많이 쓸 수 있어요.'
+      ko: 'TinyFish 웹검색이에요. TINYFISH_API_KEY가 필요하고, 무료 요금제로 하루에 많이 쓸 수 있어요.',
+      zh: 'TinyFish 网页搜索。需要 TINYFISH_API_KEY；免费方案每天可搜索多次。',
+      ja: 'TinyFish Web 検索です。TINYFISH_API_KEY が必要で、無料プランで1日に多く検索できます。',
+      es: 'Búsqueda web TinyFish. Requiere TINYFISH_API_KEY; el plan gratuito cubre muchas búsquedas diarias.',
+      fr: 'Recherche web TinyFish. Nécessite TINYFISH_API_KEY ; le forfait gratuit couvre de nombreuses recherches.',
+      de: 'TinyFish-Websuche. Benötigt TINYFISH_API_KEY; der kostenlose Tarif deckt viele Suchen pro Tag.',
+      ru: 'Веб-поиск TinyFish. Требует TINYFISH_API_KEY; бесплатный план покрывает много запросов в день.',
+      pt: 'Busca na web TinyFish. Requer TINYFISH_API_KEY; o plano gratuito cobre muitas buscas por dia.'
     }
   },
   jina: {
     title: 'Jina',
     description: {
       en: 'Jina web search. Needs JINA_API_KEY; new accounts get free tokens.',
-      ko: 'Jina 웹검색이에요. JINA_API_KEY가 필요하고, 가입하면 무료 토큰을 줘요.'
+      ko: 'Jina 웹검색이에요. JINA_API_KEY가 필요하고, 가입하면 무료 토큰을 줘요.',
+      zh: 'Jina 网页搜索。需要 JINA_API_KEY；新账号赠送免费额度。',
+      ja: 'Jina Web 検索です。JINA_API_KEY が必要で、新規登録時に無料トークンが付与されます。',
+      es: 'Búsqueda web Jina. Requiere JINA_API_KEY; las cuentas nuevas reciben tokens gratuitos.',
+      fr: 'Recherche web Jina. Nécessite JINA_API_KEY ; les nouveaux comptes reçoivent des jetons gratuits.',
+      de: 'Jina-Websuche. Benötigt JINA_API_KEY; neue Konten erhalten kostenlose Tokens.',
+      ru: 'Веб-поиск Jina. Требует JINA_API_KEY; новым аккаунтам выдаются бесплатные токены.',
+      pt: 'Busca na web Jina. Requer JINA_API_KEY; novas contas ganham tokens gratuitos.'
     }
   },
   firecrawl: {
     title: 'Firecrawl',
     description: {
       en: 'Firecrawl web search. Works without a key except behind some VPNs or proxies; FIRECRAWL_API_KEY raises the limit.',
-      ko: 'Firecrawl 웹검색이에요. 키 없이 쓰지만 VPN·프록시에서는 막힐 수 있고, FIRECRAWL_API_KEY를 넣으면 한도가 늘어요.'
+      ko: 'Firecrawl 웹검색이에요. 키 없이 쓰지만 VPN·프록시에서는 막힐 수 있고, FIRECRAWL_API_KEY를 넣으면 한도가 늘어요.',
+      zh: 'Firecrawl 网页搜索。无需密钥即可使用（部分 VPN 或代理下可能受限）；添加 FIRECRAWL_API_KEY 可提升上限。',
+      ja: 'Firecrawl Web 検索です。キーなしで使えますが一部 VPN・プロキシでは制限されることがあり、FIRECRAWL_API_KEY で上限を増やせます。',
+      es: 'Búsqueda web Firecrawl. Funciona sin clave salvo tras ciertas VPN o proxies; FIRECRAWL_API_KEY amplía el límite.',
+      fr: 'Recherche web Firecrawl. Fonctionne sans clé sauf derrière certains VPN/proxies ; FIRECRAWL_API_KEY augmente la limite.',
+      de: 'Firecrawl-Websuche. Funktioniert ohne Schlüssel außer hinter manchen VPNs/Proxys; FIRECRAWL_API_KEY erhöht das Limit.',
+      ru: 'Веб-поиск Firecrawl. Работает без ключа (возможны блокировки за VPN/прокси); FIRECRAWL_API_KEY повышает лимит.',
+      pt: 'Busca na web Firecrawl. Funciona sem chave exceto atrás de certas VPNs/proxies; FIRECRAWL_API_KEY amplia o limite.'
     }
   },
   naver: {
     title: 'Naver',
     description: {
       en: 'Naver web document search, strong on Korean pages. Needs NAVER_CLIENT_ID and NAVER_CLIENT_SECRET.',
-      ko: '네이버 웹문서 검색이에요. 한국어 페이지에 강해요. NAVER_CLIENT_ID와 NAVER_CLIENT_SECRET이 필요해요.'
+      ko: '네이버 웹문서 검색이에요. 한국어 페이지에 강해요. NAVER_CLIENT_ID와 NAVER_CLIENT_SECRET이 필요해요.',
+      zh: 'Naver 网页文档搜索，擅长检索韩文页面。需要 NAVER_CLIENT_ID 与 NAVER_CLIENT_SECRET。',
+      ja: '韓国語ページに強い Naver Web 文書検索です。NAVER_CLIENT_ID と NAVER_CLIENT_SECRET が必要です。',
+      es: 'Búsqueda web de Naver, ideal para páginas en coreano. Requiere NAVER_CLIENT_ID y NAVER_CLIENT_SECRET.',
+      fr: 'Recherche web Naver, performante sur les pages coréennes. Nécessite NAVER_CLIENT_ID et NAVER_CLIENT_SECRET.',
+      de: 'Naver-Websuche, stark für koreanische Seiten. Benötigt NAVER_CLIENT_ID und NAVER_CLIENT_SECRET.',
+      ru: 'Веб-поиск Naver, особенно силён для корейских страниц. Требует NAVER_CLIENT_ID и NAVER_CLIENT_SECRET.',
+      pt: 'Busca web Naver, forte em páginas coreanas. Requer NAVER_CLIENT_ID e NAVER_CLIENT_SECRET.'
     }
   },
   kakao: {
     title: 'Kakao (Daum)',
     description: {
       en: 'Kakao Daum web search, strong on Korean pages. Needs KAKAO_REST_API_KEY.',
-      ko: '카카오(다음) 웹검색이에요. 한국어 페이지에 강해요. KAKAO_REST_API_KEY가 필요해요.'
+      ko: '카카오(다음) 웹검색이에요. 한국어 페이지에 강해요. KAKAO_REST_API_KEY가 필요해요.',
+      zh: 'Kakao (Daum) 网页搜索，擅长检索韩文页面。需要 KAKAO_REST_API_KEY。',
+      ja: '韓国語ページに強い Kakao (Daum) Web 検索です。KAKAO_REST_API_KEY が必要です。',
+      es: 'Búsqueda web Kakao Daum, ideal para páginas en coreano. Requiere KAKAO_REST_API_KEY.',
+      fr: 'Recherche web Kakao Daum, performante sur les pages coréennes. Nécessite KAKAO_REST_API_KEY.',
+      de: 'Kakao-Daum-Websuche, stark für koreanische Seiten. Benötigt KAKAO_REST_API_KEY.',
+      ru: 'Веб-поиск Kakao (Daum), силён для корейских страниц. Требует KAKAO_REST_API_KEY.',
+      pt: 'Busca web Kakao Daum, forte em páginas coreanas. Requer KAKAO_REST_API_KEY.'
     }
   },
   bing: {
     title: 'Bing',
     description: {
       en: 'Bing results read from the result page. No key or quota, but Bing may answer some networks with empty or human-check pages.',
-      ko: 'Bing 검색 결과 페이지를 읽어요. 키와 한도는 없지만, 네트워크에 따라 빈 결과나 사람 확인 페이지가 나올 수 있어요.'
+      ko: 'Bing 검색 결과 페이지를 읽어요. 키와 한도는 없지만, 네트워크에 따라 빈 결과나 사람 확인 페이지가 나올 수 있어요.',
+      zh: '直接读取 Bing 搜索结果页。无需密钥或额度，但部分网络环境可能返回空结果或人机验证页面。',
+      ja: 'Bing 検索結果ページから読み取ります。キーや上限はありませんが、ネットワークによっては空の結果や認証ページになることがあります。',
+      es: 'Lee resultados desde la página de Bing. Sin clave ni cuota, aunque algunas redes pueden recibir resultados vacíos o verificación humana.',
+      fr: 'Lit les résultats depuis la page Bing. Sans clé ni quota, mais certains réseaux peuvent recevoir des pages vides ou de vérification.',
+      de: 'Liest Bing-Ergebnisse von der Ergebnisseite. Ohne Schlüssel oder Kontingent, manche Netze erhalten ggf. leere oder Prüfseiten.',
+      ru: 'Читает выдачу со страницы Bing. Без ключа и квот, но в некоторых сетях возможны пустые ответы или капча.',
+      pt: 'Lê resultados da página do Bing. Sem chave ou cota, mas algumas redes podem receber respostas vazias ou verificação humana.'
     }
   },
   korea: {
     title: 'Korea (Naver + Kakao)',
     description: {
       en: 'Searches Naver and Kakao (Daum) together for Korean pages: pages both found come first, then the rest in turn, each marked with the engine that found it. Uses the keys and result counts set for each.',
-      ko: '네이버와 카카오(다음)를 함께 검색해요. 둘 다 찾은 페이지를 먼저, 나머지는 번갈아 보여 주고, 어느 엔진이 찾았는지 표시해요. 키와 결과 수는 엔진마다 정한 것을 써요.'
+      ko: '네이버와 카카오(다음)를 함께 검색해요. 둘 다 찾은 페이지를 먼저, 나머지는 번갈아 보여 주고, 어느 엔진이 찾았는지 표시해요. 키와 결과 수는 엔진마다 정한 것을 써요.',
+      zh: '同时使用 Naver 与 Kakao (Daum) 搜索韩文页面：双方共有的结果优先，其余交替排列并标明来源引擎，按各引擎配置的密钥与数量执行。',
+      ja: '韓国語ページを Naver と Kakao (Daum) で同時検索します。両方が見つけたページを優先し、残りを交互に表示して出典エンジンを明記します。',
+      es: 'Busca en Naver y Kakao (Daum) a la vez para páginas en coreano: primero los resultados comunes y luego alternados, marcando cada motor.',
+      fr: 'Recherche simultanée sur Naver et Kakao (Daum) pour le coréen : d’abord les résultats communs puis en alternance, avec mention du moteur.',
+      de: 'Durchsucht Naver und Kakao (Daum) gemeinsam nach koreanischen Seiten: gemeinsame Treffer zuerst, dann abwechselnd mit Engine-Markierung.',
+      ru: 'Ищет одновременно в Naver и Kakao (Daum): общие страницы первыми, остальные по очереди с указанием источника.',
+      pt: 'Pesquisa juntos no Naver e Kakao (Daum) para páginas em coreano: resultados em comum primeiro e o restante alternado com indicação do motor.'
     }
   },
   'korea-group': {
     title: 'Korea by engine (Naver, Kakao)',
     description: {
       en: 'Searches Naver and Kakao (Daum) together and lists the results engine by engine.',
-      ko: '네이버와 카카오(다음)를 함께 검색해 엔진별로 묶어 보여 줘요.'
+      ko: '네이버와 카카오(다음)를 함께 검색해 엔진별로 묶어 보여 줘요.',
+      zh: '同时使用 Naver 与 Kakao (Daum) 搜索，并按引擎分组列出结果。',
+      ja: 'Naver と Kakao (Daum) を同時検索し、エンジン別にまとめて表示します。',
+      es: 'Busca en Naver y Kakao (Daum) a la vez y agrupa los resultados por motor.',
+      fr: 'Recherche simultanée sur Naver et Kakao (Daum) et regroupe les résultats par moteur.',
+      de: 'Durchsucht Naver und Kakao (Daum) gemeinsam und listet Treffer nach Engine getrennt.',
+      ru: 'Ищет одновременно в Naver и Kakao (Daum) и группирует выдачу по каждому движку.',
+      pt: 'Pesquisa no Naver e Kakao (Daum) juntos e agrupa os resultados por motor.'
     }
   },
   'korea-seq': {
     title: 'Korea in turn (Naver → Kakao)',
     description: {
       en: 'Searches Naver first and Kakao (Daum) only when Naver fails or finds nothing.',
-      ko: '네이버로 먼저 찾고, 실패하거나 결과가 없을 때만 카카오(다음)를 써요.'
+      ko: '네이버로 먼저 찾고, 실패하거나 결과가 없을 때만 카카오(다음)를 써요.',
+      zh: '优先使用 Naver 搜索，仅当 Naver 失败或无结果时改用 Kakao (Daum)。',
+      ja: 'まず Naver で検索し、失敗または結果がない場合のみ Kakao (Daum) を使います。',
+      es: 'Busca primero en Naver y usa Kakao (Daum) solo si Naver falla o no encuentra nada.',
+      fr: 'Cherche d’abord sur Naver, puis sur Kakao (Daum) uniquement en cas d’échec ou d’absence de résultats.',
+      de: 'Sucht zuerst über Naver und nutzt Kakao (Daum) nur bei Fehlschlag oder leeren Ergebnissen.',
+      ru: 'Сначала ищет в Naver и обращается к Kakao (Daum), только если Naver не ответил или ничего не нашёл.',
+      pt: 'Busca primeiro no Naver e usa o Kakao (Daum) apenas quando o Naver falha ou não encontra nada.'
     }
   },
   auto: {
     title: 'Auto search',
     description: {
       en: 'Tries the engines in the order set on the Search plugin page and moves on when one fails or finds nothing. Engines without a needed key are skipped.',
-      ko: '검색 플러그인 페이지에서 정한 순서로 엔진을 차례로 써요. 하나가 실패하거나 결과가 없으면 다음으로 넘어가고, 키가 필요한데 없는 엔진은 건너뛰어요.'
+      ko: '검색 플러그인 페이지에서 정한 순서로 엔진을 차례로 써요. 하나가 실패하거나 결과가 없으면 다음으로 넘어가고, 키가 필요한데 없는 엔진은 건너뛰어요.',
+      zh: '按“搜索”插件页面中设定的顺序依次尝试各引擎，失败或无结果时自动切换下一引擎，并跳过缺少必需密钥的引擎。',
+      ja: '検索プラグインページで設定した順にエンジンを試し、失敗や結果なしのときは次へ進みます。必要なキーがないエンジンはスキップします。',
+      es: 'Prueba los motores en el orden fijado en la página del complemento de Búsqueda y salta los que requieran una clave ausente.',
+      fr: 'Essaie les moteurs dans l’ordre défini sur la page du plug-in Recherche et ignore ceux dont la clé requise manque.',
+      de: 'Probiert Engines in der auf der Such-Plug-in-Seite gewählten Reihenfolge und überspringt Engines ohne benötigten Schlüssel.',
+      ru: 'Пробует движки в порядке, заданном на странице плагина Поиск, пропуская те, для которых не указан обязательный ключ.',
+      pt: 'Tenta os motores na ordem definida na página do plug-in Busca e pula os que precisarem de chave não informada.'
     }
   }
 })
@@ -216,7 +328,14 @@ export const LEGACY_ORDERS = Object.freeze({
     order: Object.freeze(['exa', 'brave']),
     description: {
       en: 'Former Search Fallback order: Exa, then Brave when Exa fails or finds nothing. Prefer "Auto search", whose order is set on the Search plugin page.',
-      ko: '예전 검색 자동 전환 순서예요. Exa가 실패하거나 결과가 없으면 Brave를 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.'
+      ko: '예전 검색 자동 전환 순서예요. Exa가 실패하거나 결과가 없으면 Brave를 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.',
+      zh: '旧版自动切换顺序：先用 Exa，失败或无结果时改用 Brave。推荐改用可在插件页自定义顺序的“Auto search”。',
+      ja: '旧来の自動切り替え順です：Exa が失敗または結果なしのときに Brave を使います。順序を設定できる「Auto search」の利用を推奨します。',
+      es: 'Orden legado: Exa y luego Brave si falla. Es preferible usar "Auto search", cuyo orden se configura en la página de Búsqueda.',
+      fr: 'Ancien ordre de secours : Exa, puis Brave. Préférez « Auto search » dont l’ordre est configurable.',
+      de: 'Frühere Fallback-Reihenfolge: Exa, dann Brave. Bevorzuge „Auto search“ mit einstellbarer Reihenfolge.',
+      ru: 'Прежний порядок переключения: Exa, затем Brave. Рекомендуется «Auto search» с настраиваемым порядком.',
+      pt: 'Ordem legada: Exa e depois Brave. Prefira "Auto search", cuja ordem é configurada na página de Busca.'
     }
   }),
   'brave-exa': Object.freeze({
@@ -224,7 +343,14 @@ export const LEGACY_ORDERS = Object.freeze({
     order: Object.freeze(['brave', 'exa']),
     description: {
       en: 'Former Search Fallback order: Brave, then Exa when Brave fails or finds nothing. Prefer "Auto search", whose order is set on the Search plugin page.',
-      ko: '예전 검색 자동 전환 순서예요. Brave가 실패하거나 결과가 없으면 Exa를 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.'
+      ko: '예전 검색 자동 전환 순서예요. Brave가 실패하거나 결과가 없으면 Exa를 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.',
+      zh: '旧版自动切换顺序：先用 Brave，失败或无结果时改用 Exa。推荐改用可在插件页自定义顺序的“Auto search”。',
+      ja: '旧来の自動切り替え順です：Brave が失敗または結果なしのときに Exa を使います。順序を設定できる「Auto search」の利用を推奨します。',
+      es: 'Orden legado: Brave y luego Exa si falla. Es preferible usar "Auto search".',
+      fr: 'Ancien ordre de secours : Brave, puis Exa. Préférez « Auto search ».',
+      de: 'Frühere Fallback-Reihenfolge: Brave, dann Exa. Bevorzuge „Auto search“.',
+      ru: 'Прежний порядок переключения: Brave, затем Exa. Рекомендуется «Auto search».',
+      pt: 'Ordem legada: Brave e depois Exa. Prefira "Auto search".'
     }
   }),
   // Search Fallback 1.0.1 on main also offered these two.
@@ -233,7 +359,14 @@ export const LEGACY_ORDERS = Object.freeze({
     order: Object.freeze(['exa', 'brave', 'you', 'parallel', 'keenable', 'tavily', 'bing']),
     description: {
       en: 'Former Search Fallback order: Exa, Brave, then the keyless engines. Prefer "Auto search", whose order is set on the Search plugin page.',
-      ko: '예전 검색 자동 전환 순서예요. Exa, Brave 다음에 키 없는 엔진을 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.'
+      ko: '예전 검색 자동 전환 순서예요. Exa, Brave 다음에 키 없는 엔진을 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.',
+      zh: '旧版自动切换顺序：依次尝试 Exa、Brave 与无密钥引擎。推荐改用可在插件页自定义顺序的“Auto search”。',
+      ja: '旧来の自動切り替え順です：Exa、Brave に続いてキー不要エンジンを使います。「Auto search」の利用を推奨します。',
+      es: 'Orden legado: Exa, Brave y luego motores sin clave. Prefiere "Auto search".',
+      fr: 'Ancien ordre de secours : Exa, Brave puis moteurs sans clé. Préférez « Auto search ».',
+      de: 'Frühere Fallback-Reihenfolge: Exa, Brave, dann schlüssellose Engines. Bevorzuge „Auto search“.',
+      ru: 'Прежний порядок переключения: Exa, Brave, затем движки без ключа. Рекомендуется «Auto search».',
+      pt: 'Ordem legada: Exa, Brave e depois motores sem chave. Prefira "Auto search".'
     }
   }),
   'free-only': Object.freeze({
@@ -241,7 +374,14 @@ export const LEGACY_ORDERS = Object.freeze({
     order: Object.freeze(['you', 'parallel', 'keenable', 'tavily', 'bing']),
     description: {
       en: 'Former Search Fallback order: keyless engines only. Prefer "Auto search", whose order is set on the Search plugin page.',
-      ko: '예전 검색 자동 전환 순서예요. 키 없는 엔진만 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.'
+      ko: '예전 검색 자동 전환 순서예요. 키 없는 엔진만 써요. 순서를 검색 플러그인 페이지에서 정하는 "자동 검색"을 쓰세요.',
+      zh: '旧版自动切换顺序：仅使用无需密钥的引擎。推荐改用可在插件页自定义顺序的“Auto search”。',
+      ja: '旧来の自動切り替え順です：キー不要エンジンのみを使います。「Auto search」の利用を推奨します。',
+      es: 'Orden legado: solo motores sin clave. Prefiere "Auto search".',
+      fr: 'Ancien ordre de secours : moteurs sans clé uniquement. Préférez « Auto search ».',
+      de: 'Frühere Fallback-Reihenfolge: nur schlüssellose Engines. Bevorzuge „Auto search“.',
+      ru: 'Прежний порядок переключения: только движки без ключа. Рекомендуется «Auto search».',
+      pt: 'Ordem legada: apenas motores sem chave. Prefira "Auto search".'
     }
   }),
   'exa-brave-auto': Object.freeze({
@@ -249,7 +389,14 @@ export const LEGACY_ORDERS = Object.freeze({
     order: null,
     description: {
       en: 'Former Search Fallback name for "Auto search": the engines in the order set on the Search plugin page (Exa and Brave first by default).',
-      ko: '"자동 검색"의 예전 검색 자동 전환 이름이에요. 검색 플러그인 페이지에서 정한 순서로 엔진을 써요(기본은 Exa, Brave가 먼저).'
+      ko: '"자동 검색"의 예전 검색 자동 전환 이름이에요. 검색 플러그인 페이지에서 정한 순서로 엔진을 써요(기본은 Exa, Brave가 먼저).',
+      zh: '“Auto search”的旧版名称：按搜索插件页面中设定的顺序尝试各引擎（默认 Exa 与 Brave 优先）。',
+      ja: '「Auto search」の旧名です：検索プラグインページで設定した順にエンジンを使います（初期は Exa・Brave が先頭）。',
+      es: 'Nombre anterior de "Auto search": usa los motores en el orden de la página de Búsqueda (Exa y Brave primero por defecto).',
+      fr: 'Ancien nom de « Auto search » : suit l’ordre défini sur la page du plug-in Recherche (Exa et Brave d’abord par défaut).',
+      de: 'Früherer Name für „Auto search“: nutzt Engines in der auf der Such-Plug-in-Seite gesetzten Reihenfolge.',
+      ru: 'Прежнее название «Auto search»: использует движки в порядке настроек страницы Поиска.',
+      pt: 'Nome antigo de "Auto search": usa os motores na ordem configurada na página de Busca.'
     }
   })
 })

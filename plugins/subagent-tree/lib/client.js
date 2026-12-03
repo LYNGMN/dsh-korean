@@ -6,10 +6,96 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const ReactDOM = require('react-dom')
     const h = React.createElement
-    const VERSION = "1.0.0"
-    const STYLE_TEXT = ".dst-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  white-space: nowrap;\n}\n.dst-count[data-running] .dst-icon { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-icon { flex: none; display: block; }\n.dst-spin { animation: dst-spin 1s linear infinite; }\n@keyframes dst-spin { to { transform: rotate(360deg); } }\n@media (prefers-reduced-motion: reduce) { .dst-spin { animation: none; } }\n\n.dst-toggle {\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: var(--dsw-radius-sm, 6px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n.dst-toggle:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06)); }\n.dst-toggle:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: 1px; }\n.dst-toggle .dst-icon { transition: transform .12s; }\n.dst-toggle[aria-expanded='false'] .dst-icon { transform: rotate(-90deg); }\n\n.dst-kids { display: flex; flex-direction: column; }\n.dst-kid {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  width: calc(100% - 2 * var(--dst-inset, 4px));\n  margin-inline: var(--dst-inset, 4px);\n  box-sizing: border-box;\n  padding: 0 8px 0 calc(var(--dst-title-left, 30px) - var(--dst-inset, 4px) + 3px);\n  border: 0;\n  border-radius: var(--dsw-radius-md, 8px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  text-align: start;\n  cursor: pointer;\n}\n.dst-kid:hover, .dst-kid[aria-current='page'] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary, #1f1f1f);\n}\n.dst-kid:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: -2px; }\n/* 부모 제목 첫 글자 밑에서 내려오는 연결선. 마지막 자식은 └, 나머지는 ├.\n   첫 자식만 부모 줄로 6px 올라간다. 모든 줄이 올라가면 반투명 선이 앞줄과 겹쳐 그 구간만 진해진다. */\n.dst-line { --dst-reach: 0px; position: relative; flex: none; align-self: stretch; width: 12px; margin-inline-end: -2px; }\n.dst-line::before, .dst-line::after { content: ''; position: absolute; left: 0; border-color: var(--dsw-alias-border-l4, rgba(0, 0, 0, .18)); border-style: solid; border-width: 0; }\n.dst-kid:first-child .dst-line { --dst-reach: 6px; }\n.dst-line::before { top: calc(-1 * var(--dst-reach)); bottom: 0; border-inline-start-width: 1px; }\n.dst-line::after { top: calc(50% - 1px); width: 100%; border-block-end-width: 1px; }\n.dst-line[data-last]::before { bottom: auto; height: calc(50% + var(--dst-reach)); width: 100%; border-block-end-width: 1px; border-end-start-radius: 6px; }\n.dst-line[data-last]::after { display: none; }\n.dst-state { flex: none; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }\n.dst-state[data-state='running'] { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-state[data-state='done'],\n.dst-state[data-state='stopped'] { color: var(--dsw-alias-label-secondary, #5f5f5f); }\n.dst-state[data-state='idle'] { color: var(--dsw-alias-label-tertiary, #8a8a8a); }\n.dst-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n.dst-hover { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, .08)); }\n.dst-hover-head { font-size: 12px; line-height: 16px; color: var(--dsw-alias-hovercard-label-secondary, #5f5f5f); }\n.dst-hover .dst-kid { padding: 0 4px; min-height: 26px; color: var(--dsw-alias-hovercard-label-primary, #1f1f1f); }\n.dst-hover-state { flex: none; font-size: 12px; color: var(--dsw-alias-hovercard-label-secondary, #5f5f5f); white-space: nowrap; }"
+    const VERSION = "1.1.0"
+    const STYLE_TEXT = ".dst-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  white-space: nowrap;\n}\n.dst-count[data-running] .dst-icon { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-icon { flex: none; display: block; }\n.dst-spin { animation: dst-spin 1s linear infinite; }\n@keyframes dst-spin { to { transform: rotate(360deg); } }\n@media (prefers-reduced-motion: reduce) { .dst-spin { animation: none; } }\n\n.dst-toggle {\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: var(--dsw-radius-sm, 6px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n.dst-toggle:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06)); }\n.dst-toggle:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: 1px; }\n.dst-toggle .dst-icon { transition: transform .12s; }\n.dst-toggle[aria-expanded='false'] .dst-icon { transform: rotate(-90deg); }\n\n.dst-kids { display: flex; flex-direction: column; }\n.dst-kid {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  width: calc(100% - 2 * var(--dst-inset, 4px));\n  margin-inline: var(--dst-inset, 4px);\n  box-sizing: border-box;\n  padding: 0 8px 0 calc(var(--dst-title-left, 30px) - var(--dst-inset, 4px) + 3px);\n  border: 0;\n  border-radius: var(--dsw-radius-md, 8px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #5f5f5f);\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  text-align: start;\n  cursor: pointer;\n}\n.dst-kid:hover, .dst-kid[aria-current='page'] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary, #1f1f1f);\n}\n.dst-kid:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #3b6cf6); outline-offset: -2px; }\n/* 부모 제목 첫 글자 밑에서 내려오는 연결선. 마지막 자식은 └, 나머지는 ├.\n   첫 자식만 부모 줄로 6px 올라간다. 모든 줄이 올라가면 반투명 선이 앞줄과 겹쳐 그 구간만 진해진다. */\n.dst-line { --dst-reach: 0px; position: relative; flex: none; align-self: stretch; width: 12px; margin-inline-end: -2px; }\n.dst-line::before, .dst-line::after { content: ''; position: absolute; left: 0; border-color: var(--dsw-alias-border-l4, rgba(0, 0, 0, .18)); border-style: solid; border-width: 0; }\n.dst-kid:first-child .dst-line { --dst-reach: 6px; }\n.dst-line::before { top: calc(-1 * var(--dst-reach)); bottom: 0; border-inline-start-width: 1px; }\n.dst-line::after { top: calc(50% - 1px); width: 100%; border-block-end-width: 1px; }\n.dst-line[data-last]::before { bottom: auto; height: calc(50% + var(--dst-reach)); width: 100%; border-block-end-width: 1px; border-end-start-radius: 6px; }\n.dst-line[data-last]::after { display: none; }\n.dst-state { flex: none; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }\n.dst-state[data-state='running'] { color: var(--dsw-alias-state-business-primary, #3b6cf6); }\n.dst-state[data-state='done'] { color: var(--dsw-alias-state-success-primary, #16a34a); }\n.dst-state[data-state='stopped'] { color: var(--dsw-alias-state-warn-primary, #d97706); }\n.dst-state[data-state='idle'] { color: var(--dsw-alias-label-tertiary, #8a8a8a); }\n.dst-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n.dst-hover { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, .08)); }\n.dst-hover-head { font-size: 12px; line-height: 16px; color: var(--dsw-alias-hovercard-label-secondary, #b4b4b4); }\n.dst-hover .dst-kid { padding: 0 4px; min-height: 26px; color: var(--dsw-alias-hovercard-label-primary, #ececec); }\n.dst-hover-state { flex: none; font-size: 12px; color: var(--dsw-alias-hovercard-label-secondary, #b4b4b4); white-space: nowrap; }\n.dst-hover .dst-state[data-state='running'],\n.dst-hover-state[data-state='running'] { color: color-mix(in srgb, var(--dsw-alias-state-business-primary, #3b6cf6) 68%, #ffffff); }\n.dst-hover .dst-state[data-state='done'],\n.dst-hover-state[data-state='done'] { color: color-mix(in srgb, var(--dsw-alias-state-success-primary, #16a34a) 68%, #ffffff); }\n.dst-hover .dst-state[data-state='stopped'],\n.dst-hover-state[data-state='stopped'] { color: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #d97706) 72%, #ffffff); }\n.dst-hover .dst-state[data-state='idle'] { color: var(--dsw-alias-hovercard-label-secondary, #b4b4b4); }"
 
-    const FALLBACK_TITLE = '하위 에이전트'
+    const SUPPORTED_LOCALES = ['ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
+    
+    function normalizeTreeLocale(locale) {
+      const raw = String(locale ?? '').trim().toLowerCase()
+      if (!raw) return 'ko'
+      const base = raw.split(/[-_]/)[0]
+      return SUPPORTED_LOCALES.includes(base) ? base : 'en'
+    }
+    
+    const TREE_TEXT = {
+      ko: {
+        fallbackTitle: '하위 에이전트',
+        state: { running: '실행 중', done: '완료됨', stopped: '중단됨', idle: '대기 중' },
+        count: '하위 에이전트 {total}개',
+        countRunning: '하위 에이전트 {total}개, {running}개 실행 중',
+        collapse: '하위 에이전트 접기',
+        expand: '하위 에이전트 펼치기',
+      },
+      en: {
+        fallbackTitle: 'Subagent',
+        state: { running: 'Running', done: 'Done', stopped: 'Stopped', idle: 'Idle' },
+        count: '{total} subagents',
+        countRunning: '{total} subagents, {running} running',
+        collapse: 'Collapse subagents',
+        expand: 'Expand subagents',
+      },
+      zh: {
+        fallbackTitle: '子智能体',
+        state: { running: '运行中', done: '已完成', stopped: '已停止', idle: '空闲' },
+        count: '{total} 个子智能体',
+        countRunning: '{total} 个子智能体，{running} 个运行中',
+        collapse: '折叠子智能体',
+        expand: '展开子智能体',
+      },
+      ja: {
+        fallbackTitle: 'サブエージェント',
+        state: { running: '実行中', done: '完了', stopped: '停止済み', idle: '待機中' },
+        count: 'サブエージェント {total} 件',
+        countRunning: 'サブエージェント {total} 件、{running} 件実行中',
+        collapse: 'サブエージェントを折りたたむ',
+        expand: 'サブエージェントを展開',
+      },
+      es: {
+        fallbackTitle: 'Subagente',
+        state: { running: 'En ejecución', done: 'Hecho', stopped: 'Detenido', idle: 'Inactivo' },
+        count: '{total} subagentes',
+        countRunning: '{total} subagentes, {running} en ejecución',
+        collapse: 'Contraer subagentes',
+        expand: 'Expandir subagentes',
+      },
+      fr: {
+        fallbackTitle: 'Sous-agent',
+        state: { running: 'En cours', done: 'Terminé', stopped: 'Arrêté', idle: 'Inactif' },
+        count: '{total} sous-agents',
+        countRunning: '{total} sous-agents, {running} en cours',
+        collapse: 'Réduire les sous-agents',
+        expand: 'Développer les sous-agents',
+      },
+      de: {
+        fallbackTitle: 'Unteragent',
+        state: { running: 'Läuft', done: 'Fertig', stopped: 'Gestoppt', idle: 'Bereit' },
+        count: '{total} Unteragenten',
+        countRunning: '{total} Unteragenten, {running} aktiv',
+        collapse: 'Unteragenten einklappen',
+        expand: 'Unteragenten ausklappen',
+      },
+      ru: {
+        fallbackTitle: 'Подагент',
+        state: { running: 'Выполняется', done: 'Готово', stopped: 'Остановлен', idle: 'Ожидание' },
+        count: 'Подагентов: {total}',
+        countRunning: 'Подагентов: {total}, активно: {running}',
+        collapse: 'Свернуть подагентов',
+        expand: 'Развернуть подагентов',
+      },
+      pt: {
+        fallbackTitle: 'Subagente',
+        state: { running: 'Em execução', done: 'Concluído', stopped: 'Parado', idle: 'Ocioso' },
+        count: '{total} subagentes',
+        countRunning: '{total} subagentes, {running} em execução',
+        collapse: 'Recolher subagentes',
+        expand: 'Expandir subagentes',
+      },
+    }
+    
+    function treeText(locale = 'ko') {
+      return TREE_TEXT[normalizeTreeLocale(locale)] ?? TREE_TEXT.en
+    }
     
     function childState(summary) {
       if (summary === undefined) return 'idle'
@@ -20,7 +106,7 @@ window.__ModuleLoader__.load({
       return 'idle'
     }
     
-    function childRows(list, parentId) {
+    function childRows(list, parentId, fallbackTitle = TREE_TEXT.ko.fallbackTitle) {
       const catalog = list?.projectionsBySession?.[parentId]?.values?.subagentCatalog
       if (!Array.isArray(catalog)) return []
       return catalog
@@ -29,7 +115,7 @@ window.__ModuleLoader__.load({
           const summary = list.byId?.[entry.id]
           return {
             id: entry.id,
-            title: entry.label || summary?.title || FALLBACK_TITLE,
+            title: entry.label || summary?.title || fallbackTitle,
             state: childState(summary),
             address: { kind: 'subagent', parentSessionId: parentId, childSessionId: entry.id, mode: entry.mode },
           }
@@ -43,8 +129,34 @@ window.__ModuleLoader__.load({
       return !Array.isArray(projection.values?.subagentCatalog)
     }
 
-    const STATE_LABEL = { running: '실행 중', done: '끝남', stopped: '중단됨', idle: '대기' }
     const REFRESH_GAP_MS = 5000
+
+    function createLocaleStore(fallback = 'ko') {
+      let source = null
+      const read = () => {
+        const active = source?.getLocale?.()?.active
+        const htmlLang = typeof document !== 'undefined' ? document.documentElement?.lang : ''
+        return (active || htmlLang) ? normalizeTreeLocale(active || htmlLang) : fallback
+      }
+      let value = read()
+      const listeners = new Set()
+      const publish = () => {
+        const next = read()
+        if (next === value) return
+        value = next
+        listeners.forEach(fn => fn())
+      }
+      return {
+        get: () => read(),
+        attach(next) {
+          source = next
+          const unsub = typeof next?.subscribe === 'function' ? next.subscribe(publish) : () => {}
+          publish()
+          return () => { unsub(); source = null; publish() }
+        },
+        subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+      }
+    }
 
     // 아이콘은 직접 그린다(14px, 선 1.5). 앱 아이콘 모듈에 기대지 않아 DSH가 바뀌어도 그대로 보인다.
     const PATHS = {
@@ -52,7 +164,7 @@ window.__ModuleLoader__.load({
       chevron: ['M4 6l4 4 4-4'],
       done: ['M3.5 8.5l3 3 6-7'],
       stopped: ['M6 4.5v7', 'M10 4.5v7'],
-      idle: ['M8 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
+      idle: ['M8 8m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0'],
       running: ['M8 2.5a5.5 5.5 0 1 0 5.5 5.5'],
     }
     function Icon({ name, spin }) {
@@ -84,7 +196,7 @@ window.__ModuleLoader__.load({
     }
 
     const MAX_TRACKED_SESSIONS = 200
-    function createModel(ctx) {
+    function createModel(ctx, localeStore) {
       const lastRefresh = new Map()
       const cache = new Map()
       function remember(map, key, value) {
@@ -100,7 +212,8 @@ window.__ModuleLoader__.load({
       }
       function rowsOf(sessionId) {
         const list = ctx.sessions.list.getSnapshot()
-        const next = childRows(list, sessionId).map(row => ({
+        const fallbackTitle = treeText(localeStore.get()).fallbackTitle
+        const next = childRows(list, sessionId, fallbackTitle).map(row => ({
           ...row, current: (list.byId?.[row.id]?.retainedBy?.mainView ?? 0) > 0,
         }))
         const prev = cache.get(sessionId)
@@ -123,17 +236,17 @@ window.__ModuleLoader__.load({
       return { useRows, refresh, open }
     }
 
-    function KidButton({ row, onOpen, inHover, last }) {
+    function KidButton({ row, onOpen, inHover, last, labels }) {
       return h('button', {
         type: 'button', className: 'dst-kid', 'aria-current': row.current ? 'page' : undefined,
-        title: row.title, 'aria-label': `${row.title}, ${STATE_LABEL[row.state]}`,
+        title: row.title, 'aria-label': `${row.title}, ${labels.state[row.state]}`,
         onClick: (event) => { event.stopPropagation(); onOpen(row) },
       },
       inHover ? null : h('span', { className: 'dst-line', 'data-last': last ? '' : undefined, 'aria-hidden': true }),
       h('span', { className: 'dst-state', 'data-state': row.state },
         h(Icon, { name: row.state, spin: row.state === 'running' })),
       h('span', { className: 'dst-title' }, row.title),
-      inHover ? h('span', { className: 'dst-hover-state', 'aria-hidden': true }, STATE_LABEL[row.state]) : null)
+      inHover ? h('span', { className: 'dst-hover-state', 'data-state': row.state, 'aria-hidden': true }, labels.state[row.state]) : null)
     }
 
     // 세션 줄(DSH 화면의 div[data-row-key="session:<id>"]) 바로 뒤에 자식 줄 상자를 붙인다.
@@ -196,9 +309,14 @@ window.__ModuleLoader__.load({
       inject: ['sessions', 'uiWorkspace', 'slots'],
       apply(ctx, config = {}) {
         const nested = config.nestedRows !== false
-        const model = createModel(ctx)
+        const localeStore = createLocaleStore()
+        const model = createModel(ctx, localeStore)
         const expand = createExpandStore()
         const useOpen = id => React.useSyncExternalStore(expand.subscribe, () => expand.isOpen(id))
+        const useLabels = () => treeText(React.useSyncExternalStore(localeStore.subscribe, localeStore.get))
+        const formatCount = (labels, total, running) => (running > 0 ? labels.countRunning : labels.count)
+          .replace('{total}', String(total))
+          .replace('{running}', String(running))
 
         ctx.effect(() => {
           const tag = document.createElement('style')
@@ -211,43 +329,54 @@ window.__ModuleLoader__.load({
 
         // ① 줄 끝 아이콘(공식 자리) + ③ 자식 줄을 붙일 기준점.
         function Trailing({ sessionId }) {
+          const labels = useLabels()
           const rows = model.useRows(sessionId)
           const isOpen = useOpen(sessionId)
           const anchor = React.useRef(null)
           const box = useRowSibling(anchor, sessionId, nested && rows.length > 0)
           if (rows.length === 0) return null
           const running = rows.filter(row => row.state === 'running').length
-          const label = running > 0 ? `하위 에이전트 ${rows.length}개, ${running}개 실행 중` : `하위 에이전트 ${rows.length}개`
+          const label = formatCount(labels, rows.length, running)
           return h(React.Fragment, null,
             h('span', { ref: anchor, className: 'dst-count', 'data-running': running > 0 ? '' : undefined, role: 'img', 'aria-label': label, title: label },
               h(Icon, { name: 'tree' }), String(rows.length)),
             box && isOpen
               ? ReactDOM.createPortal(h('div', { role: 'group', 'aria-label': label },
-                rows.map((row, i) => h(KidButton, { key: row.id, row, onOpen: model.open, last: i === rows.length - 1 }))), box)
+                rows.map((row, i) => h(KidButton, { key: row.id, row, onOpen: model.open, last: i === rows.length - 1, labels }))), box)
               : null)
         }
 
         // ② 마우스를 올렸을 때 뜨는 카드(공식 자리).
         function Hover({ sessionId }) {
+          const labels = useLabels()
           React.useEffect(() => { model.refresh(sessionId, true) }, [sessionId])
           const rows = model.useRows(sessionId)
           if (rows.length === 0) return null
           return h('div', { className: 'dst-hover' },
-            h('div', { className: 'dst-hover-head' }, `하위 에이전트 ${rows.length}개`),
-            rows.map(row => h(KidButton, { key: row.id, row, onOpen: model.open, inHover: true })))
+            h('div', { className: 'dst-hover-head' }, formatCount(labels, rows.length, 0)),
+            rows.map(row => h(KidButton, { key: row.id, row, onOpen: model.open, inHover: true, labels })))
         }
 
         // ③을 접고 펴는 버튼. 줄에 마우스를 올리면 나오는 버튼 줄(공식 자리)에 둔다.
         function Toggle({ sessionId }) {
+          const labels = useLabels()
           const rows = model.useRows(sessionId)
           const isOpen = useOpen(sessionId)
           if (!nested || rows.length === 0) return null
+          const toggleLabel = isOpen ? labels.collapse : labels.expand
           return h('button', {
             type: 'button', className: 'dst-toggle', 'aria-expanded': isOpen,
-            'aria-label': isOpen ? '하위 에이전트 접기' : '하위 에이전트 펼치기',
-            title: isOpen ? '하위 에이전트 접기' : '하위 에이전트 펼치기',
+            'aria-label': toggleLabel,
+            title: toggleLabel,
             onClick: () => expand.toggle(sessionId),
           }, h(Icon, { name: 'chevron' }))
+        }
+
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['locale'], (scope) => {
+            if (!scope?.locale) return
+            scope.effect(() => localeStore.attach(scope.locale), 'dsh-subagent-tree: locale')
+          })
         }
 
         ctx.slots.inject('sidebar.session.row.trailing', () => ctx.slots.register(

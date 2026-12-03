@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "工作阶段",
+    "description": "在对话视图中新增“工作阶段”标签页，直观展示从创建分支到部署的 Git 进度以及下一步需要批准的操作。\n\n非 Git 或 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

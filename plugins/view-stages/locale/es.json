@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Etapas de trabajo",
+    "description": "Añade la pestaña Etapas de trabajo en la conversación para mostrar en qué punto está el flujo de Git, desde la rama hasta el despliegue, y qué requiere tu aprobación a continuación.\n\nNo es un complemento oficial de Git ni de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

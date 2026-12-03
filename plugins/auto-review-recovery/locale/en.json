@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Auto Review Recovery",
-    "description": "Retries a rate-limited or temporarily failed Auto review, then asks you to approve the call if it still fails.\n\nNot an official DeepSeek plugin."
+    "description": "Retries a rate-limited or temporarily failed Auto review, then asks you to approve the call if it still fails.\n\nNot an official DeepSeek plugin.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

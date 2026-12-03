@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Árbol de subagentes",
+    "description": "Muestra los subagentes anidados bajo su sesión principal en la barra lateral.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

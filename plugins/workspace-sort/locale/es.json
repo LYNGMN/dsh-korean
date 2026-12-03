@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ordenar espacio de trabajo",
+    "description": "Añade un menú Ordenar por para cada carpeta del espacio de trabajo (última actualización, fecha de creación, nombre u orden personalizado, ascendente o descendente). Solo reordena la carpeta elegida.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

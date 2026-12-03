@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Regras de aprovação",
+    "description": "Mantém permitidos os comandos que você aprovou e libera verificações somente leitura sem perguntar, enquanto exclusões, mesclagens, implantações e segredos sempre perguntam.\n\nNão é um plug-in oficial da DeepSeek.",
+    "detail": "docs/DETAIL.pt.md"
+  }
+}

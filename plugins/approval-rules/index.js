@@ -83,18 +83,213 @@ export const TEXT = Object.freeze({
     outcomeRule: '규칙으로 통과',
     outcomeUser: '직접 허용',
     outcomeOther: '허용 안 함'
+  },
+  zh: {
+    description: '持续允许已批准的命令（列表、last、add、remove、on、off）',
+    hint: '[last [here] | add <命令> | remove <编号> | on | off]',
+    paused: '审批规则已暂停。所有操作都会向你确认。使用 /allow on 重新启用。',
+    presetOn: '只读检查（git status/log/diff/fetch、gh pr view、GitHub API GET）将直接放行。',
+    presetOff: '只读默认预设已关闭。',
+    noRules: '尚无已保存规则。批准命令后执行 /allow last 即可持续允许。',
+    rulesTitle: '已保存规则：',
+    recentTitle: '最近询问的命令：',
+    scopeAll: '所有文件夹',
+    scopeIn: '在 {scope} 中',
+    added: '已保存：以“{prefix}”开头的命令（{scope}）将不再询问。',
+    exists: '该规则已存在。',
+    removed: '已删除第 {number} 条规则“{prefix}”。',
+    badNumber: '不存在第 {number} 条规则。请运行 /allow 查看编号。',
+    noLast: '没有可保存的最近批准记录。请先批准一条命令。',
+    notSavable: '该命令无法保存为持续允许：位于始终询问列表或结构过于复杂。',
+    danger: '“{prefix}”位于始终询问列表（删除、推送到默认分支、合并、部署、密钥），因此仍会每次询问。',
+    usage: '用法：/allow, /allow last [here], /allow add <命令>, /allow remove <编号>, /allow on, /allow off',
+    on: '审批规则已开启。',
+    off: '审批规则已暂停。',
+    outcomeRule: '按规则放行',
+    outcomeUser: '手动允许',
+    outcomeOther: '未允许'
+  },
+  ja: {
+    description: '承認したコマンドを許可し続ける（一覧, last, add, remove, on, off）',
+    hint: '[last [here] | add <コマンド> | remove <番号> | on | off]',
+    paused: '承認ルールは一時停止中です。すべての承認を直接確認します。/allow on で再開できます。',
+    presetOn: '読み取り専用チェック（git status/log/diff/fetch、gh pr view、GitHub API GET）は確認なしで通過します。',
+    presetOff: '読み取り専用プリセットはオフです。',
+    noRules: '保存されたルールはありません。コマンドを承認後に /allow last を実行すると継続許可されます。',
+    rulesTitle: '保存済みルール：',
+    recentTitle: '最近確認したコマンド：',
+    scopeAll: 'すべてのフォルダ',
+    scopeIn: '{scope} 内',
+    added: '保存しました：「{prefix}」で始まるコマンドは {scope} で再確認しません。',
+    exists: 'そのルールはすでに保存されています。',
+    removed: 'ルール {number}「{prefix}」を削除しました。',
+    badNumber: 'ルール {number} はありません。/allow で番号を確認してください。',
+    noLast: '保存できる直近の承認がありません。先にコマンドを承認してください。',
+    notSavable: 'このコマンドは継続許可として保存できません。常に確認リストにあるか、安全に比較するには複雑すぎます。',
+    danger: '「{prefix}」は常に確認リスト（削除、デフォルトブランチへの Push、マージ、デプロイ、シークレット）にあるため毎回確認します。',
+    usage: '使い方：/allow, /allow last [here], /allow add <コマンド>, /allow remove <番号>, /allow on, /allow off',
+    on: '承認ルールを有効にしました。',
+    off: '承認ルールを一時停止しました。',
+    outcomeRule: 'ルールで通過',
+    outcomeUser: '手動許可',
+    outcomeOther: '不許可'
+  },
+  es: {
+    description: 'Seguir permitiendo comandos aprobados (lista, last, add, remove, on, off)',
+    hint: '[last [here] | add <comando> | remove <número> | on | off]',
+    paused: 'Las reglas de aprobación están en pausa. Toda aprobación pregunta. Reactívalas con /allow on.',
+    presetOn: 'Las comprobaciones de solo lectura (git status/log/diff/fetch, gh pr view, GitHub API GET) pasan sin preguntar.',
+    presetOff: 'El preajuste de solo lectura está desactivado.',
+    noRules: 'Aún no hay reglas guardadas. Tras aprobar un comando, ejecuta /allow last para recordarlo.',
+    rulesTitle: 'Reglas guardadas:',
+    recentTitle: 'Consultados recientemente:',
+    scopeAll: 'en todas las carpetas',
+    scopeIn: 'en {scope}',
+    added: 'Guardado: los comandos que empiezan con "{prefix}" ({scope}) no volverán a preguntar.',
+    exists: 'Esa regla ya está guardada.',
+    removed: 'Se eliminó la regla {number}: "{prefix}".',
+    badNumber: 'No existe la regla {number}. Ejecuta /allow para ver los números.',
+    noLast: 'No hay ninguna aprobación reciente para guardar. Aprueba primero un comando.',
+    notSavable: 'Ese comando no se puede guardar: está en la lista de preguntar siempre o es demasiado complejo.',
+    danger: '"{prefix}" está en la lista de preguntar siempre (borrados, push a rama principal, fusiones, despliegues, secretos).',
+    usage: 'Uso: /allow, /allow last [here], /allow add <comando>, /allow remove <número>, /allow on, /allow off',
+    on: 'Reglas de aprobación activadas.',
+    off: 'Reglas de aprobación en pausa.',
+    outcomeRule: 'permitido por regla',
+    outcomeUser: 'permitiste',
+    outcomeOther: 'no permitido'
+  },
+  fr: {
+    description: 'Continuer d’autoriser les commandes approuvées (liste, last, add, remove, on, off)',
+    hint: '[last [here] | add <commande> | remove <numéro> | on | off]',
+    paused: 'Les règles d’approbation sont en pause. Chaque appel demande confirmation. Réactivez avec /allow on.',
+    presetOn: 'Les vérifications en lecture seule (git status/log/diff/fetch, gh pr view, GitHub API GET) passent sans demander.',
+    presetOff: 'Le préréglage lecture seule est désactivé.',
+    noRules: 'Aucune règle enregistrée. Après avoir approuvé une commande, lancez /allow last.',
+    rulesTitle: 'Règles enregistrées :',
+    recentTitle: 'Demandées récemment :',
+    scopeAll: 'partout',
+    scopeIn: 'dans {scope}',
+    added: 'Enregistré : les commandes commençant par « {prefix} » ({scope}) ne demanderont plus.',
+    exists: 'Cette règle est déjà enregistrée.',
+    removed: 'Règle {number} supprimée : « {prefix} ».',
+    badNumber: 'La règle {number} n’existe pas. Lancez /allow pour voir les numéros.',
+    noLast: 'Aucune approbation récente à enregistrer. Approuvez d’abord une commande.',
+    notSavable: 'Cette commande ne peut pas être mémorisée : elle figure sur la liste sensible ou est trop complexe.',
+    danger: '« {prefix} » figure sur la liste toujours demander (suppressions, push branche principale, fusions, déploiements, secrets).',
+    usage: 'Usage : /allow, /allow last [here], /allow add <commande>, /allow remove <numéro>, /allow on, /allow off',
+    on: 'Règles d’approbation activées.',
+    off: 'Règles d’approbation en pause.',
+    outcomeRule: 'autorisé par règle',
+    outcomeUser: 'autorisé manuellement',
+    outcomeOther: 'non autorisé'
+  },
+  de: {
+    description: 'Genehmigte Befehle weiter erlauben (Liste, last, add, remove, on, off)',
+    hint: '[last [here] | add <Befehl> | remove <Nummer> | on | off]',
+    paused: 'Genehmigungsregeln sind pausiert. Jede Anfrage fragt nach. Mit /allow on wieder aktivieren.',
+    presetOn: 'Schreibgeschützte Prüfungen (git status/log/diff/fetch, gh pr view, GitHub API GET) laufen ohne Nachfrage.',
+    presetOff: 'Schreibgeschütztes Preset ist aus.',
+    noRules: 'Noch keine Regeln gespeichert. Nach Genehmigung eines Befehls /allow last ausführen.',
+    rulesTitle: 'Gespeicherte Regeln:',
+    recentTitle: 'Kürzlich angefragt:',
+    scopeAll: 'überall',
+    scopeIn: 'in {scope}',
+    added: 'Gespeichert: Befehle mit „{prefix}“ ({scope}) fragen nicht mehr nach.',
+    exists: 'Diese Regel ist bereits gespeichert.',
+    removed: 'Regel {number} entfernt: „{prefix}“.',
+    badNumber: 'Es gibt keine Regel {number}. /allow zeigt die Nummern.',
+    noLast: 'Keine aktuelle Genehmigung zum Speichern vorhanden. Genehmige zuerst einen Befehl.',
+    notSavable: 'Dieser Befehl kann nicht gespeichert werden: Er steht auf der Immer-fragen-Liste oder ist zu komplex.',
+    danger: '„{prefix}“ steht auf der Immer-fragen-Liste (Löschen, Push auf Standard-Branch, Merges, Deployments, Secrets).',
+    usage: 'Verwendung: /allow, /allow last [here], /allow add <Befehl>, /allow remove <Nummer>, /allow on, /allow off',
+    on: 'Genehmigungsregeln sind aktiv.',
+    off: 'Genehmigungsregeln sind pausiert.',
+    outcomeRule: 'durch Regel erlaubt',
+    outcomeUser: 'manuell erlaubt',
+    outcomeOther: 'nicht erlaubt'
+  },
+  ru: {
+    description: 'Разрешать одобренные команды (список, last, add, remove, on, off)',
+    hint: '[last [here] | add <команда> | remove <номер> | on | off]',
+    paused: 'Правила подтверждения приостановлены. Все вызовы запрашивают подтверждение. Включите снова: /allow on.',
+    presetOn: 'Проверки только для чтения (git status/log/diff/fetch, gh pr view, GitHub API GET) проходят без запроса.',
+    presetOff: 'Пресет только для чтения отключён.',
+    noRules: 'Сохранённых правил пока нет. Одобрив команду, выполните /allow last.',
+    rulesTitle: 'Сохранённые правила:',
+    recentTitle: 'Недавние запросы:',
+    scopeAll: 'везде',
+    scopeIn: 'в {scope}',
+    added: 'Сохранено: команды с префиксом «{prefix}» ({scope}) больше не требуют подтверждения.',
+    exists: 'Такое правило уже сохранено.',
+    removed: 'Удалено правило {number}: «{prefix}».',
+    badNumber: 'Правила {number} нет. Выполните /allow для списка номеров.',
+    noLast: 'Нет недавнего одобрения для сохранения. Сначала одобрите команду.',
+    notSavable: 'Эту команду нельзя сохранить: она в списке обязательного запроса или слишком сложна.',
+    danger: '«{prefix}» находится в списке обязательного запроса (удаление, push в основную ветку, слияния, деплой, секреты).',
+    usage: 'Использование: /allow, /allow last [here], /allow add <команда>, /allow remove <номер>, /allow on, /allow off',
+    on: 'Правила подтверждения включены.',
+    off: 'Правила подтверждения приостановлены.',
+    outcomeRule: 'пропущено по правилу',
+    outcomeUser: 'одобрено вручную',
+    outcomeOther: 'не разрешено'
+  },
+  pt: {
+    description: 'Continuar permitindo comandos aprovados (lista, last, add, remove, on, off)',
+    hint: '[last [here] | add <comando> | remove <número> | on | off]',
+    paused: 'As regras de aprovação estão pausadas. Tudo pergunta antes. Reative com /allow on.',
+    presetOn: 'Consultas somente leitura (git status/log/diff/fetch, gh pr view, GitHub API GET) passam sem perguntar.',
+    presetOff: 'O conjunto somente leitura está desativado.',
+    noRules: 'Nenhuma regra salva ainda. Após aprovar um comando, execute /allow last para salvá-lo.',
+    rulesTitle: 'Regras salvas:',
+    recentTitle: 'Solicitados recentemente:',
+    scopeAll: 'em qualquer pasta',
+    scopeIn: 'em {scope}',
+    added: 'Salvo: comandos que começam com "{prefix}" ({scope}) não perguntarão novamente.',
+    exists: 'Essa regra já está salva.',
+    removed: 'Regra {number} removida: "{prefix}".',
+    badNumber: 'Não há regra {number}. Execute /allow para ver os números.',
+    noLast: 'Não há aprovação recente para salvar. Aprove um comando primeiro.',
+    notSavable: 'Este comando não pode ser salvo: está na lista de sempre perguntar ou é complexo demais.',
+    danger: '"{prefix}" está na lista de sempre perguntar (exclusões, push para branch padrão, mesclagens, implantações, segredos).',
+    usage: 'Uso: /allow, /allow last [here], /allow add <comando>, /allow remove <número>, /allow on, /allow off',
+    on: 'Regras de aprovação ativadas.',
+    off: 'Regras de aprovação pausadas.',
+    outcomeRule: 'passou por regra',
+    outcomeUser: 'você permitiu',
+    outcomeOther: 'não permitido'
   }
 })
 
-/** Add Korean to Auto review's approval text, which ships without it. */
+const AUTO_DENIED_PREFIX = {
+  ko: '자동 검토가 이 호출을 거부했어요',
+  zh: '自动审查拒绝了此调用',
+  ja: '自動レビューがこの呼び出しを拒否しました',
+  es: 'La revisión automática denegó esta llamada',
+  fr: 'La révision automatique a refusé cet appel',
+  de: 'Auto-Review hat diesen Aufruf abgelehnt',
+  ru: 'Автопроверка отклонила этот вызов',
+  pt: 'A revisão automática negou esta chamada'
+}
+
+/** Add supported GUI translations to Auto review's approval text, which ships without them. */
 export function withKorean(decision) {
   if (decision === null || typeof decision !== 'object' || decision.kind !== 'ask') return decision
   const display = decision.displayReason
-  if (display === null || typeof display !== 'object' || typeof display.en !== 'string' || typeof display.ko === 'string') return decision
+  if (display === null || typeof display !== 'object' || typeof display.en !== 'string') return decision
   const match = DENIED.exec(display.en)
   if (match === null) return decision
-  const ko = match[1] === undefined ? '자동 검토가 이 호출을 거부했어요.' : `자동 검토가 이 호출을 거부했어요: ${match[1]}`
-  return { ...decision, displayReason: { ...display, ko } }
+  const reason = match[1]
+  const extra = {}
+  let changed = false
+  for (const [lang, prefix] of Object.entries(AUTO_DENIED_PREFIX)) {
+    if (typeof display[lang] === 'string') continue
+    extra[lang] = reason === undefined
+      ? `${prefix}${lang === 'zh' || lang === 'ja' ? '。' : '.'}`
+      : `${prefix}${lang === 'zh' || lang === 'ja' ? '：' : ': '}${reason}`
+    changed = true
+  }
+  return changed ? { ...decision, displayReason: { ...display, ...extra } } : decision
 }
 
 function optional(ctx, name) {
@@ -190,27 +385,146 @@ async function cwdOf(ctx, exec) {
 
 /** What the user reads when the vibe-coding or ask-risky preset stops a call. */
 const GUARD_LABELS = Object.freeze({
-  'system-or-delete': { en: 'it deletes files or changes the system', ko: '파일을 지우거나 시스템을 바꾸는 명령이에요' },
-  'outside-workspace': { en: 'it edits a file outside the current workspace', ko: '현재 작업 공간 밖의 파일을 수정해요' },
-  'git-push': { en: 'it pushes to the default branch, force-pushes, or names no branch', ko: '기본 브랜치 Push, 강제 Push, 또는 대상 브랜치가 없는 Push예요' },
-  'git-history': { en: 'it discards local Git work or history', ko: 'Git 작업이나 기록을 버리는 명령이에요' },
-  merge: { en: 'it merges a pull request', ko: 'PR을 병합하는 명령이에요' },
-  deploy: { en: 'it deploys or publishes', ko: '배포하거나 공개하는 명령이에요' },
-  secret: { en: 'it changes secrets or sign-in', ko: '비밀값이나 로그인을 바꾸는 명령이에요' },
-  'secret-file': { en: 'it touches a file that holds secrets', ko: '비밀값이 든 파일을 다뤄요' },
-  'external-write': { en: 'it sends data to an outside service', ko: '바깥 서비스로 데이터를 보내요' },
-  'mcp-tool': { en: 'it calls a connected outside tool', ko: '연결된 바깥 도구를 불러요' }
+  'system-or-delete': {
+    en: 'it deletes files or changes the system',
+    ko: '파일을 지우거나 시스템을 바꾸는 명령이에요',
+    zh: '该命令会删除文件或更改系统',
+    ja: 'ファイルを削除するかシステムを変更するコマンドです',
+    es: 'elimina archivos o cambia el sistema',
+    fr: 'elle supprime des fichiers ou modifie le système',
+    de: 'es löscht Dateien oder ändert das System',
+    ru: 'команда удаляет файлы или изменяет систему',
+    pt: 'exclui arquivos ou altera o sistema'
+  },
+  'outside-workspace': {
+    en: 'it edits a file outside the current workspace',
+    ko: '현재 작업 공간 밖의 파일을 수정해요',
+    zh: '它会修改当前工作区之外的文件',
+    ja: '現在のワークスペース外のファイルを編集します',
+    es: 'edita un archivo fuera del espacio de trabajo actual',
+    fr: 'elle modifie un fichier hors de l’espace de travail actuel',
+    de: 'es bearbeitet eine Datei außerhalb des aktuellen Arbeitsbereichs',
+    ru: 'изменяет файл вне текущей рабочей области',
+    pt: 'edita um arquivo fora do espaço de trabalho atual'
+  },
+  'git-push': {
+    en: 'it pushes to the default branch, force-pushes, or names no branch',
+    ko: '기본 브랜치 Push, 강제 Push, 또는 대상 브랜치가 없는 Push예요',
+    zh: '它会推送到默认分支、强制推送或未指定目标分支',
+    ja: 'デフォルトブランチへの Push、強制 Push、またはブランチ未指定の Push です',
+    es: 'hace push a la rama predeterminada, push forzado o sin rama de destino',
+    fr: 'elle pousse sur la branche par défaut, force le push ou ne nomme aucune branche',
+    de: 'es pusht in den Standard-Branch, erzwingt einen Push oder nennt keinen Branch',
+    ru: 'выполняет push в ветку по умолчанию, force-push или без указания ветки',
+    pt: 'faz push para a branch padrão, force-push ou sem especificar branch'
+  },
+  'git-history': {
+    en: 'it discards local Git work or history',
+    ko: 'Git 작업이나 기록을 버리는 명령이에요',
+    zh: '它会丢弃本地 Git 更改或历史记录',
+    ja: 'ローカルの Git 作業や履歴を破棄するコマンドです',
+    es: 'descarta trabajo o historial local de Git',
+    fr: 'elle supprime du travail ou l’historique Git local',
+    de: 'es verwirft lokale Git-Arbeit oder Historie',
+    ru: 'сбрасывает локальные изменения или историю Git',
+    pt: 'descarta trabalho ou histórico local do Git'
+  },
+  merge: {
+    en: 'it merges a pull request',
+    ko: 'PR을 병합하는 명령이에요',
+    zh: '它会合并拉取请求',
+    ja: 'プルリクエストをマージするコマンドです',
+    es: 'fusiona una solicitud de extracción',
+    fr: 'elle fusionne une pull request',
+    de: 'es führt einen Pull Request zusammen',
+    ru: 'выполняет слияние pull request',
+    pt: 'mescla um pull request'
+  },
+  deploy: {
+    en: 'it deploys or publishes',
+    ko: '배포하거나 공개하는 명령이에요',
+    zh: '它会部署或发布内容',
+    ja: 'デプロイまたは公開を行うコマンドです',
+    es: 'despliega o publica',
+    fr: 'elle déploie ou publie',
+    de: 'es stellt bereit oder veröffentlicht',
+    ru: 'выполняет деплой или публикацию',
+    pt: 'implanta ou publica'
+  },
+  secret: {
+    en: 'it changes secrets or sign-in',
+    ko: '비밀값이나 로그인을 바꾸는 명령이에요',
+    zh: '它会修改密钥或登录凭据',
+    ja: 'シークレットやログイン設定を変更します',
+    es: 'cambia secretos o inicio de sesión',
+    fr: 'elle modifie des secrets ou la connexion',
+    de: 'es ändert Secrets oder Anmeldedaten',
+    ru: 'изменяет секреты или данные входа',
+    pt: 'altera segredos ou login'
+  },
+  'secret-file': {
+    en: 'it touches a file that holds secrets',
+    ko: '비밀값이 든 파일을 다뤄요',
+    zh: '它涉及包含密钥的文件',
+    ja: 'シークレットを含むファイルを扱います',
+    es: 'toca un archivo que contiene secretos',
+    fr: 'elle touche un fichier contenant des secrets',
+    de: 'es greift auf eine Datei mit Secrets zu',
+    ru: 'затрагивает файл с секретами',
+    pt: 'acessa um arquivo que contém segredos'
+  },
+  'external-write': {
+    en: 'it sends data to an outside service',
+    ko: '바깥 서비스로 데이터를 보내요',
+    zh: '它会向外部服务发送数据',
+    ja: '外部サービスへデータを送信します',
+    es: 'envía datos a un servicio externo',
+    fr: 'elle envoie des données à un service externe',
+    de: 'es sendet Daten an einen externen Dienst',
+    ru: 'отправляет данные во внешний сервис',
+    pt: 'envia dados a um serviço externo'
+  },
+  'mcp-tool': {
+    en: 'it calls a connected outside tool',
+    ko: '연결된 바깥 도구를 불러요',
+    zh: '它会调用已连接的外部工具',
+    ja: '接続された外部ツールを呼び出します',
+    es: 'llama a una herramienta externa conectada',
+    fr: 'elle appelle un outil externe connecté',
+    de: 'es ruft ein verbundenes externes Tool auf',
+    ru: 'вызывает подключённый внешний инструмент',
+    pt: 'chama uma ferramenta externa conectada'
+  }
+})
+
+const GUARD_FALLBACK = Object.freeze({
+  en: 'it is on the always-ask list',
+  ko: '항상 묻는 목록에 있어요',
+  zh: '它位于始终询问列表',
+  ja: '常に確認リストに含まれています',
+  es: 'está en la lista de preguntar siempre',
+  fr: 'elle figure sur la liste toujours demander',
+  de: 'es steht auf der Immer-fragen-Liste',
+  ru: 'находится в списке обязательного запроса',
+  pt: 'está na lista de sempre perguntar'
 })
 
 /** The approval request of a guarded preset for one risky call. */
 export function guardAsk(why, preset = GUARD_PRESET) {
-  const label = GUARD_LABELS[why] ?? { en: 'it is on the always-ask list', ko: '항상 묻는 목록에 있어요' }
+  const label = GUARD_LABELS[why] ?? GUARD_FALLBACK
   return {
     kind: 'ask',
     reason: `Approval rules (${preset} preset) held this call: ${label.en}.`,
     displayReason: {
       en: `This call needs your approval: ${label.en}.`,
-      ko: `확인이 필요한 호출이에요: ${label.ko}`
+      ko: `확인이 필요한 호출이에요: ${label.ko}`,
+      zh: `此调用需要你审批：${label.zh}。`,
+      ja: `この呼び出しは承認が必要です：${label.ja}。`,
+      es: `Esta llamada necesita tu aprobación: ${label.es}.`,
+      fr: `Cet appel nécessite votre approbation : ${label.fr}.`,
+      de: `Dieser Aufruf erfordert deine Genehmigung: ${label.de}.`,
+      ru: `Этот вызов требует вашего подтверждения: ${label.ru}.`,
+      pt: `Esta chamada precisa da sua aprovação: ${label.pt}.`
     }
   }
 }

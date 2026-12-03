@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Markdown",
+    "description": "集中增强 Markdown 显示与操作：悬停预览脚注并往返跳转、以 DSH 主题色绘制 Mermaid 图表、将预览中的绝对路径转为快捷链接、渲染聊天中的 markdown/md 代码块，并为 /plan 与文本/代码/CSV 预览添加阅读模式、复制、下载与滚动按钮。可在插件页单独开关各项功能。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

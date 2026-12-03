@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mapa de código",
+    "description": "Añade la pestaña Mapa de código en la conversación con ubicaciones relevantes y puntos a revisar tras un cambio.\n\nNo es un complemento oficial de DeepSeek.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}

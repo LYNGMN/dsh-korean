@@ -1,6 +1,6 @@
 {
   "name": "@dsh-korean/approval-rules",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Keeps allowing commands you approved and passes read-only checks without asking, while deletes, merges, deploys and secrets always ask. Not an official DeepSeek plugin.",
   "author": "이영민 (https://github.com/LYNGMN)",
@@ -23,7 +23,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "docs/DETAIL*.md"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

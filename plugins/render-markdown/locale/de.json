@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Markdown",
+    "description": "Verbessert Markdown zentral: Fußnoten-Vorschau mit Rücksprung, Mermaid-Diagramme in DSH-Themenfarben, klickbare absolute Pfade mit Finder-Taste, gerenderte markdown/md-Codeblöcke im Chat sowie Leseansicht, Kopieren, Herunterladen und Scroll-Tasten für /plan und Dateivorschauen.\n\nKein offizielles DeepSeek-Plug-in.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

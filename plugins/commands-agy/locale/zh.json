@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Antigravity 命令",
+    "description": "提供 Google Antigravity 风格的 /agy 斜杠命令，用于规划、目标、访谈、增强、团队协作、学习、调试、代码审查与深度智能体。\n\n非 Antigravity 或 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Clés de secours de modèle",
+    "description": "Enregistre des clés API de secours pour un modèle et bascule vers la suivante lorsque la clé actuelle cesse de fonctionner.\n\nCeci n'est pas un plug-in officiel de DeepSeek.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

@@ -13,7 +13,7 @@ A Korean language pack for DeepSeek Harness (DSH). It is not an official DeepSee
 
 | DSH version | Status |
 |---|---|
-| 0.2.2-rc.2 (macOS) | Translated against this version's UI dictionaries |
+| 0.2.2-rc.5 (macOS) | Translated against this version's UI dictionaries |
 
 ## Install
 
@@ -27,7 +27,7 @@ To install only this pack:
 
 ## What stays in English
 
-The pack can only change DSH's UI dictionaries. The macOS menu bar, tray menu, update and welcome windows, raw Host error messages, built-in plugin card titles, other plugins' UI, and `dsh` CLI output remain in English. See [docs/untranslated.md](docs/untranslated.md).
+The pack can only change DSH's UI dictionaries and package display text passed through `locale.resolveText`. The macOS menu bar, tray menu, update and welcome windows, raw Host error messages, built-in module names without `locale/*.json`, other plugins' UI, and `dsh` CLI output remain in English. See [docs/untranslated.md](docs/untranslated.md).
 
 ## Reporting translations
 

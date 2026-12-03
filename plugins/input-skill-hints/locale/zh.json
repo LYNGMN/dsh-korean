@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "技能提示",
+    "description": "输入 /技能 后在输入框显示灰色参数提示并用 Tab 补全；使技能菜单说明匹配当前 DSH 语言，仅在 AI 也可调用的技能旁标出“AI 可调用”并支持关键词检索与 /skill-hints 查看状态。\n\n非 DeepSeek 官方插件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
