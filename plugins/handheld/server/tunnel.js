@@ -96,7 +96,9 @@ export function startTunnel({ dataDir, port, logger, spawn: spawnImpl = spawn, b
     stop() {
       stopped = true
       clearTimeout(timer)
-      child?.kill('SIGTERM')
+      // A cloudflared that failed to start has no process id until its error is reported;
+      // a signal sent then goes to this process's own group, DSH included.
+      if (child?.pid > 0) child.kill('SIGTERM')
     },
     state: () => state,
   }

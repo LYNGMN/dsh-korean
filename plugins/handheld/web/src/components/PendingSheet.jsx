@@ -173,7 +173,7 @@ function PlanReview({ item, question, onClose }) {
         </div>
       </div>
       <section class="plan" aria-label={t('review.plan')}>
-        <Markdown text={question.detail ?? ''} />
+        <Markdown text={question.detail ?? ''} sessionId={item.sessionId} />
       </section>
       <div class="review-actions">
       {revising ? (

@@ -74,6 +74,12 @@ function receive(frame) {
         s.sessionsLoaded = true
       })
       break
+    case 'workspaces':
+      update((s) => {
+        s.workspaces = frame.items
+        s.workspaceBySession = new Map(frame.items.flatMap((w) => w.sessionIds.map((id) => [id, w])))
+      })
+      break
     case 'pending':
       update((s) => { s.pending = frame.items })
       break
@@ -83,7 +89,15 @@ function receive(frame) {
         mergeItems(feed, frame.items, { reset: frame.reset })
         if (frame.reset) feed.hasMore = frame.hasOlder !== false
         if (!frame.more) feed.synced = true
-        if (feed.stream?.ended && frame.items.some((i) => i.kind === 'assistant')) feed.stream = null
+        if (feed.stream?.ended && frame.items.some((item) => item.kind === 'assistant' && item.seq === feed.stream.committedSeq)) {
+          feed.stream = null
+        }
+      })
+      break
+    case 'activity':
+      if (frame.sessionId === watching) update(() => {
+        const feed = feedOf(frame.sessionId)
+        if (!feed.activity || frame.activity.cursor >= feed.activity.cursor) feed.activity = frame.activity
       })
       break
     case 'stream':
@@ -110,7 +124,8 @@ function receive(frame) {
       update(() => {
         const feed = feedOf(frame.sessionId)
         if (feed.stream?.attemptId !== frame.attemptId) return
-        feed.stream = { ...feed.stream, ended: true }
+        const committed = feed.items.some((item) => item.kind === 'assistant' && item.seq === frame.committedSeq)
+        feed.stream = committed ? null : { ...feed.stream, ended: true, committedSeq: frame.committedSeq }
       })
       setTimeout(() => update(() => {
         const feed = feedOf(frame.sessionId)
@@ -149,6 +164,10 @@ export function unwatchSession(sessionId) {
   if (watching !== sessionId) return
   send({ type: 'unwatch', sessionId })
   // Its end frame will not arrive any more; the finished reply comes back as an item.
-  update(() => { feedOf(sessionId).stream = null })
+  update(() => {
+    const feed = feedOf(sessionId)
+    feed.stream = null
+    feed.activity = null
+  })
   watching = null
 }

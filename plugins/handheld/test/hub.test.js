@@ -42,20 +42,12 @@ function phone() {
   }
 }
 
-async function until(check, ms = 2000) {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timed out')
-    await new Promise((resolve) => setTimeout(resolve, 10))
-  }
-}
-
-async function setup(t, { events = [], gitReader } = {}) {
-  const dsh = await createFakeDsh({ sessions: [{ sessionId: SID, cwd: '/home/user/proj', title: '테스트' }] })
+async function setup(t, { events = [], workspaces = [] } = {}) {
+  const dsh = await createFakeDsh({ sessions: [{ sessionId: SID, cwd: '/home/user/proj', title: '테스트' }], workspaces })
   for (const [type, data] of events) dsh.pushEvent(SID, type, data)
   const client = new DshClient({ upstreamUrl: () => dsh.url, logger: quiet, backoff: () => 20 })
   const api = new DshApi(client)
-  const hub = new Hub({ api, logger: quiet, idleFollowMs: 50, ...(gitReader ? { gitReader } : {}) })
+  const hub = new Hub({ api, logger: quiet, idleFollowMs: 50 })
   hub.start()
   const connected = new Promise((resolve) => client.once('generation', resolve))
   client.start()
@@ -188,25 +180,7 @@ test('a session that stops running sends a turn-end notification', async (t) => 
   const running = await p.waitFor((f) => f.type === 'sessions' && f.rows[0].running)
   dsh.setRunning(SID, false)
   await p.waitFor((f) => f.type === 'sessions' && !f.rows[0].running && p.frames.indexOf(f) > p.frames.indexOf(running))
-  await until(() => notes.length > 0)
   assert.deepEqual(notes.map((n) => n.kind), ['turnEnd'])
-})
-
-test('the turn-end notification names the stage waiting for approval', async (t) => {
-  // Pushed work branch with tests done and no PR yet: the merge step (open a PR first) waits for approval.
-  const facts = { repo: true, folder: 'proj', branch: 'claude/feat/x', base: 'main', isBase: false, changes: 0, ahead: 1, upstream: 'origin/claude/feat/x', unpushed: 0, hadCommits: true, headTime: 1, pr: null, prError: null, tag: null, verify: { at: 2, command: 'npm test', editedAfter: false } }
-  const { dsh, hub } = await setup(t, { gitReader: { read: async () => facts } })
-  const notes = []
-  hub.on('notify', (n) => notes.push(n))
-  const p = phone()
-  hub.connect(p)
-  await p.waitFor((f) => f.type === 'sessions')
-  dsh.setRunning(SID, true)
-  await p.waitFor((f) => f.type === 'sessions' && f.rows[0].running)
-  dsh.setRunning(SID, false)
-  await until(() => notes.length > 0)
-  assert.equal(notes[0].kind, 'turnEnd')
-  assert.equal(notes[0].approval, 'merge')
 })
 
 test('prompt checks text and passes the mode through', async (t) => {
@@ -215,4 +189,129 @@ test('prompt checks text and passes the mode through', async (t) => {
   await hub.prompt(SID, '이어서 해 줘', 'steer')
   assert.equal(dsh.state.prompts[0].mode, 'steer')
   assert.equal(dsh.state.prompts[0].content[0].text, '이어서 해 줘')
+})
+
+
+test('phones receive workspace renames while connected and get the latest name after reconnect', async (t) => {
+  const { hub, dsh } = await setup(t, { workspaces: [{
+    workspaceId: 'ws-1', path: '/home/user/proj', title: '이전 이름', sessionIds: [SID],
+  }] })
+  const p = phone()
+  hub.connect(p)
+  await p.waitFor((f) => f.type === 'workspaces' && f.items[0]?.title === '이전 이름')
+  dsh.renameWorkspace('ws-1', '바뀐 이름')
+  assert.deepEqual((await p.waitFor((f) => f.type === 'workspaces' && f.items[0]?.title === '바뀐 이름')).items[0], {
+    id: 'ws-1', path: '/home/user/proj', title: '바뀐 이름', sessionIds: [SID],
+  })
+  dsh.dropSockets()
+  dsh.renameWorkspace('ws-1', '다시 바뀐 이름')
+  await p.waitFor((f) => f.type === 'workspaces' && f.items[0]?.title === '다시 바뀐 이름')
+})
+
+test('a new phone session appears in the live list before its first prompt', async (t) => {
+  const { hub } = await setup(t, { workspaces: [{
+    workspaceId: 'ws-1', path: '/home/user/proj', title: '프로젝트', sessionIds: [SID],
+  }] })
+  const p = phone()
+  hub.connect(p)
+  await p.waitFor((f) => f.type === 'sessions')
+  const id = await hub.createSession({ workspaceId: 'ws-1' })
+  const f = await p.waitFor((frame) => frame.type === 'sessions' && frame.rows.some((r) => r.id === id))
+  assert.equal(f.rows.find((r) => r.id === id).blank, true)
+  await p.waitFor((frame) => frame.type === 'workspaces' && frame.items[0].sessionIds.includes(id))
+})
+
+test('the phone receives queued and steering prompts while approval or a plan review is pending', async (t) => {
+  const { dsh, hub } = await setup(t)
+  const p = phone()
+  const handle = hub.connect(p)
+  await handle.watch(SID, null)
+  dsh.setRunning(SID, true)
+  dsh.waterfall({ event: 'approval/request', agentId: SID, request: { toolName: 'write', callId: 'approval' } })
+  dsh.waterfall({ event: 'user-questions/request', agentId: SID, request: { questions: [{ id: 'plan', options: ['Accept', 'Revise'], intent: { kind: 'plan-review', approve: 'Accept' } }] } })
+  await p.waitFor((f) => f.type === 'pending' && f.items.length === 2)
+  const first = '00000000-0000-4000-8000-000000000001'
+  const second = '00000000-0000-4000-8000-000000000002'
+  const accepted = await hub.prompt(SID, '같은 글', 'queue', first)
+  assert.equal(accepted.activity.queue[0].requestId, first)
+  await hub.prompt(SID, '같은 글', 'steer', second)
+  const waiting = await p.waitFor((f) => f.type === 'activity' && f.activity.queue.length === 2)
+  assert.deepEqual(waiting.activity.queue.map((item) => [item.placement, item.requestId]), [['queued', first], ['steering', second]])
+  assert.deepEqual(dsh.state.answers, [])
+  handle.close()
+
+  const resumed = phone()
+  const newHandle = hub.connect(resumed)
+  await newHandle.watch(SID, null)
+  await resumed.waitFor((f) => f.type === 'activity' && f.activity.queue.length === 2)
+  dsh.pushEvent(SID, 'user/message', { source: { kind: 'user', rpcId: second }, content: [{ type: 'text', text: '같은 글' }] })
+  await resumed.waitFor((f) => f.type === 'items' && f.items.some((item) => item.requestId === second))
+  await resumed.waitFor((f) => f.type === 'activity' && f.activity.queue.length === 1)
+})
+
+test('a waiting message can be edited, steered or removed from the phone', async (t) => {
+  const { dsh, hub } = await setup(t)
+  const p = phone()
+  const handle = hub.connect(p)
+  await handle.watch(SID, null)
+  dsh.setRunning(SID, true)
+  const first = '00000000-0000-4000-8000-000000000011'
+  const second = '00000000-0000-4000-8000-000000000012'
+  await hub.prompt(SID, '첫 번째', 'queue', first)
+  const queued = (await hub.prompt(SID, '두 번째', 'queue', second)).activity.queue
+  assert.deepEqual(queued.map((item) => item.placement), ['queued', 'queued'])
+
+  const edited = await hub.updateQueue(SID, queued[0].id, 'edit', '고친 글')
+  assert.equal(edited.activity.queue[0].text, '고친 글')
+  assert.deepEqual(dsh.state.queueUpdates.at(-1).action, { kind: 'edit', content: [{ type: 'text', text: '고친 글' }] })
+
+  const steered = await hub.updateQueue(SID, queued[0].id, 'steer')
+  assert.deepEqual(steered.activity.queue.map((item) => item.placement), ['steering', 'queued'])
+
+  const removed = await hub.updateQueue(SID, queued[1].id, 'remove')
+  assert.deepEqual(removed.activity.queue.map((item) => item.id), [queued[0].id])
+  handle.close()
+})
+
+test('queue changes refuse what DSH cannot do and say why', async (t) => {
+  const { dsh, hub } = await setup(t)
+  dsh.setRunning(SID, true)
+  const { activity } = await hub.prompt(SID, '기다리는 글', 'queue', '00000000-0000-4000-8000-000000000021')
+  const id = activity.queue[0].id
+
+  await assert.rejects(hub.updateQueue(SID, 'missing', 'steer'), (e) => e.code === 'queue/gone' && e.status === 409)
+  await assert.rejects(hub.updateQueue(SID, id, 'edit', '   '), (e) => e.code === 'queue/empty')
+  await assert.rejects(hub.updateQueue(SID, id, 'edit', 'x'.repeat(100_001)), (e) => e.code === 'prompt/too-long')
+  await assert.rejects(hub.updateQueue(SID, id, 'delete'), (e) => e.code === 'queue/bad-action')
+  await assert.rejects(hub.updateQueue(SID, '', 'remove'), (e) => e.code === 'queue/bad-item')
+  await assert.rejects(hub.updateQueue('sub~a~b~c', id, 'remove'), (e) => e.code === 'queue/view-only')
+
+  dsh.setRunning(SID, false)
+  await assert.rejects(hub.updateQueue(SID, id, 'steer'), (e) => e.code === 'queue/steer-unavailable' && e.status === 409)
+  // Only the calls DSH should see reached it.
+  assert.deepEqual(dsh.state.queueUpdates.map((u) => u.action.kind), ['steer', 'steer'])
+})
+
+test('a refusal DSH returns as a value is treated like a thrown one', async (t) => {
+  const { hub, api } = await setup(t)
+  api.client.rpc = async () => ({ error: { code: 'session/steer-unavailable', message: 'not running' } })
+  await assert.rejects(hub.updateQueue(SID, 'item', 'steer'), (e) => e.code === 'queue/steer-unavailable' && e.status === 409)
+})
+
+test('opening a session mid-stream restores the complete reasoning prefix before subsequent deltas', async (t) => {
+  const { dsh, hub } = await setup(t)
+  const reasoning = '긴 생각 '.repeat(1200)
+  dsh.setAssistantBaseline(SID, { attemptId: 'live-answer', stream: [
+    { type: 'reasoning-chunks', time0: 1, index: 0, dt: [1], texts: [reasoning, '이전 끝'] },
+  ] })
+  const p = phone()
+  const handle = hub.connect(p)
+  await handle.watch(SID, null)
+  const first = await p.waitFor((f) => f.type === 'stream')
+  assert.equal(first.reasoningAt, 0)
+  assert.equal(first.reasoning, reasoning + '이전 끝')
+  dsh.pushStream(SID, { type: 'chunk', attemptId: 'live-answer', chunk: { type: 'reasoning-delta', index: 0, text: '새 내용' } })
+  const next = await p.waitFor((f) => f.type === 'stream' && f.reasoningAt > 0)
+  assert.equal(next.reasoningAt, (reasoning + '이전 끝').length)
+  assert.equal(next.reasoning, '새 내용')
 })

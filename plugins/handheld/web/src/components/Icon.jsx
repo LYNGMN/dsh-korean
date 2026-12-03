@@ -1,4 +1,4 @@
-// Icons are Lucide (https://lucide.dev, ISC licence), copied from lucide-static 1.73.0 as drawn:
+// Most icons are Lucide (https://lucide.dev, ISC licence), copied from lucide-static 1.73.0 as drawn:
 // 24 box, 2px round stroke. The key is the name this app uses; the comment is Lucide's name.
 // No icon package is bundled. To add one, copy its shapes from the same Lucide version.
 const PATHS = {
@@ -98,6 +98,13 @@ const PATHS = {
       <path d="M4 4v7a4 4 0 0 0 4 4h12" />
     </>
   ),
+  // Two-way arrow based on the supplied branching reference.
+  fork: (
+    <>
+      <path d="M3 12h5a4 4 0 0 0 2.8-1.2L21 3M15 3h6v6" />
+      <path d="m15 15 6 6m-6 0h6v-6" />
+    </>
+  ),
   // chevron-down
   chevron: <path d="m6 9 6 6 6-6" />,
   // wrench
@@ -145,6 +152,25 @@ const PATHS = {
       <line x1="9" x2="15" y1="15" y2="9" />
     </>
   ),
+  // zap (steer a queued message into the running turn)
+  steer: <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />,
+  // pencil
+  edit: (
+    <>
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+      <path d="m15 5 4 4" />
+    </>
+  ),
+  // trash-2
+  trash: (
+    <>
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    </>
+  ),
   // clipboard-list
   review: (
     <>
@@ -172,6 +198,8 @@ const OPTICAL = {
   stop: { s: 0.72 }, // replaces mic and marks a stopped tool: size 1.07 -> 0.80, not a box filling the button
   check: { s: 1.2 }, // tool status and notes, next to alert: size 0.54 -> 0.62
   alert: { y: -0.8 }, // centre 0.97px low -> 0.23px
+  copy: { s: 0.95 },
+  fork: { s: 1.17, x: -2.3 }, // counter the weight of the two arrowheads
   branch: { y: -0.3 }, // centre 0.56px low -> 0.29px
 }
 
@@ -181,8 +209,8 @@ export function Icon({ name, size = 22, class: className }) {
   const optical = OPTICAL[name]
   const scale = optical?.s ?? 1
   return (
-    <svg class={`icon${className ? ` ${className}` : ''}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      {optical ? <g transform={`translate(12 ${String(12 + (optical.y ?? 0))}) scale(${String(scale)}) translate(-12 -12)`} stroke-width={2 / scale}>{PATHS[name]}</g> : PATHS[name]}
+    <svg class={`icon${className ? ` ${className}` : ''}`} width={size} height={size} viewBox="0 0 24 24" overflow={name === 'fork' ? 'visible' : undefined} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      {optical ? <g transform={`translate(${String(12 + (optical.x ?? 0))} ${String(12 + (optical.y ?? 0))}) scale(${String(scale)}) translate(-12 -12)`} stroke-width={2 / scale}>{PATHS[name]}</g> : PATHS[name]}
     </svg>
   )
 }

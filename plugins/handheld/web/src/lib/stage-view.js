@@ -4,7 +4,15 @@ import { t } from './i18n.js'
 export const stageTitle = (key) => t(`stage.${key}.title`)
 export const stageStep = (key) => t(`stage.${key}.step`)
 export const stagePlain = (key) => t(`stage.${key}.plain`)
+export const stageTip = (key) => t(`stage.${key}.tip`)
 export const statusText = (status) => t(`stage.status.${status}`)
+
+const GLOSSARY_KEYS = ['base', 'branch', 'commit', 'push', 'pr', 'merge', 'squash', 'deploy']
+export const stageGlossary = () => GLOSSARY_KEYS.map((key) => ({
+  key,
+  term: t(`stage.g.${key}.term`),
+  meaning: t(`stage.g.${key}.meaning`),
+}))
 
 /** One line for the strip under the session header. */
 export function stageSummary(snapshot, error) {
@@ -47,8 +55,7 @@ export function stageFacts(stage) {
       if (i.isBase) return [t('stage.f.onBase', { branch: i.branch })]
       return [t('stage.f.branch', { branch: i.branch }), ...(i.nameOk ? [] : [t('stage.f.badName')])]
     case 'commit':
-      if (i.changes > 0) return [t('stage.f.changes', { n: i.changes }), ...(i.ahead > 0 ? [t('stage.f.ahead', { n: i.ahead })] : [])]
-      return [i.ahead > 0 ? t('stage.f.savedClean', { n: i.ahead }) : t('stage.f.nothing')]
+      return [i.changes > 0 ? t('stage.f.changes', { n: i.changes }) : t('stage.f.clean'), t('stage.f.ahead', { n: i.ahead })]
     case 'verify':
       if (i.run) return [t('stage.f.ranOk', { time: clockOf(i.run.at), command: i.run.command }), t(i.run.editedAfter ? 'stage.f.editedAfter' : 'stage.f.noEditAfter')]
       if (i.by === 'todo') return [t('stage.f.verifyTodo', { item: i.item })]

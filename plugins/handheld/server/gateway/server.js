@@ -172,8 +172,9 @@ export function createGateway({ hub, store, notifier, verifier, publicOrigin, de
   }
 
   const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url ?? '/', 'http://gateway.invalid')
+    let url
     try {
+      url = new URL(req.url ?? '/', 'http://gateway.invalid')
       if (url.pathname === '/' || url.pathname === BASE_PATH) {
         res.writeHead(302, { ...SECURITY_HEADERS, location: `${BASE_PATH}/` })
         res.end()
@@ -198,24 +199,32 @@ export function createGateway({ hub, store, notifier, verifier, publicOrigin, de
       }
       serveStatic(req, res, url)
     } catch (error) {
-      const mapped = mapError(error)
-      if (mapped.status >= 500) logger.warn?.(`[dsh-handheld] ${req.method ?? ''} ${url.pathname} failed (${mapped.code})`)
+      const mapped = error instanceof TypeError && !url
+        ? { status: 400, code: 'bad-url', message: '주소가 올바르지 않습니다' }
+        : mapError(error)
+      if (mapped.status >= 500) logger.warn?.(`[dsh-handheld] ${req.method ?? ''} ${url?.pathname ?? ''} failed (${mapped.code})`)
       if (!res.headersSent) send(res, mapped.status, { code: mapped.code, message: mapped.message })
       else res.destroy()
     }
   })
 
   server.on('upgrade', async (req, socket, head) => {
-    const url = new URL(req.url ?? '/', 'http://gateway.invalid')
     const refuse = (status) => {
-      socket.write(`HTTP/1.1 ${String(status)} ${http.STATUS_CODES[status]}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
-      socket.destroy()
+      if (!socket.destroyed) {
+        socket.write(`HTTP/1.1 ${String(status)} ${http.STATUS_CODES[status]}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
+        socket.destroy()
+      }
     }
-    if (url.pathname !== LIVE_PATH) return refuse(404)
-    const who = await identify(req)
-    if (!who) return refuse(401)
-    if (!originAllowed(req, who)) return refuse(403)
-    wss.handleUpgrade(req, socket, head, (ws) => serveLive(ws, { hub, email: who.email, logger }))
+    try {
+      const url = new URL(req.url ?? '/', 'http://gateway.invalid')
+      if (url.pathname !== LIVE_PATH) return refuse(404)
+      const who = await identify(req)
+      if (!who) return refuse(401)
+      if (!originAllowed(req, who)) return refuse(403)
+      wss.handleUpgrade(req, socket, head, (ws) => serveLive(ws, { hub, email: who.email, logger }))
+    } catch {
+      try { refuse(400) } catch { socket.destroy() }
+    }
   })
 
   return {

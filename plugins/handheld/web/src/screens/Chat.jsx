@@ -3,17 +3,23 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { api, sessionPath } from '../api.js'
 import { unwatchSession, watchSession } from '../live.js'
-import { feedOf, mergeItems, toast, update, useStore } from '../store.js'
+import { feedOf, mergeItems, pendingMessages, toast, update, useStore } from '../store.js'
+import { Reasoning } from '../components/Reasoning.jsx'
 import { Markdown } from '../lib/markdown.jsx'
-import { baseName, go, storageGet, storageSet, subagentParent, usePageTitle } from '../lib/util.js'
+import { go, storageGet, storageSet, subagentParent, usePageTitle } from '../lib/util.js'
 import { Composer } from '../components/Composer.jsx'
+import { QueueList } from '../components/QueueList.jsx'
+import { queuedOf, steeringOf } from '../lib/queue.js'
 import { Icon } from '../components/Icon.jsx'
 import { buildRows, ItemView } from '../components/ItemView.jsx'
 import { Sheet } from '../components/Sheet.jsx'
-import { t } from '../lib/i18n.js'
-import { pendingIcon, pendingStripText } from '../lib/pending.js'
+import { ModelSheet } from '../components/ModelSheet.jsx'
+import { PlanSheet } from '../components/PlanSheet.jsx'
+import { WorkspaceLabel } from '../components/WorkspaceLabel.jsx'
+import { lang, t } from '../lib/i18n.js'
+import { pendingIcon, pendingStripText, reviewOf } from '../lib/pending.js'
 import { stagesOf } from '../lib/stages.js'
-import { stageAsk, stageFacts, stageNext, stageOutgoing, stagePlain, stageStep, stageSummary, statusText } from '../lib/stage-view.js'
+import { stageAsk, stageFacts, stageGlossary, stageNext, stageOutgoing, stagePlain, stageStep, stageSummary, stageTip, statusText } from '../lib/stage-view.js'
 
 const NEAR_BOTTOM_PX = 120
 
@@ -149,7 +155,7 @@ function StageOutgoing({ stage }) {
   if (!out) return null
   return (
     <div class="stage-out">
-      <h3 class="stage-out-title">{out.title}</h3>
+      <h4 class="stage-out-title">{out.title}</h4>
       <ol class="stage-out-list">{out.commits.map((subject, i) => <li key={i}>{subject}</li>)}</ol>
       {out.more ? <p class="muted small">{out.more}</p> : null}
       {out.files ? <p class="muted small">{out.files}</p> : null}
@@ -189,9 +195,9 @@ function StageSheet({ snapshot, facts, running, choose, onAsk, onClose }) {
           return (
             <li key={stage.key} class="stage-item" data-status={stage.status} aria-current={stage.status === 'current' ? 'step' : undefined}>
               <details open={stage.status === 'current'}>
-                <summary class="stage-summary">
+                <summary class="stage-summary" title={stageTip(stage.key)}>
                   <span class="stage-mark" data-status={stage.status} aria-hidden="true">{stage.status === 'done' ? '✓' : String(i + 1)}</span>
-                  <span class="stage-name one-line">{stageStep(stage.key)}</span>
+                  <span class="stage-name">{stageStep(stage.key)}</span>
                   {stage.approval ? <span class="badge badge-attn">{t('stage.approval')}</span> : null}
                   {stage.blocked ? <span class="badge badge-danger">{t(stage.blocked === 'checks' ? 'stage.blockedChecks' : 'stage.blocked')}</span> : null}
                   <span class="badge badge-quiet">{statusText(stage.status)}</span>
@@ -208,37 +214,78 @@ function StageSheet({ snapshot, facts, running, choose, onAsk, onClose }) {
           )
         })}
       </ol>
+      <details class="stage-glossary">
+        <summary class="stage-glossary-summary">{t('stage.glossary.title')}</summary>
+        <dl class="stage-glossary-list">
+          {stageGlossary().map((item) => (
+            <div key={item.key} class="stage-glossary-item">
+              <dt class="stage-glossary-term">{item.term}</dt>
+              <dd class="stage-glossary-meaning muted small">{item.meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <p class="muted small">{t('stage.note')}</p>
     </Sheet>
   )
 }
 
-function StreamBubble({ stream }) {
+function StreamBubble({ stream, sessionId }) {
   if (!stream) return null
   return (
     <div class="msg msg-assistant msg-stream" aria-live="off">
-      {stream.text ? <Markdown text={stream.text} /> : <p class="muted">{stream.tool ? t('stream.tool', { tool: stream.tool }) : stream.reasoning ? t('stream.thinking') : t('stream.writing')}</p>}
+      <Reasoning text={stream.reasoning} />
+      {stream.text ? <Markdown text={stream.text} sessionId={sessionId} /> : <p class="muted">{stream.tool ? t('stream.tool', { tool: stream.tool }) : stream.reasoning ? t('stream.thinking') : t('stream.writing')}</p>}
       {!stream.ended ? <span class="typing" aria-hidden="true" /> : null}
     </div>
   )
 }
 
+
+function usePlan(sessionId, connected, livePlan, liveChecklist) {
+  const [history, setHistory] = useState(null)
+  useEffect(() => {
+    if (!connected) return
+    let mounted = true
+    api(sessionPath(sessionId) + '/plan').then((result) => {
+      if (mounted) setHistory(result)
+    }).catch(() => {})
+    return () => { mounted = false }
+  }, [sessionId, connected])
+
+  const newest = (live, previous) => live && live.seq >= (previous?.seq ?? -1) ? live : previous
+  return {
+    markdown: newest(livePlan, history?.plan)?.markdown,
+    todos: newest(liveChecklist, history?.checklist)?.todos ?? [],
+  }
+}
+
 export function Chat({ sessionId }) {
   const parentId = subagentParent(sessionId)
-  const { row, feed, pending, subTitle } = useStore((s) => ({
+  const { row, feed, pending, subTitle, workspace, connected } = useStore((s) => ({
     row: s.sessions.find((r) => r.id === sessionId),
     subTitle: s.subagentTitles[sessionId],
+    workspace: s.workspaceBySession.get(sessionId),
+    connected: s.upstream === 'connected' && s.socket === 'open',
     feed: s.feeds[sessionId] ?? feedOf(sessionId),
     pending: s.pending.filter((p) => p.sessionId === sessionId),
   }))
   const rows = useRows(feed.items)
+  const plan = usePlan(sessionId, connected, feed.plan, feed.checklist)
+  const submitted = pending.map(reviewOf).find((review) => review?.detail)?.detail ?? plan.markdown
+  const hasPlan = Boolean(submitted || plan.todos.length)
+  const [showPlan, setShowPlan] = useState(false)
+  const [showModel, setShowModel] = useState(false)
+  const [forking, setForking] = useState(false)
+  const forkRequest = useRef(false)
   const scroller = useRef(null)
   const stick = useRef(true)
   const restored = useRef(false)
   const prevHeight = useRef(0)
   const [showDown, setShowDown] = useState(false)
   const [far, setFar] = useState(false)
-  const running = row?.running === true
+  const running = pending.length > 0 || (feed.activity?.running ?? row?.running === true)
+  const waitingMessages = pendingMessages(feed)
   const subagents = useSubagents(sessionId, running, parentId === null)
   const [showSubagents, setShowSubagents] = useState(false)
   const stages = useStages(sessionId, running)
@@ -268,6 +315,17 @@ export function Chat({ sessionId }) {
     return () => unwatchSession(sessionId)
   }, [sessionId])
 
+  useEffect(() => {
+    const dismissLabels = (event) => {
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      for (const button of scroller.current?.querySelectorAll('.message-action:is(:hover, :focus-visible)') ?? []) {
+        button.dataset.tooltipDismissed = ''
+      }
+    }
+    document.addEventListener('keydown', dismissLabels)
+    return () => document.removeEventListener('keydown', dismissLabels)
+  }, [])
+
   // Restore where this person stopped reading, once the first items are in.
   useLayoutEffect(() => {
     const el = scroller.current
@@ -294,7 +352,7 @@ export function Chat({ sessionId }) {
     else if (feed.loadingOlder === false && grew > 0 && el.scrollTop < 200) el.scrollTop += grew
     else if (grew > 0) setShowDown(true)
     prevHeight.current = el.scrollHeight
-  }, [rows, feed.stream])
+  }, [rows, feed.stream, feed.activity, hasPlan])
 
   const onScroll = () => {
     const el = scroller.current
@@ -331,20 +389,36 @@ export function Chat({ sessionId }) {
     }
   }
 
-  const title = parentId ? subTitle ?? t('sub.title') : row?.title ?? t('session.fallback')
+  const fork = async (atSeq) => {
+    if (forkRequest.current) return
+    forkRequest.current = true
+    setForking(true)
+    const source = location.hash
+    try {
+      const branched = await api(sessionPath(sessionId) + '/fork', { method: 'POST', body: { atSeq } })
+      if (location.hash === source) go('#/s/' + encodeURIComponent(branched.sessionId))
+    } catch {
+      toast(t('msg.forkFailed'), { tone: 'error' })
+    } finally {
+      forkRequest.current = false
+      setForking(false)
+    }
+  }
+
+  const title = parentId ? subTitle ?? t('sub.title') : row?.blank ? t('list.new') : row?.title ?? t('session.fallback')
   usePageTitle(title)
   return (
     <div class="screen chat">
       <header class="topbar">
         <button type="button" class="icon-btn" aria-label={parentId ? t('nav.toParent') : t('nav.toList')} onClick={() => go(parentId ? `#/s/${encodeURIComponent(parentId)}` : '#/')}><Icon name="back" /></button>
         <div class="topbar-title">
-          <h1 class="one-line" tabIndex={-1}>{title}</h1>
-          <p class="topbar-sub one-line">
-            {parentId ? t('sub.badge') : running ? <><span class="dot dot-run" aria-hidden="true" />{t('state.running')}</> : t('state.idle')}
-            {row?.cwd ? ` · ${baseName(row.cwd)}` : ''}
-          </p>
+          <div class="chat-heading">
+            <h1 class="one-line" tabIndex={-1}>{title}</h1>
+            <span class="topbar-sub chat-state">{parentId ? t('sub.badge') : running ? <><span class="dot dot-run" aria-hidden="true" />{t('state.running')}</> : t('state.idle')}</span>
+          </div>
+          {workspace || row?.cwd ? <div class="topbar-sub"><WorkspaceLabel workspace={workspace} cwd={row?.cwd} /></div> : null}
         </div>
-        {running ? <button type="button" class="btn btn-small btn-outline" onClick={cancel}>{t('chat.stop')}</button> : <span class="topbar-spacer" />}
+        {running ? <button type="button" class="btn btn-small btn-outline" onClick={cancel}>{t('chat.stop')}</button> : null}
       </header>
 
       {pending.length > 0 ? (
@@ -356,6 +430,13 @@ export function Chat({ sessionId }) {
               <span class="pending-go">{t('view')}</span>
             </button>
           ))}
+        </div>
+      ) : null}
+
+      {hasPlan || !parentId ? (
+        <div class="chat-actions">
+          {hasPlan ? <button type="button" class="btn btn-ghost chat-tool" aria-haspopup="dialog" onClick={() => setShowPlan(true)}>{t('review.plan')}</button> : null}
+          {!parentId ? <button type="button" class="btn btn-ghost chat-tool" aria-haspopup="dialog" onClick={() => setShowModel(true)}>{t('model.title')}</button> : null}
         </div>
       ) : null}
 
@@ -390,9 +471,11 @@ export function Chat({ sessionId }) {
           </div>
         ) : null}
         {!feed.synced ? <p class="muted center pad">{t('loading')}</p> : null}
-        {feed.synced && rows.length === 0 && !feed.stream ? <p class="muted center pad">{parentId ? t('chat.emptySub') : t('chat.empty')}</p> : null}
-        {rows.map((r) => <ItemView key={r.key} row={r} sessionId={sessionId} />)}
-        <StreamBubble stream={feed.stream} />
+        {feed.synced && rows.length === 0 && !feed.stream && !waitingMessages.length ? <p class="muted center pad">{parentId ? t('chat.emptySub') : t('chat.empty')}</p> : null}
+        {rows.map((r) => <ItemView key={r.key} row={r} sessionId={sessionId} language={lang()} fork={parentId ? null : fork} forking={forking} />)}
+        <StreamBubble key={feed.stream?.attemptId} stream={feed.stream} sessionId={sessionId} />
+        <QueueList sessionId={sessionId} messages={steeringOf(waitingMessages)} placement="steering" running={running} />
+        <QueueList sessionId={sessionId} messages={queuedOf(waitingMessages)} placement="queued" running={running} />
       </main>
       {showDown || far ? (
         <button type="button" class="down-btn" onClick={toBottom}><Icon name="down" size={18} />{showDown ? t('chat.newContent') : t('chat.toBottom')}</button>
@@ -401,6 +484,8 @@ export function Chat({ sessionId }) {
 
       <p class="visually-hidden" role="status">{announcement}</p>
       {parentId ? <p class="view-only">{t('sub.viewOnly')}</p> : <Composer sessionId={sessionId} running={running} fill={fill} />}
+      {showPlan && hasPlan ? <PlanSheet sessionId={sessionId} markdown={submitted} todos={plan.todos} onClose={() => setShowPlan(false)} /> : null}
+      {showModel ? <ModelSheet sessionId={sessionId} onClose={() => setShowModel(false)} /> : null}
       {showSubagents ? <SubagentSheet items={subagents} onClose={() => setShowSubagents(false)} /> : null}
       {showStages && stages.snapshot.kind === 'ok' ? <StageSheet snapshot={stages.snapshot} facts={stages.facts} running={running} choose={stages.choose} onAsk={parentId ? null : askInBox} onClose={() => setShowStages(false)} /> : null}
     </div>

@@ -4,13 +4,12 @@
 import { EventEmitter } from 'node:events'
 import { SessionFeed } from './feed.js'
 import { createGitReader } from './git-read.js'
-import { stagesOf } from './stages.js'
 
 const SESSION_REFRESH_MS = 300
+const WORKSPACE_RETRY_MS = 5_000
 const MAX_IDLE_FEEDS = 30
 const MAX_WATCHES_PER_CONN = 4
 const NOTIFIED_MEMORY = 200
-const TURN_END_STAGE_MS = 4000
 
 // Subagent conversations are read through the gateway but never written to.
 const isSubagent = (sessionId) => typeof sessionId === 'string' && sessionId.startsWith('sub~')
@@ -43,6 +42,10 @@ export class Hub extends EventEmitter {
     this.feeds = new Map()
     this.pending = new Map()
     this.rows = null
+    this.workspaceCatalog = null
+    this.workspaceFollow = null
+    this.workspaceRetry = null
+    this.refreshAgain = false
     this.notified = []
     this.refreshTimer = null
     this.refreshing = null
@@ -60,6 +63,7 @@ export class Hub extends EventEmitter {
         this.pending.clear()
         this.#broadcastPending()
         this.#scheduleRefresh(0)
+        this.#followWorkspaces()
         for (const feed of this.feeds.values()) feed.restart()
       },
       pending: (item) => {
@@ -77,6 +81,11 @@ export class Hub extends EventEmitter {
   stop() {
     this.unsubscribe?.()
     clearTimeout(this.refreshTimer)
+    clearTimeout(this.workspaceRetry)
+    const follow = this.workspaceFollow
+    this.workspaceFollow = null
+    follow?.stop()
+    this.refreshAgain = false
     for (const feed of this.feeds.values()) feed.stop()
     this.feeds.clear()
   }
@@ -90,11 +99,21 @@ export class Hub extends EventEmitter {
     const watched = new Set()
     conn.send({ type: 'status', upstream: this.upstream, detail: null })
     if (this.rows) conn.send({ type: 'sessions', rows: this.rows })
-    else this.#scheduleRefresh(0)
+    this.#scheduleRefresh(0)
+    if (this.workspaceCatalog) conn.send({ type: 'workspaces', ...this.workspaceCatalog })
     conn.send({ type: 'pending', items: this.pendingList() })
     return {
-      watch: (sessionId, since) => {
-        if (typeof sessionId !== 'string' || sessionId.length === 0) throw new HubError('watch/bad-session', 'sessionId required')
+      watch: async (sessionId, since) => {
+        if (typeof sessionId !== 'string' || !/^[A-Za-z0-9._:~-]{1,400}$/.test(sessionId)) {
+          throw new HubError('watch/bad-session', 'sessionId required')
+        }
+        if (!this.feeds.has(sessionId) && this.feeds.size >= 200) {
+          for (const [id, feed] of this.feeds) {
+            if (!feed.watched) this.feeds.delete(id)
+            if (this.feeds.size < 200) break
+          }
+          if (this.feeds.size >= 200) throw new HubError('watch/too-many-feeds', 'too many active session feeds')
+        }
         if (!watched.has(sessionId) && watched.size >= MAX_WATCHES_PER_CONN) {
           const oldest = watched.values().next().value
           watched.delete(oldest)
@@ -136,22 +155,60 @@ export class Hub extends EventEmitter {
   async stages(sessionId, pick = null) {
     const state = await this.api.workState(sessionId)
     const cwd = state.cwd ?? (await this.sessions()).find((r) => r.id === state.sessionId)?.cwd ?? null
-    return { facts: await this.gitReader.read(cwd, { pick, commands: state.commands ?? [], edits: state.edits ?? [] }), todos: state.todos }
+    return { facts: await this.gitReader.read(cwd, { pick, commands: state.commands ?? [] }), todos: state.todos }
   }
 
   history(sessionId, beforeSeq) {
     return this.api.history(sessionId, { beforeSeq })
   }
 
-  toolOutput(sessionId, seq) {
-    return this.api.toolOutput(sessionId, seq)
-  }
-
-  prompt(sessionId, text, mode) {
+  prompt(sessionId, text, mode, requestId) {
     if (typeof text !== 'string' || text.trim().length === 0) throw new HubError('prompt/empty', '보낼 글이 비어 있습니다')
     if (text.length > 100_000) throw new HubError('prompt/too-long', '글이 너무 깁니다')
     if (isSubagent(sessionId)) throw new HubError('prompt/view-only', '하위 에이전트 대화는 보기만 할 수 있습니다')
-    return this.api.prompt(sessionId, text, { mode: mode === 'steer' ? 'steer' : 'queue' })
+    if (requestId !== undefined && (typeof requestId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(requestId))) {
+      throw new HubError('prompt/bad-id', '전송 요청 번호가 올바르지 않습니다')
+    }
+    return this.api.prompt(sessionId, text, { mode: mode === 'steer' ? 'steer' : 'queue', requestId }).then(async () => {
+      const activity = requestId ? await this.api.activity(sessionId).catch(() => null) : null
+      return activity ? { ok: true, activity } : { ok: true }
+    })
+  }
+
+  /**
+   * Edit, remove or steer one waiting message. The queue itself comes from the activity frames;
+   * this only asks DSH to change an item and answers with the fresh activity.
+   * @param {'edit' | 'remove' | 'steer'} action
+   */
+  async updateQueue(sessionId, itemId, action, text) {
+    if (isSubagent(sessionId)) throw new HubError('queue/view-only', '하위 에이전트 대화는 보기만 할 수 있습니다')
+    if (typeof itemId !== 'string' || itemId.length === 0 || itemId.length > 200) throw new HubError('queue/bad-item', '대기 중인 메시지를 찾지 못했습니다')
+    if (action !== 'edit' && action !== 'remove' && action !== 'steer') throw new HubError('queue/bad-action', '할 수 없는 동작입니다')
+    if (action === 'edit') {
+      if (typeof text !== 'string' || text.trim().length === 0) throw new HubError('queue/empty', '보낼 글이 비어 있습니다')
+      if (text.length > 100_000) throw new HubError('prompt/too-long', '글이 너무 깁니다')
+    }
+    try {
+      await this.api.updateQueue(sessionId, itemId, action === 'edit' ? { kind: 'edit', text } : { kind: action })
+    } catch (error) {
+      // DSH may already have started the message, or the agent may be stopping.
+      if (error?.code === 'session/queue-item-not-found') {
+        throw new HubError('queue/gone', '이 메시지는 이미 보내기 시작했거나 사라졌어요', 409)
+      }
+      if (error?.code === 'session/steer-unavailable') {
+        throw new HubError('queue/steer-unavailable', '끼어들기는 에이전트가 실행 중일 때만 쓸 수 있어요', 409)
+      }
+      throw error
+    }
+    const activity = await this.api.activity(sessionId).catch(() => null)
+    return activity ? { ok: true, activity } : { ok: true }
+  }
+
+  async document(sessionId, href) {
+    const owner = isSubagent(sessionId) ? sessionId.split('~')[1] : sessionId
+    const row = (await this.api.listSessions()).find((item) => item.id === owner)
+    if (!row) throw new HubError('document/missing', '해당 대화를 찾을 수 없습니다', 404)
+    return this.api.document(owner, row.cwd, href, sessionId)
   }
 
   /** Commands of a session; a subagent conversation is view-only and has none. */
@@ -173,12 +230,35 @@ export class Hub extends EventEmitter {
     return this.api.cancel(sessionId)
   }
 
-  createSession({ workspaceId, cwd }) {
-    return this.api.createSession({ workspaceId, cwd })
+  async createSession(opts) {
+    const id = await this.api.createSession(opts)
+    this.#scheduleRefresh(0)
+    return id
+  }
+
+  async forkSession(sessionId, atSeq) {
+    if (isSubagent(sessionId)) throw new HubError('fork/view-only', '하위 에이전트 대화는 보기만 할 수 있습니다')
+    const id = await this.api.forkSession(sessionId, atSeq)
+    this.#scheduleRefresh(0)
+    return id
   }
 
   workspaces() {
-    return this.api.workspaces()
+    return this.workspaceCatalog?.items ?? this.api.workspaces()
+  }
+
+  latestPlan(sessionId) {
+    return this.api.latestPlan(sessionId)
+  }
+
+  models(sessionId) {
+    if (isSubagent(sessionId)) throw new HubError('model/view-only', '하위 에이전트 대화는 보기만 할 수 있습니다')
+    return this.api.models(sessionId)
+  }
+
+  selectModel(sessionId, provider, model) {
+    if (isSubagent(sessionId)) throw new HubError('model/view-only', '하위 에이전트 대화는 보기만 할 수 있습니다')
+    return this.api.selectModel(sessionId, provider, model)
   }
 
   /**
@@ -226,11 +306,33 @@ export class Hub extends EventEmitter {
     this.#broadcast({ type: 'pending', items: this.pendingList() })
   }
 
+  #followWorkspaces() {
+    clearTimeout(this.workspaceRetry)
+    this.workspaceFollow?.stop()
+    const follow = this.api.followWorkspaces((snapshot) => {
+      if (this.workspaceFollow !== follow) return
+      this.workspaceCatalog = snapshot
+      this.#broadcast({ type: 'workspaces', ...snapshot })
+    })
+    this.workspaceFollow = follow
+    void follow.done.catch((error) => {
+      if (this.workspaceFollow === follow) this.logger.warn?.('[dsh-handheld] workspace follow ended (' + (error.code ?? 'unknown') + ')')
+    }).finally(() => {
+      if (this.workspaceFollow !== follow) return
+      this.workspaceFollow = null
+      this.workspaceRetry = setTimeout(() => {
+        if (this.upstream === 'connected') this.#followWorkspaces()
+      }, WORKSPACE_RETRY_MS)
+      this.workspaceRetry.unref?.()
+    })
+  }
+
   #scheduleRefresh(delay) {
     if (this.refreshTimer) return
     this.refreshTimer = setTimeout(() => {
       this.refreshTimer = null
-      void this.#refresh()
+      if (this.refreshing) this.refreshAgain = true
+      else void this.#refresh()
     }, delay)
     this.refreshTimer.unref?.()
   }
@@ -248,6 +350,10 @@ export class Hub extends EventEmitter {
         this.logger.warn?.(`[dsh-handheld] session list refresh failed (${error.code ?? error.message})`)
       } finally {
         this.refreshing = null
+        if (this.refreshAgain) {
+          this.refreshAgain = false
+          this.#scheduleRefresh(0)
+        }
       }
     })()
     return this.refreshing
@@ -283,24 +389,7 @@ export class Hub extends EventEmitter {
     const wasRunning = new Set(before.filter((r) => r.running).map((r) => r.id))
     for (const row of after) {
       if (!wasRunning.has(row.id) || row.running) continue
-      void this.#notifyTurnEnd(row)
+      this.emit('notify', { kind: 'turnEnd', sessionId: row.id, session: row.title })
     }
-  }
-
-  // The turn-end note says when the work stage now waits for a person's approval (share, merge, deploy).
-  // Git is read once here, when the turn ends; a slow or failed read sends the note without it.
-  async #notifyTurnEnd(row) {
-    let approval = null
-    try {
-      approval = await Promise.race([this.#approvalStage(row.id), new Promise((resolve) => setTimeout(resolve, TURN_END_STAGE_MS, null).unref?.())])
-    } catch { /* the note goes out without the stage */ }
-    this.emit('notify', { kind: 'turnEnd', sessionId: row.id, session: row.title, ...(approval ? { approval } : {}) })
-  }
-
-  async #approvalStage(sessionId) {
-    const { facts, todos } = await this.stages(sessionId)
-    const snapshot = stagesOf(facts, { todos })
-    const stage = snapshot.current === null ? null : snapshot.stages[snapshot.current]
-    return stage?.approval ? stage.key : null
   }
 }

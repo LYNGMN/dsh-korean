@@ -104,4 +104,4 @@ Then restart DSH Desktop.
 ## Turning it off
 
 - Outside access only: set `"tunnel": false` in `~/.dsh/dsh-handheld/config.json` and restart Desktop, or delete the tunnel in Cloudflare.
-- The whole plugin: turn off or remove the 휴대폰 작업 공간 (Phone workspace) card in DSH's plugin screen.
+- The whole plugin: turn off or remove the 휴대폰 작업 공간 (Handheld) card in DSH's plugin screen.

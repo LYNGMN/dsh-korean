@@ -12,8 +12,16 @@ export class RouteError extends Error {
 // A subagent conversation's id joins three ids with `~` (see server/protocol.js).
 const SESSION_ID = /^[A-Za-z0-9._:~-]{1,400}$/
 
+function decodePart(raw) {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    throw new RouteError(400, 'bad-request', '요청 경로가 올바르지 않습니다')
+  }
+}
+
 function sessionIdOf(raw) {
-  const id = decodeURIComponent(raw)
+  const id = decodePart(raw)
   if (!SESSION_ID.test(id)) throw new RouteError(400, 'bad-session', '세션 이름이 올바르지 않습니다')
   return id
 }
@@ -39,6 +47,25 @@ export function createRoutes({ hub, store, notifier, version }) {
         return { sessionId: await hub.createSession({ workspaceId: body.workspaceId }) }
       },
     },
+    {
+      method: 'POST',
+      pattern: /^\/sessions\/([^/]+)\/fork$/,
+      handle: async ({ params, body }) => {
+        if (!Number.isSafeInteger(body.atSeq) || body.atSeq < 0) throw new RouteError(400, 'bad-fork-point', '가지치기 지점이 올바르지 않습니다')
+        return { sessionId: await hub.forkSession(sessionIdOf(params[0]), body.atSeq) }
+      },
+    },
+    { method: 'GET', pattern: /^\/sessions\/([^/]+)\/plan$/, handle: async ({ params }) => hub.latestPlan(sessionIdOf(params[0])) },
+    { method: 'GET', pattern: /^\/sessions\/([^/]+)\/model$/, handle: async ({ params }) => hub.models(sessionIdOf(params[0])) },
+    {
+      method: 'POST',
+      pattern: /^\/sessions\/([^/]+)\/model$/,
+      handle: async ({ params, body }) => {
+        const { provider, model } = body
+        if (![provider, model].every((value) => typeof value === 'string' && value.trim())) throw new RouteError(400, 'bad-model', '모델을 골라 주세요')
+        return hub.selectModel(sessionIdOf(params[0]), provider, model)
+      },
+    },
     { method: 'GET', pattern: /^\/sessions\/([^/]+)\/commands$/, handle: async ({ params }) => ({ items: await hub.commands(sessionIdOf(params[0])) }) },
     { method: 'POST', pattern: /^\/sessions\/([^/]+)\/command$/, handle: async ({ params, body }) => hub.runCommand(sessionIdOf(params[0]), body.line) },
     { method: 'GET', pattern: /^\/sessions\/([^/]+)\/subagents$/, handle: async ({ params }) => ({ items: await hub.subagents(sessionIdOf(params[0])) }) },
@@ -53,21 +80,16 @@ export function createRoutes({ hub, store, notifier, version }) {
       },
     },
     {
-      method: 'GET',
-      pattern: /^\/sessions\/([^/]+)\/items\/(\d{1,12})\/output$/,
-      handle: async ({ params }) => {
-        const full = await hub.toolOutput(sessionIdOf(params[0]), Number(params[1]))
-        if (full === null) throw new RouteError(404, 'no-output', '이 결과를 찾지 못했습니다')
-        return full
+      method: 'POST',
+      pattern: /^\/sessions\/([^/]+)\/prompt$/,
+      handle: async ({ params, body }) => {
+        return hub.prompt(sessionIdOf(params[0]), body.text, body.mode, body.requestId)
       },
     },
     {
       method: 'POST',
-      pattern: /^\/sessions\/([^/]+)\/prompt$/,
-      handle: async ({ params, body }) => {
-        await hub.prompt(sessionIdOf(params[0]), body.text, body.mode)
-        return { ok: true }
-      },
+      pattern: /^\/sessions\/([^/]+)\/queue\/([^/]+)$/,
+      handle: async ({ params, body }) => hub.updateQueue(sessionIdOf(params[0]), decodePart(params[1]), body.action, body.text),
     },
     {
       method: 'POST',
@@ -77,12 +99,17 @@ export function createRoutes({ hub, store, notifier, version }) {
         return { ok: true }
       },
     },
+    {
+      method: 'POST',
+      pattern: /^\/sessions\/([^/]+)\/document$/,
+      handle: async ({ params, body }) => hub.document(sessionIdOf(params[0]), body.href),
+    },
     { method: 'GET', pattern: /^\/pending$/, handle: async () => ({ items: hub.pendingList() }) },
     {
       method: 'POST',
       pattern: /^\/pending\/([^/]+)$/,
       handle: async ({ params, body }) => {
-        await hub.answer(decodeURIComponent(params[0]), body)
+        await hub.answer(decodePart(params[0]), body)
         return { ok: true }
       },
     },

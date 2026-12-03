@@ -3,13 +3,14 @@
 // Sessions hold durable events; tests push live events, stream frames and
 // waterfalls and read back what the gateway sent (answers, prompts).
 import http from 'node:http'
+import { readFile, realpath, stat } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { WebSocketServer } from 'ws'
 
 const TOKEN = 'fake-launch-token'
 const COOKIE = 'dsh-auth-fake'
 
-export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, commands = [] } = {}) {
+export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, commands = [], modelCatalog = { groups: [] } } = {}) {
   const state = {
     sessions: new Map(sessions.map((s) => [s.sessionId, { running: false, title: null, events: [], ...s }])),
     answers: [],
@@ -17,10 +18,13 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
     commands,
     commandLines: [],
     cancels: [],
+    queueUpdates: [],
     pendingWaterfalls: new Map(),
     sockets: new Set(),
     eventStreams: new Set(),
+    workspaceStreams: new Set(),
     follows: new Set(),
+    activityFollows: new Set(),
   }
   let generationClientId = null
 
@@ -86,14 +90,22 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
     return { slice: events.slice(start), hasMore: start > 0 }
   }
 
+  function activityOf(s) {
+    return { active: true, running: s.running, cursor: s.events.at(-1)?.seq ?? -1, queue: s.queue ?? [], pendingInput: [] }
+  }
+
+  function publishActivity(s) {
+    for (const follow of state.activityFollows) if (follow.sessionId === s.sessionId) follow.stream.send(activityOf(s))
+  }
+
   async function unary(endpoint, args) {
     switch (endpoint) {
       case 'session/list':
         return {
           items: [...state.sessions.values()].map((s) => ({
-            sessionId: s.sessionId, cwd: s.cwd ?? '/home/user/project', running: s.running, blank: false,
+            sessionId: s.sessionId, cwd: s.cwd ?? '/home/user/project', running: s.running, blank: s.blank === true,
             ...(s.parentSessionId ? { parentSessionId: s.parentSessionId } : {}),
-            updatedAt: s.events.at(-1)?.time ?? 0,
+            updatedAt: s.events.at(-1)?.time ?? s.createdAt ?? 0,
             projections: { values: { title: s.events.findLast((e) => e.type === 'session/title')?.data.title ?? s.title } },
           })),
         }
@@ -114,11 +126,49 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
         const { slice, hasMore } = tail(before, maxMessages)
         return { cursor: s.events.at(-1)?.seq ?? -1, records: recordsOf(slice), hasMore }
       }
-      case 'session/prompt':
-        sessionOf(args.request.sessionId)
+      case 'session/state':
+        return activityOf(sessionOf(args.request.sessionId))
+      case 'session/prompt': {
+        const s = sessionOf(args.request.sessionId)
         state.prompts.push(args.request)
+        if (s.running) {
+          const { requestId, mode, content } = args.request
+          s.queue = [...(s.queue ?? []), { id: randomUUID(), rpcId: requestId, placement: mode === 'steer' ? 'steering' : 'queued', content }]
+          publishActivity(s)
+        }
         if (onPrompt) setTimeout(() => onPrompt(args.request), 0)
         return { accepted: true }
+      }
+      case 'session/updateQueue': {
+        const { sessionId, itemId, action } = args.request
+        const s = sessionOf(sessionId)
+        state.queueUpdates.push({ sessionId, itemId, action })
+        const item = (s.queue ?? []).find((entry) => entry.id === itemId)
+        if (!item) throw Object.assign(new Error('no such item'), { code: 'session/queue-item-not-found' })
+        if (action.kind === 'steer') {
+          if (!s.running) throw Object.assign(new Error('not running'), { code: 'session/steer-unavailable' })
+          item.placement = 'steering'
+        } else if (action.kind === 'remove') {
+          s.queue = s.queue.filter((entry) => entry !== item)
+        } else if (action.kind === 'edit') {
+          item.content = action.content
+        }
+        publishActivity(s)
+        return { accepted: true }
+      }
+      case 'workspaceFiles/stat':
+      case 'workspaceFiles/read': {
+        sessionOf(args.workspaceFileScopeId)
+        const absolutePath = await realpath(args.path)
+        const info = await stat(absolutePath)
+        const version = String(info.mtimeMs) + ':' + info.size
+        const result = { absolutePath, version, bytes: info.size }
+        if (endpoint === 'workspaceFiles/stat') return result
+        const { offset } = args.range
+        const all = (await readFile(absolutePath, 'utf8')).split('\n')
+        const lines = all.slice(offset - 1, offset + 1)
+        return { ...result, offset, text: lines.join('\n'), lines: lines.length, eof: offset + lines.length - 1 >= all.length }
+      }
       case 'commands/list':
         sessionOf(args.agentId)
         return state.commands
@@ -132,9 +182,31 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
       case 'session/cancel':
         state.cancels.push(args.request.sessionId)
         return {}
-      case 'session/create': {
-        const sessionId = `session-${randomUUID()}`
-        state.sessions.set(sessionId, { sessionId, cwd: args.request.cwd ?? '/home/user/new', running: false, title: null, events: [] })
+      case 'session/modelCatalog':
+        return modelCatalog
+      case 'session/selectModel': {
+        const { sessionId, provider, model } = args.request
+        const own = sessionOf(sessionId)
+        if (!modelCatalog.groups.some((group) => group.id === provider && group.models.some((entry) => entry.id === model))) {
+          throw Object.assign(new Error('unknown model'), { code: 'session/model-unavailable' })
+        }
+        const selected = { provider, model }
+        own.projections = { ...own.projections, modelSelection: { next: selected } }
+        return { selected }
+      }
+      case 'session/create':
+      case 'session/fork': {
+        const { sessionId: sourceId, atSeq, workspaceId, cwd } = args.request
+        const source = endpoint === 'session/fork' ? sessionOf(sourceId) : null
+        if (source && !source.events.some((event) => event.seq === atSeq)) throw new Error('unknown fork boundary')
+        const workspace = workspaces.find((w) => source ? w.sessionIds.includes(sourceId) : w.workspaceId === workspaceId)
+        const sessionId = 'session-' + randomUUID()
+        const events = source ? source.events.filter((event) => event.seq <= atSeq) : []
+        state.sessions.set(sessionId, { sessionId, cwd: workspace?.path ?? cwd ?? source?.cwd, running: false, blank: !source, title: null, events, createdAt: Date.now() })
+        if (workspace) {
+          workspace.sessionIds.push(sessionId)
+          for (const stream of state.workspaceStreams) stream.send({ type: 'upsert', workspace })
+        }
         return { sessionId, agentPreset: 'standard' }
       }
       case '$events/result': {
@@ -181,6 +253,14 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
       for (const frame of state.pendingWaterfalls.values()) stream.send(frame)
       return
     }
+    if (endpoint === 'session/observeState') {
+      const s = sessionOf(args.request.sessionId)
+      const follow = { sessionId: s.sessionId, stream }
+      state.activityFollows.add(follow)
+      stream.close = () => state.activityFollows.delete(follow)
+      stream.send(activityOf(s))
+      return
+    }
     if (endpoint === 'session/follow') {
       const { address, maxMessages = 20 } = args.request
       const s = state.sessions.get(addressedSession(address))
@@ -189,11 +269,13 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
       const follow = { sessionId: s.sessionId, stream }
       state.follows.add(follow)
       stream.close = () => state.follows.delete(follow)
-      stream.send({ type: 'snapshot', header: { id: s.sessionId, cwd: s.cwd }, cursor: s.events.at(-1)?.seq ?? -1, records: recordsOf(slice), hasMore })
+      stream.send({ type: 'snapshot', header: { id: s.sessionId, cwd: s.cwd }, cursor: s.events.at(-1)?.seq ?? -1, records: recordsOf(slice), hasMore, assistantStream: s.assistantStream })
       return
     }
     if (endpoint === 'workspace/follow') {
-      stream.send({ type: 'baseline', value: { items: workspaces } })
+      state.workspaceStreams.add(stream)
+      stream.close = () => state.workspaceStreams.delete(stream)
+      stream.send({ type: 'baseline', value: { items: workspaces, archivedSessionIds: [], pinnedSessionIds: [] } })
       return
     }
     stream.end()
@@ -210,8 +292,14 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
       const s = sessionOf(sessionId)
       const event = { type, seq: (s.events.at(-1)?.seq ?? -1) + 1, time: Date.now(), data }
       s.events.push(event)
+      if (type === 'user/message' && data.source?.rpcId) s.queue = s.queue?.filter((item) => item.rpcId !== data.source.rpcId)
+      if (type === 'turn/start') s.blank = false
       for (const f of state.follows) if (f.sessionId === sessionId) f.stream.send({ type: 'event', event })
+      publishActivity(s)
       return event
+    },
+    setAssistantBaseline(sessionId, activeAttempt) {
+      sessionOf(sessionId).assistantStream = { revision: 1, activeAttempt }
     },
     /** Send an `assistant-stream` frame to followers of a session. */
     pushStream(sessionId, frame) {
@@ -226,8 +314,15 @@ export async function createFakeDsh({ sessions = [], workspaces = [], onPrompt, 
     emit(event, args = []) {
       for (const stream of state.eventStreams) stream.send({ type: 'emit', event, args })
     },
+    renameWorkspace(workspaceId, title) {
+      const workspace = workspaces.find((w) => w.workspaceId === workspaceId)
+      workspace.title = title
+      for (const stream of state.workspaceStreams) stream.send({ type: 'upsert', workspace })
+    },
     setRunning(sessionId, running) {
-      sessionOf(sessionId).running = running
+      const s = sessionOf(sessionId)
+      s.running = running
+      publishActivity(s)
       this.emit('api-session/status')
     },
     /** Drop every mux socket, as a Host restart would. */
