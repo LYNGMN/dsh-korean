@@ -197,7 +197,8 @@ cd ~/dsh-korean
 
 - macOS와 DeepSeek Harness 앱(`/Applications/DeepSeek Harness.app`)
 - Git
-- Node.js 22.15 이상과 npm. 휴대폰 작업 공간이 쓰는 npm 패키지를 처음 한 번 받습니다.
+- 인터넷 연결. 플러그인은 GitHub에서 받고, 플러그인이 쓰는 npm 패키지도 DSH가 함께 받습니다.
+- Node.js 22.15 이상과 npm은 `--local`로 이 폴더를 바로 이어 붙일 때만 필요합니다.
 - 휴대폰에서 쓰려면: Cloudflare 계정, Cloudflare에 연결된 도메인, `cloudflared`(`brew install cloudflared`)
 
 ### 1. 받기
@@ -206,7 +207,7 @@ cd ~/dsh-korean
 git clone https://github.com/dsh-korean/dsh-korean.git ~/dsh-korean
 ```
 
-다른 곳에 받아도 됩니다. 설치는 이 폴더를 가리키는 연결이라, 폴더를 지우거나 옮기면 플러그인이 사라집니다. 받은 자리에 그대로 둡니다.
+다른 곳에 받아도 됩니다. 플러그인은 이 폴더가 아니라 GitHub의 이 판 태그에서 받아 DSH 프로필에 들어갑니다. 받은 폴더는 설치·업데이트·빼기에 씁니다.
 
 ### 2. 미리 보기
 
@@ -214,7 +215,7 @@ git clone https://github.com/dsh-korean/dsh-korean.git ~/dsh-korean
 cd ~/dsh-korean && ./install.sh --dry-run
 ```
 
-실제로는 아무것도 바꾸지 않고 할 일만 보여 줍니다. 넣을 플러그인, 먼저 뺄 플러그인, 받을 npm 패키지가 나옵니다.
+실제로는 아무것도 바꾸지 않고 할 일만 보여 줍니다. 넣을 플러그인과 받을 주소, 먼저 뺄 플러그인이 나옵니다.
 
 ### 3. 설치
 
@@ -222,9 +223,10 @@ cd ~/dsh-korean && ./install.sh --dry-run
 ./install.sh
 ```
 
-- 플러그인이 쓰는 npm 패키지가 없으면 먼저 받습니다. 인터넷 연결이 필요합니다.
+- 플러그인은 GitHub `dsh-korean/dsh-korean`의 이 판 태그(`v<판>`)에서 받습니다. 플러그인 상세 화면 **코드 소스**에 `github:dsh-korean/dsh-korean#v<판>&path:plugins/<폴더>`가 보입니다.
 - 같은 플러그인이 다른 이름으로 깔려 있으면 겹치지 않게 먼저 뺄지 묻습니다. 설정과 키는 그대로 남습니다.
 - `--profile <이름>`으로 Desktop 말고 다른 DSH 프로필에 넣을 수 있습니다.
+- 키트를 고치는 사람은 `./install.sh --local`로 이 폴더를 바로 이어 붙입니다. 이때는 플러그인이 쓰는 npm 패키지를 이 폴더에 먼저 받습니다.
 
 ### 4. 확인
 
@@ -232,7 +234,11 @@ DSH를 완전히 끄고(⌘Q) 다시 켭니다. 플러그인 화면에 카드 20
 
 ### 하나만 설치하기
 
-DSH 플러그인 화면 → **플러그인 추가**에 `plugins/<폴더>`의 절대 경로를 넣습니다. 예: `/Users/<사용자>/dsh-korean/plugins/korean`. `~/`로 시작하는 경로는 받지 않습니다.
+GitHub 주소로 하나만 넣습니다. `<폴더>`는 `plugins/` 아래 폴더 이름입니다.
+
+```bash
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.2.0&path:plugins/korean"
+```
 
 ### 추천 글꼴
 
@@ -247,10 +253,10 @@ brew install --cask font-pretendard font-d2coding font-ibm-plex-mono
 ## 업데이트
 
 ```bash
-cd ~/dsh-korean && git pull
+cd ~/dsh-korean && git pull && ./install.sh
 ```
 
-그다음 DSH를 다시 켭니다. 새 플러그인이 더해진 판이면 `./install.sh`를 한 번 더 실행합니다.
+새 판의 태그에서 플러그인을 다시 받습니다. 그다음 DSH를 다시 켭니다.
 
 ## 빼기
 
@@ -265,7 +271,7 @@ cd ~/dsh-korean && ./install.sh --remove
 | 증상 | 할 일 |
 | --- | --- |
 | 카드가 안 보인다 | 플러그인 화면에서 새로 고침을 누르거나 DSH를 완전히 껐다 켭니다. |
-| `npm을 찾지 못했어요` | Node.js를 설치한 뒤 `./install.sh`를 다시 실행합니다. |
+| `npm을 찾지 못했어요` | `--local`로 설치할 때만 나옵니다. Node.js를 설치한 뒤 다시 실행합니다. |
 | 휴대폰 주소가 열리지 않는다 | [Cloudflare 안내서](plugins/handheld/docs/setup-cloudflare.md)의 "잘 됐는지 확인하기"를 봅니다. |
 | iPhone에서 알림 버튼이 없다 | Safari 탭이 아니라 홈 화면 아이콘으로 엽니다. |
 

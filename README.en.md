@@ -201,7 +201,8 @@ The phone app is available in Korean only.
 
 - macOS and the DeepSeek Harness app (`/Applications/DeepSeek Harness.app`)
 - Git
-- Node.js 22.15 or later, with npm. Handheld needs one npm package, which the installer downloads.
+- An internet connection. Plugins come from GitHub, and DSH downloads the npm packages they need.
+- Node.js 22.15 or later with npm, only if you attach this folder directly with `--local`.
 - For phone access: a Cloudflare account, a domain on Cloudflare, and `cloudflared` (`brew install cloudflared`)
 
 ### 1. Download
@@ -210,7 +211,7 @@ The phone app is available in Korean only.
 git clone https://github.com/dsh-korean/dsh-korean.git ~/dsh-korean
 ```
 
-You can clone it anywhere. DSH loads the plugins from this folder, so they stop working if you move or delete it. Keep it where you cloned it.
+You can clone it anywhere. The plugins come from this release's tag on GitHub, not from this folder. You use the folder to install, update and uninstall.
 
 ### 2. Preview
 
@@ -218,7 +219,7 @@ You can clone it anywhere. DSH loads the plugins from this folder, so they stop 
 cd ~/dsh-korean && ./install.sh --dry-run
 ```
 
-Shows what the installer would do without changing anything: which plugins it would add, which it would remove first, and which npm packages it would download.
+Shows what the installer would do without changing anything: which plugins it would add and from where, and which it would remove first.
 
 ### 3. Install
 
@@ -226,9 +227,10 @@ Shows what the installer would do without changing anything: which plugins it wo
 ./install.sh
 ```
 
-- Missing npm packages are downloaded first, so you need an internet connection.
+- Plugins come from this release's tag (`v<version>`) of `dsh-korean/dsh-korean` on GitHub. A plugin's **Code source** shows `github:dsh-korean/dsh-korean#v<version>&path:plugins/<folder>`.
 - If one of these plugins is already installed under a different name, the installer asks before removing it so the two don't conflict. Your settings and keys are kept.
 - `--profile <name>` installs into a DSH profile other than Desktop.
+- If you are changing the kit, `./install.sh --local` attaches this folder directly. It downloads the npm packages the plugins need into this folder first.
 
 ### 4. Check
 
@@ -236,7 +238,11 @@ Quit DSH completely (⌘Q) and reopen it. If the plugins screen shows 20 cards w
 
 ### Installing a single plugin
 
-On the DSH plugins screen, choose **Add plugin** and enter the absolute path to `plugins/<folder>`, for example `/Users/<you>/dsh-korean/plugins/korean`. Paths that start with `~/` don't work.
+Add one plugin by its GitHub address. `<folder>` is the folder name under `plugins/`.
+
+```bash
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "github:dsh-korean/dsh-korean#v2.2.0&path:plugins/korean"
+```
 
 ### Recommended fonts
 
@@ -251,10 +257,10 @@ Pick fonts in **Settings → General**. Only installed fonts appear in the list.
 ## Updating
 
 ```bash
-cd ~/dsh-korean && git pull
+cd ~/dsh-korean && git pull && ./install.sh
 ```
 
-Then restart DSH. If a new release adds a plugin, run `./install.sh` again.
+This fetches the plugins again from the new release's tag. Then restart DSH.
 
 ## Uninstalling
 
@@ -269,7 +275,7 @@ To turn off just one plugin, switch off its card on the DSH plugins screen.
 | Symptom | What to do |
 | --- | --- |
 | The cards don't appear | Click refresh on the plugins screen, or quit DSH completely and reopen it. |
-| `npm을 찾지 못했어요` (npm not found) | Install Node.js, then run `./install.sh` again. |
+| `npm을 찾지 못했어요` (npm not found) | Only with `--local`. Install Node.js, then run it again. |
 | The phone address won't open | See "Check that it works" in the [Cloudflare guide](plugins/handheld/docs/setup-cloudflare.en.md). |
 | No notification option on iPhone | Open the app from its Home Screen icon, not from a Safari tab. |
 

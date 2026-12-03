@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 한국어 DSH 키트 설치기: plugins/ 아래 플러그인을 DSH 프로필에 한 번에 넣거나 뺀다.
 #
-#   ./install.sh                 Desktop 프로필에 키트 플러그인을 모두 넣는다
+#   ./install.sh                 Desktop 프로필에 키트 플러그인을 모두 넣는다(GitHub의 이 판 태그에서 받음)
+#   ./install.sh --local         이 폴더의 플러그인을 link:로 넣는다(키트를 고치는 개발용)
 #   ./install.sh --remove        키트 플러그인을 모두 뺀다
 #   ./install.sh --dry-run       실제로 바꾸지 않고 할 일만 보여 준다
 #   ./install.sh --profile web   다른 프로필에 넣는다(기본 desktop)
@@ -10,22 +11,26 @@
 # 같은 플러그인이 다른 이름(@local/korean, 단체로 옮기기 전 @lyngmn/dsh-korean, 폴더 이름을 바꾸기 전 이름 등)으로
 # 깔려 있으면 둘이 겹치므로, 그 이름을 먼저 빼도 되는지 묻는다. 플러그인 설정·키는 플러그인 id로 저장돼 있어 그대로 남고,
 # 프로필 설정 파일(cordis.patch.yml)에 적힌 옛 패키지 이름은 빼기 전에 새 이름으로 고친다(고치기 전 백업을 남김).
-# 플러그인이 쓰는 npm 패키지(dependencies)가 아직 없으면 넣기 전에 npm install --omit=dev로 받는다.
+# 기본은 github:dsh-korean/dsh-korean#v<판>&path:plugins/<폴더>로 넣어, DSH 상세 화면 코드 소스에 GitHub 주소가 보이고
+# 플러그인이 쓰는 npm 패키지도 DSH가 함께 받는다. --local은 플러그인이 쓰는 npm 패키지가 아직 없으면 넣기 전에
+# 이 폴더에서 npm install --omit=dev로 받는다.
 set -euo pipefail
 
 KIT="$(cd "$(dirname "$0")" && pwd)"
 PROFILE=desktop
 MODE=install
+LOCAL=0
 DRY=0
 YES=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --remove) MODE=remove ;;
+    --local) LOCAL=1 ;;
     --dry-run) DRY=1 ;;
     --yes|-y) YES=1 ;;
     --profile) PROFILE="${2:?--profile 뒤에 프로필 이름을 적어 주세요}"; shift ;;
-    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "모르는 옵션: $1 (도움말: ./install.sh --help)" >&2; exit 2 ;;
   esac
   shift
@@ -69,6 +74,15 @@ done_msg() {
   if [ "$DRY" = 1 ]; then echo "미리 보기라 아무것도 바꾸지 않았어요."; else echo "$1"; fi
 }
 
+REPO="github:dsh-korean/dsh-korean"
+if [ "$LOCAL" = 0 ]; then
+  VERSION="$("$NODE" -p 'require(process.argv[1]).version' "$KIT/package.json" 2>/dev/null || true)"
+  if [ -z "$VERSION" ]; then
+    echo "키트 판을 읽지 못했어요($KIT/package.json). 이 폴더의 플러그인을 바로 넣으려면 --local을 붙여 주세요." >&2
+    exit 1
+  fi
+fi
+
 FOLDERS=()
 DIRS=()
 NAMES=()
@@ -79,7 +93,11 @@ for dir in "$KIT"/plugins/*/; do
   FOLDERS+=("$folder")
   DIRS+=("${dir%/}")
   NAMES+=("$SCOPE/$folder")
-  SPECS+=("link:${dir%/}")
+  if [ "$LOCAL" = 1 ]; then
+    SPECS+=("link:${dir%/}")
+  else
+    SPECS+=("$REPO#v$VERSION&path:plugins/$folder")
+  fi
 done
 if [ ${#NAMES[@]} -eq 0 ]; then
   echo "plugins/ 아래에 플러그인이 없어요." >&2
@@ -147,7 +165,8 @@ for (const dir of process.argv.slice(1)) {
 }' "${DIRS[@]}"
 }
 
-MISSING="$(missing_deps | sort -u | tr '\n' ' ')"
+MISSING=""
+[ "$LOCAL" = 1 ] && MISSING="$(missing_deps | sort -u | tr '\n' ' ')"
 if [ -n "${MISSING// /}" ]; then
   echo "플러그인이 쓰는 npm 패키지를 먼저 받을게요: ${MISSING% }"
   echo "  \$ npm install --omit=dev"
@@ -226,7 +245,11 @@ if [ ${#OLD[@]} -gt 0 ]; then
   fi
 fi
 
-echo "키트 플러그인 ${#NAMES[@]}개를 프로필 '$PROFILE'에 넣을게요:"
+if [ "$LOCAL" = 1 ]; then
+  echo "키트 플러그인 ${#NAMES[@]}개를 이 폴더에서 프로필 '$PROFILE'에 이어 붙일게요:"
+else
+  echo "키트 플러그인 ${#NAMES[@]}개를 GitHub $REPO 의 v$VERSION 에서 받아 프로필 '$PROFILE'에 넣을게요:"
+fi
 for name in "${NAMES[@]}"; do echo "  - $name"; done
 run add "${SPECS[@]}"
 done_msg "끝났어요. DSH 플러그인 화면에서 새로 고침을 누르거나 DSH를 다시 켜면 보여요."
