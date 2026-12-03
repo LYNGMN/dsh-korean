@@ -270,3 +270,38 @@ test('the plugin never returns allow on its own', () => {
   const source = readFileSync(new URL('../index.js', import.meta.url), 'utf8')
   assert.equal(/kind:\s*'allow'/u.test(source), false)
 })
+
+test('the review policy gains a Korean-reason sentence and the frozen options stay untouched', async () => {
+  const script = scriptedUpstream({ fail: 1 })
+  const h = host({ upstream: script.upstream, config: { maxRetries: 2, initialDelayMs: 10, jitterRatio: 0, reasonLanguage: 'ko' } })
+  const options = Object.freeze({ ...REVIEW_OPTIONS, system: 'REVIEW_POLICY', signal: new AbortController().signal })
+  const chunks = await runStream(h, options)
+  assert.equal(chunks.at(-1).reason.kind, 'stop')
+  assert.equal(script.calls(), 2)
+  assert.equal(options.system, 'REVIEW_POLICY')
+  for (const seen of script.seen) {
+    assert.match(seen.system, /^REVIEW_POLICY\n\nWhen a deny object includes reason, write the reason text in Korean\./u)
+    assert.equal(seen.purpose, 'auto-review')
+  }
+})
+
+test('the reason language follows the DSH language on auto and can be switched off', async () => {
+  const run = async (config, preference) => {
+    const script = scriptedUpstream()
+    const h = host({ upstream: script.upstream, config })
+    h.ctx.get = (name) => (name === 'settings' ? { describe: () => [{ ns: 'locale', value: { preference } }] } : undefined)
+    await runStream(h, { ...REVIEW_OPTIONS, system: 'P', signal: new AbortController().signal })
+    return script.seen[0].system
+  }
+  assert.match(await run({}, 'ko'), /in Korean/u)
+  assert.equal(await run({}, 'en'), 'P')
+  assert.equal(await run({ reasonLanguage: '' }, 'ko'), 'P')
+  assert.equal(await run({ reasonLanguage: 'xx' }, 'ko'), 'P')
+})
+
+test('a main-agent request never gains the sentence', async () => {
+  const script = scriptedUpstream()
+  const h = host({ upstream: script.upstream, config: { reasonLanguage: 'ko' } })
+  await runStream(h, { provider: 'river', model: 'm', system: 'MAIN', messages: [] })
+  assert.equal(script.seen[0].system, 'MAIN')
+})

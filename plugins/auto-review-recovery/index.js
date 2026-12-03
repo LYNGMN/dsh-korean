@@ -19,8 +19,10 @@ import {
   isRetryableError,
   isRetryableFailure,
   normalizeConfig,
+  reasonInstruction,
   terminalChunk
 } from './core.js'
+import { resolveLocale } from './host-locale.js'
 
 /** The model service is the only hard dependency. */
 export const inject = ['llm']
@@ -70,22 +72,36 @@ function sleep(ms, signal) {
   })
 }
 
-/** A fresh options object for one retry, optionally on the fallback route. */
-function retryOptionsFor(base, config, attempt) {
+/**
+ * A fresh options object for one request this plugin sends itself: a retry,
+ * optionally on the fallback route, or any attempt whose policy gains the
+ * reason-language sentence. `suffix` is '' when the policy stays as it is.
+ */
+function retryOptionsFor(base, config, attempt, suffix = '') {
   const useFallback = config.fallback !== null && attempt >= config.fallbackAfter
   const next = useFallback
     ? { ...base, provider: config.fallback.provider, model: config.fallback.model }
     : { ...base }
+  if (suffix !== '' && typeof base.system === 'string') next.system = base.system + suffix
   RETRY_OPTIONS.add(next)
   return next
 }
 
+const MAX_COLLECT_CHUNKS = 2000
+const MAX_COLLECT_BYTES = 2 * 1024 * 1024
+
 /** Consume one attempt completely so a retry never leaks partial output. */
 async function collect(iterable, signal) {
   const chunks = []
+  let bytes = 0
   try {
     for await (const chunk of iterable) {
       if (signal?.aborted) throw abortError()
+      bytes += JSON.stringify(chunk)?.length ?? 64
+      if (chunks.length >= MAX_COLLECT_CHUNKS || bytes > MAX_COLLECT_BYTES) {
+        await iterable.return?.()
+        return { chunks, error: new Error('Reviewer stream exceeded buffer limit') }
+      }
       chunks.push(chunk)
     }
     return { chunks, error: undefined }
@@ -106,7 +122,10 @@ function retryableAttempt(chunks, error) {
  * Wrap only reviewer streams. Every other stream is delegated immediately.
  * The first attempt uses `next()` so downstream listeners (for example the
  * spare-key failover hook) still run; retries call the model service again,
- * because a waterfall `next()` can be used only once.
+ * because a waterfall `next()` can be used only once. When the policy gains
+ * the reason-language sentence, the first attempt also goes through the model
+ * service: the reviewer's options are frozen and `next()` takes none, and the
+ * new request passes every listener again on its way down.
  */
 async function* reviewStream(ctx, config, options, next) {
   if (options?.purpose !== REVIEW_PURPOSE || RETRY_OPTIONS.has(options) || ACTIVE_REVIEWS.has(options)) {
@@ -116,6 +135,7 @@ async function* reviewStream(ctx, config, options, next) {
 
   ACTIVE_REVIEWS.add(options)
   try {
+    const suffix = typeof options.system === 'string' ? reasonInstruction(config.reasonLanguage, resolveLocale(ctx)) : ''
     let attempt = 0
     let first = true
     let lastChunks
@@ -127,7 +147,7 @@ async function* reviewStream(ctx, config, options, next) {
 
       let source
       try {
-        source = first ? next() : ctx.llm.stream(retryOptionsFor(options, config, attempt))
+        source = first && suffix === '' ? next() : ctx.llm.stream(retryOptionsFor(options, config, attempt, suffix))
       } catch (error) {
         if (!isRetryableError(error)) throw error
         lastChunks = undefined

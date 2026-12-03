@@ -1,9 +1,9 @@
 {
-  "name": "@lyngmn/dsh-auto-review-resilience",
+  "name": "@dsh-korean/auto-review-recovery",
   "version": "1.0.0",
   "private": true,
   "description": "Retries a rate-limited or temporarily failed Auto review, then asks you to approve the call if it still fails. Not an official DeepSeek plugin.",
-  "author": "LYNGMN",
+  "author": "이영민 (https://github.com/LYNGMN)",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -14,6 +14,7 @@
   "files": [
     "index.js",
     "core.js",
+    "host-locale.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -25,8 +26,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LYNGMN/dsh-korean.git",
-    "directory": "plugins/auto-review-resilience"
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/auto-review-recovery"
   },
   "dsh": {
     "bundle": {

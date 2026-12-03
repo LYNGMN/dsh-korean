@@ -15,8 +15,24 @@ export const DEFAULTS = Object.freeze({
   jitterRatio: 0.2,
   askOnFailure: true,
   fallback: null,
-  fallbackAfter: 2
+  fallbackAfter: 2,
+  reasonLanguage: 'auto'
 })
+
+/** Languages the reviewer can be asked to write its deny reason in. */
+const REASON_LANGUAGES = Object.freeze({ ko: 'Korean' })
+
+/**
+ * The sentence appended to the review policy, or '' to leave it alone.
+ * `auto` follows the DSH language; only the reason's language changes, never
+ * the JSON shape or the risk rules.
+ */
+export function reasonInstruction(setting, locale) {
+  const id = setting === 'auto' ? locale : setting
+  const language = REASON_LANGUAGES[id]
+  if (language === undefined) return ''
+  return `\n\nWhen a deny object includes reason, write the reason text in ${language}. Keep the JSON member names and the risk and decision values exactly as specified above.`
+}
 
 /** Failure codes a retry can plausibly fix. */
 const RETRYABLE_CODES = new Set([
@@ -39,10 +55,11 @@ const PERMANENT_MESSAGE = /\b(?:auth|unauthori[sz]ed|forbidden|invalid (?:api )?
 /** One retryable failure description, or false for anything else. */
 export function isRetryableFailure(failure) {
   if (failure === null || typeof failure !== 'object') return false
+  const message = typeof failure.message === 'string' ? failure.message : ''
+  if (PERMANENT_MESSAGE.test(message)) return false
   const code = typeof failure.code === 'string' ? failure.code : ''
   if (RETRYABLE_CODES.has(code) || RETRYABLE_HTTP.test(code)) return true
-  const message = typeof failure.message === 'string' ? failure.message : ''
-  if (message === '' || PERMANENT_MESSAGE.test(message)) return false
+  if (message === '') return false
   return TRANSIENT_MESSAGE.test(message)
 }
 
@@ -107,6 +124,7 @@ export function normalizeConfig(config = {}) {
     jitterRatio: decimal(source.jitterRatio, DEFAULTS.jitterRatio, 0, 1),
     askOnFailure: boolean(source.askOnFailure, DEFAULTS.askOnFailure),
     fallback: normalizeFallback(source.fallback),
-    fallbackAfter: integer(source.fallbackAfter, DEFAULTS.fallbackAfter, 1, Math.max(1, maxRetries))
+    fallbackAfter: integer(source.fallbackAfter, DEFAULTS.fallbackAfter, 1, Math.max(1, maxRetries)),
+    reasonLanguage: typeof source.reasonLanguage === 'string' ? source.reasonLanguage.trim().toLowerCase() : DEFAULTS.reasonLanguage
   }
 }
