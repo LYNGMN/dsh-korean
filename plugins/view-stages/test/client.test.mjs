@@ -17,21 +17,12 @@ const React = {
 }
 const ReactDOM = { createPortal: node => ({ portal: node }) }
 
-function loadBundle(facts, { urls = [], codeUrls = [], storage, code } = {}) {
+function loadBundle(facts, { urls = [], storage } = {}) {
   let registered
   const sandbox = {
     window: { __ModuleLoader__: { load: entry => { registered = entry } }, localStorage: storage },
     document: { createElement: () => ({ dataset: {} }), head: { appendChild: () => {} }, visibilityState: 'visible' },
-    fetch: async url => {
-      if (String(url).startsWith('api/dsh-code-map')) {
-        codeUrls.push(url)
-        if (code === undefined) return { ok: false, status: 404, json: async () => ({}) }
-        if (code instanceof Error) throw code
-        return { ok: true, json: async () => code }
-      }
-      urls.push(url)
-      return { ok: true, json: async () => ({ facts }) }
-    },
+    fetch: async url => { urls.push(url); return { ok: true, json: async () => ({ facts }) } },
     setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, encodeURIComponent, Promise, Error, Object, String,
   }
   vm.runInNewContext(build(), sandbox)
@@ -71,10 +62,10 @@ function render(slot, mod, facts, todos) {
   return slot.Component({ sessionId: 's1', useSession: s => s({ running: false }), useProjection: key => (key === 'todos' ? todos : undefined) })
 }
 
-test('번들은 플러그인 이름으로 등록되고 자리 서비스만 받는다', () => {
+test('번들은 플러그인 이름으로 등록되고 자리·대화 서비스를 받는다', () => {
   const { id, mod } = loadBundle(FACTS)
-  assert.equal(id, '@lyngmn/dsh-git-stage')
-  assert.deepEqual([...mod.inject], ['slots'])
+  assert.equal(id, '@dsh-korean/view-stages')
+  assert.deepEqual([...mod.inject], ['slots', 'uiConversation'])
   assert.doesNotMatch(build(), /require\('@deepseek-ai/, 'Harness Client 패키지를 require하지 않는다')
 })
 
@@ -105,9 +96,10 @@ test('사실이 오면 단계 줄·지금 단계 설명·다음 할 일·지금 
   assert.match(out, /공유 단계 · 3\/6 · 승인 필요/)
   // 지금 단계를 고른 동안에는 지금 카드가 설명이라 아래 설명 칸을 또 그리지 않는다.
   assert.doesNotMatch(out, /자세히/)
-  assert.match(out, /4\. 공유\(푸시·PR\)\s+승인 필요\s+GitHub에 올리고\(푸시\)/)
+  assert.match(out, /4\. 공유\(푸시·PR\)\s+승인 필요\s+커밋한 내용을 GitHub에 올리고\(푸시\)/)
   assert.match(out, /4\s+공유\s+승인 필요/)
   assert.match(out, /승인하면 GitHub에 올리고/)
+  assert.match(out, /용어 안내 · 쉬운 말과 Git 용어/)
   assert.match(out, /하는 일\s+PR 열기/)
   assert.match(out, /app · claude\/feat\/x/)
   const chip = text(slots['conversation.session.header.utilities'].Component({ sessionId: 's1', useSession: s => s({}), useProjection: () => todos }))
@@ -200,10 +192,10 @@ test('지금 단계의 요청 문장을 입력창에 넣기만 하고, 보내지
   const todos = [{ content: 'npm test 돌리기', status: 'completed' }]
   const props = { sessionId: 's1', useSession: s => s({ running: false }), useProjection: key => (key === 'todos' ? todos : undefined), inputActions }
   const tree = slots['conversation.view'].Component(props)
-  assert.match(text(tree), /이렇게 요청해 보세요\s+테스트와 빌드를 돌리고, 통과하면 푸시해서 검토 요청\(PR\)을 초안으로 열어 주세요\./)
+  assert.match(text(tree), /이렇게 요청해 보세요\s+테스트와 빌드를 돌리고, 통과하면 푸시해서 검토 요청\(PR\)을 초안으로 만들어 주세요\./)
   const button = find(tree, node => node.type === 'button' && node.children.join('') === '입력창에 넣기')
   button.props.onClick()
-  assert.deepEqual(calls, ['capture', ['insert', '테스트와 빌드를 돌리고, 통과하면 푸시해서 검토 요청(PR)을 초안으로 열어 주세요. PR 본문에는 바뀌는 것·확인한 것·확인하지 못한 것을 적어 주세요.', 1]])
+  assert.deepEqual(calls, ['capture', ['insert', '테스트와 빌드를 돌리고, 통과하면 푸시해서 검토 요청(PR)을 초안으로 만들어 주세요. PR 본문에는 바뀌는 것·확인한 것·확인하지 못한 것을 적어 주세요.', 1]])
 
   // 입력창 기능을 받지 못한 화면에는 단추가 없다.
   const bare = slots['conversation.view'].Component({ ...props, inputActions: undefined })
@@ -220,7 +212,9 @@ test('지금 카드가 맨 위에 상태·다음·요청을 한 번만 보이고
   const now = find(tree, node => node.props?.className === 'dgs-now')
   assert.equal(now.props['data-tone'], 'approval')
   assert.match(text(now), /지금\s+4\. 공유\(푸시·PR\)\s+승인 필요/)
-  assert.match(text(now), /올라가는 것\s+저장 2개/)
+  assert.match(text(now), /올라가는 것\s+커밋 2개/)
+  const stepBtn = find(tree, node => node.props?.className === 'dgs-step-btn')
+  assert.ok(typeof stepBtn.props.title === 'string' && stepBtn.props.title.includes('브랜치'))
   const out = text(tree)
   assert.equal(out.match(/승인하면 GitHub에 올리고/g).length, 1, '다음 할 일은 지금 카드에만')
   assert.match(out, /에 읽음 · 10초마다 새로 읽음 · 보기 전용/)
@@ -238,45 +232,5 @@ test('에이전트가 일하는 중이면 배지를 달고, 검증 단계에서�
   const tree = slots['conversation.view'].Component({ sessionId: 's1', useSession: s => s({ running: true }), useProjection: key => (key === 'todos' ? [] : undefined) })
   const now = text(find(tree, node => node.props?.className === 'dgs-now'))
   assert.match(now, /3\. 검증\s+에이전트 작업 중/)
-  assert.match(now, /다음\s+에이전트가 일하는 중이에요\. 기다렸다가, 끝나면 테스트·빌드를 요청해요\./)
-})
-
-const CODE_MAP = {
-  state: 'ready', enabled: true, repo: 'app',
-  requestImpact: { status: 'ready', files: ['a.js', 'b.js'], candidates: [{ name: 'load', file: 'c.js' }], partial: false },
-  coverage: { notIndexed: 88, partial: 8, unusable: 0, skipped: 0 },
-}
-
-async function shown(code) {
-  const urls = []
-  const { mod } = loadBundle(FACTS, { code, codeUrls: urls })
-  const slots = slotsOf(mod)
-  render(slots['conversation.view'], mod, FACTS, [])
-  await mod.internals.sources.get('s1').refresh()
-  return { out: text(render(slots['conversation.view'], mod, FACTS, [])), urls }
-}
-
-test('코드 지도가 켜져 있으면 요청 범위와 읽지 못한 범위를 보여 준다', async () => {
-  const { out, urls } = await shown(CODE_MAP)
-  assert.ok(urls.some(url => url === 'api/dsh-code-map?sessionId=s1'), '코드 지도 라우트도 같은 세션으로 읽는다')
-  assert.match(out, /코드 지도\s+마지막 코딩 요청 기준/)
-  assert.match(out, /이번 요청에서 바뀐 파일 2개 · 함께 확인할 곳 1곳/)
-  assert.match(out, /지도에 넣지 못한 파일 88개/)
-  assert.match(out, /일부만 읽은 파일 8개/)
-  assert.match(out, /읽지 못한 파일 없음/, '0이어도 늘 보인다')
-  assert.match(out, /실행할 때만 이어지는 호출은 빠져요/)
-})
-
-test('코드 지도가 없거나 꺼져 있거나 실패해도 작업 단계는 그대로 그린다', async () => {
-  for (const code of [undefined, new Error('offline'), { state: 'off', enabled: false }, { state: 'no-repo', focus: [] }]) {
-    const { out } = await shown(code)
-    assert.match(out, /단계 · \d\/6/)
-    assert.doesNotMatch(out, /마지막 코딩 요청 기준|지도에 넣지 못한 파일/)
-  }
-})
-
-test('읽지 못한 범위를 모를 때는 0이 아니라 확인 안 됨으로 쓴다', async () => {
-  const { out } = await shown({ ...CODE_MAP, coverage: { notIndexed: null, partial: 0 } })
-  assert.match(out, /지도에 넣지 못한 파일 확인 안 됨/)
-  assert.match(out, /읽지 못한 파일 확인 안 됨/)
+  assert.match(now, /다음\s+에이전트가 일하는 중이에요\. 끝날 때까지 기다렸다가 테스트·빌드를 요청해요\./)
 })

@@ -1,9 +1,9 @@
 {
-  "name": "@lyngmn/dsh-git-stage",
+  "name": "@dsh-korean/view-stages",
   "version": "1.1.0",
   "private": true,
-  "description": "Adds a Work stages tab to the conversation views that shows where the session's Git work stands, from branch to deploy, and what needs your approval next. Not an official DeepSeek plugin.",
-  "author": "LYNGMN",
+  "description": "Adds a Work Stages tab to the conversation views that shows where the session's Git work stands, from branch to deploy, and what needs your approval next. Not an official Git or DeepSeek plugin.",
+  "author": "이영민 (https://github.com/LYNGMN)",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -28,8 +28,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LYNGMN/dsh-korean.git",
-    "directory": "plugins/git-stage"
+    "url": "git+https://github.com/dsh-korean/dsh-korean.git",
+    "directory": "plugins/view-stages"
   },
   "engines": {
     "node": ">=22.15"

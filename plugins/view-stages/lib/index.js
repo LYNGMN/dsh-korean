@@ -120,12 +120,14 @@ export function createHandler({ sessionQuery, reader, logger }) {
     } catch {
       return json({ error: 'session-not-found' }, 404)
     }
+    let facts
     try {
-      return json({ facts: await reader.read(state.cwd, { pick, commands: state.commands, edits: state.edits }) })
+      facts = await reader.read(state.cwd, { pick, commands: state.commands, edits: state.edits })
     } catch (error) {
       logger?.warn(`[dsh-git-stage] git read failed (${error?.code ?? error?.name ?? 'error'})`)
       return json({ error: 'read-failed' }, 500)
     }
+    return json({ facts })
   }
 }
 

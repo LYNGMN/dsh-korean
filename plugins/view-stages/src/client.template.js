@@ -1,7 +1,7 @@
 // DSH 대화 보기 "작업 단계" 탭과 채팅 머리 단계 칩의 화면 쪽 번들.
 // 이 파일(lib/client.js)은 scripts/build.mjs가 src/client.template.js·src/*.js·src/style.css로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-git-stage',
+  id: '@dsh-korean/view-stages',
   factory(require) {
     const React = require('react')
     const ReactDOM = require('react-dom')
@@ -10,6 +10,7 @@ window.__ModuleLoader__.load({
     const VERSION = __VERSION__
     const STYLE_TEXT = __CSS__
     const VIEW_ID = 'dsh-git-stage'
+    const ACTIVITY_TARGET = 'dsh-git-stage-activity'
 
     __PURE__
 
@@ -29,29 +30,15 @@ window.__ModuleLoader__.load({
     const memoryPicks = new Map()
     const pickOf = sessionId => (memoryPicks.has(sessionId) ? memoryPicks.get(sessionId) : readPick(sessionId))
 
-    // 코드 지도 플러그인이 없거나 꺼져 있으면(404·꺼짐) 조용히 null. 작업 단계 읽기는 이 일로 실패하지 않는다.
-    async function readCodeMap(sessionId) {
-      try {
-        const response = await fetch(codeRouteOf(sessionId), { cache: 'no-store' })
-        return response.ok ? codeSummaryOf(await response.json()) : null
-      } catch {
-        return null
-      }
-    }
-
     const sources = new Map()
     function sourceOf(sessionId) {
       let source = sources.get(sessionId)
       if (!source) {
         source = createStageSource({
           load: async () => {
-            const [response, code] = await Promise.all([
-              fetch(routeOf(sessionId, pickOf(sessionId)), { cache: 'no-store' }),
-              readCodeMap(sessionId),
-            ])
+            const response = await fetch(routeOf(sessionId, pickOf(sessionId)), { cache: 'no-store' })
             if (!response.ok) throw Object.assign(new Error('stage route'), { code: response.status })
-            const facts = (await response.json()).facts
-            return facts && code ? { ...facts, code } : facts
+            return (await response.json()).facts
           },
           every: (fn, ms) => { const timer = setInterval(fn, ms); return () => clearInterval(timer) },
           visible: () => document.visibilityState !== 'hidden',
@@ -76,6 +63,9 @@ window.__ModuleLoader__.load({
         wasRunning.current = running
       }, [running])
       const todos = useProjection('todos')
+      // 할 일이 바뀌면 단계 판단이 달라질 수 있으니 바로 다시 읽는다(10초를 기다리지 않는다).
+      const todoKey = Array.isArray(todos) ? todos.map(item => `${item?.status ?? ''}\u0000${item?.content ?? ''}`).join('\u0001') : ''
+      useEffect(() => { void source.refresh() }, [source, todoKey])
       const choose = name => {
         memoryPicks.set(sessionId, name || null)
         writePick(sessionId, name || null)
@@ -122,8 +112,7 @@ window.__ModuleLoader__.load({
       }
       if (status === 'current') {
         return svg({ className: 'dgs-icon', 'data-status': status },
-          h('circle', { cx: 8, cy: 8, r: 6.25, className: 'dgs-icon-ring-now', strokeWidth: 1.5 }),
-          h('circle', { cx: 8, cy: 8, r: 3, className: 'dgs-icon-dot' }))
+          h('circle', { cx: 8, cy: 8, r: 7, className: 'dgs-icon-fill' }))
       }
       return svg({ className: 'dgs-icon', 'data-status': status },
         h('circle', { cx: 8, cy: 8, r: 6.25, className: 'dgs-icon-ring', strokeWidth: 1.5, strokeDasharray: status === 'unknown' ? '2.5 2.4' : undefined }))
@@ -191,7 +180,7 @@ window.__ModuleLoader__.load({
       return h('section', { className: 'dgs-now', id, 'data-tone': stage.approval || stage.blocked ? 'approval' : 'info', 'aria-labelledby': titleId },
         h('div', { className: 'dgs-now-head' },
           h('span', { className: 'dgs-now-kicker' }, '지금'),
-          h('h3', { className: 'dgs-now-title', id: titleId }, `${index + 1}. ${STAGE_TEXT[stage.key].step}`),
+          h('h3', { className: 'dgs-now-title', id: titleId, title: STAGE_TEXT[stage.key].tip }, `${index + 1}. ${STAGE_TEXT[stage.key].step}`),
           h('span', { className: 'dgs-now-badges' }, h(Badges, { stage, running }))),
         h('p', { className: 'dgs-plain' }, STAGE_TEXT[stage.key].plain),
         h('dl', { className: 'dgs-rows' },
@@ -209,7 +198,7 @@ window.__ModuleLoader__.load({
       const text = STAGE_TEXT[stage.key]
       return h('div', { className: 'dgs-detail', id, role: 'region', 'aria-label': `${index + 1}단계 ${text.step} 자세히` },
         h('div', { className: 'dgs-detail-head' },
-          h('h3', { className: 'dgs-detail-title' }, `${index + 1}. ${text.step}`),
+          h('h3', { className: 'dgs-detail-title', title: text.tip }, `${index + 1}. ${text.step}`),
           h('span', { className: 'dgs-status', 'data-status': stage.status }, STATUS_TEXT[stage.status]),
           h(Badges, { stage })),
         h('p', { className: 'dgs-plain' }, text.plain),
@@ -233,6 +222,7 @@ window.__ModuleLoader__.load({
         h('li', { key: stage.key, className: 'dgs-step', 'data-status': stage.status },
           h('button', {
             type: 'button', ref: el => { buttons.current[i] = el }, className: 'dgs-step-btn', 'data-qa-multiline': '',
+            title: STAGE_TEXT[stage.key].tip,
             'aria-current': stage.status === 'current' ? 'step' : undefined,
             'aria-pressed': selected === i, 'aria-controls': detailId,
             tabIndex: selected === i ? 0 : -1,
@@ -243,6 +233,16 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dgs-step-num' }, `${i + 1}`),
             h('span', { className: 'dgs-step-title' }, STAGE_TEXT[stage.key].title)),
           h('span', { className: 'dgs-step-status' }, stage.approval ? '승인 필요' : STATUS_TEXT[stage.status])))))
+    }
+
+    // 접을 수 있는 Git 용어 안내. 쉬운 말과 전문 용어를 함께 보여 준다.
+    function Glossary() {
+      return h('details', { className: 'dgs-glossary' },
+        h('summary', { className: 'dgs-glossary-summary' }, '용어 안내 · 쉬운 말과 Git 용어'),
+        h('dl', { className: 'dgs-glossary-list' }, STAGE_GLOSSARY.map(item =>
+          h('div', { key: item.term, className: 'dgs-glossary-item' },
+            h('dt', { className: 'dgs-glossary-term' }, item.term),
+            h('dd', { className: 'dgs-glossary-meaning' }, item.meaning)))))
     }
 
     function Message({ snapshot, source, onRetry }) {
@@ -263,28 +263,6 @@ window.__ModuleLoader__.load({
         h('button', { type: 'button', className: 'dgs-link', onClick: () => void refresh() }, '지금 다시 읽기'))
     }
 
-    // 코드 지도가 켜진 저장소에서만, 코드 지도가 읽은 숫자를 빌려 보인다. 새로 분석하지 않는다.
-    function CodeMapSummary({ code }) {
-      const titleId = useId()
-      if (!code) return null
-      if (code.kind === 'message') {
-        return h('section', { className: 'dgs-code', 'aria-labelledby': titleId },
-          h('h3', { className: 'dgs-code-title', id: titleId }, '코드 지도'),
-          h('p', { className: 'dgs-code-note' }, code.line))
-      }
-      return h('section', { className: 'dgs-code', 'aria-labelledby': titleId, 'aria-busy': code.indexing || undefined },
-        h('div', { className: 'dgs-code-head' },
-          h('h3', { className: 'dgs-code-title', id: titleId }, '코드 지도'),
-          h('span', { className: 'dgs-meta' }, code.indexing ? '지도 준비 중' : '마지막 코딩 요청 기준')),
-        h('p', { className: 'dgs-code-line', role: 'status' }, code.request),
-        code.gaps
-          ? h('ul', { className: 'dgs-code-gaps', 'aria-label': '지도에서 읽지 못한 범위' },
-            code.gaps.map(gap => h('li', { key: gap.key, className: 'dgs-code-gap', 'data-tone': gap.tone }, gap.label)))
-          : null,
-        h('p', { className: 'dgs-code-note' },
-          '지도에 없는 파일이나 실행할 때만 이어지는 호출은 빠져요. 자세한 위치와 사용처는 코드 지도 탭에서 볼 수 있어요.'))
-    }
-
     function StageView(props) {
       const { snapshot, source, refresh, running, choose } = useStages(props)
       const detailId = useId()
@@ -292,6 +270,14 @@ window.__ModuleLoader__.load({
       const fallback = snapshot.current ?? Math.max(0, snapshot.stages.length - 1)
       const selected = picked ?? fallback
       const facts = source.facts
+      // 도구 호출(activity)이 오면 250ms 뒤 다시 읽는다. 단계·할 일 변경은 useStages가 바로 읽는다.
+      const useActivityHook = typeof props.useActivity === 'function' ? props.useActivity : () => 0
+      const activityRev = useActivityHook(state => state?.rev ?? 0)
+      useEffect(() => {
+        if (!activityRev) return undefined
+        const timer = setTimeout(() => { void refresh() }, 250)
+        return () => clearTimeout(timer)
+      }, [activityRev, refresh])
       return h('div', { className: 'dgs-root', 'data-plugin': VIEW_ID },
         h('section', { className: 'dgs-section', 'aria-labelledby': 'dgs-title' },
           // 탭 이름이 이미 "작업 단계"이고 요약은 지금 카드가 보여 준다. 제목과 요약은 화면 읽기 프로그램에만 남긴다.
@@ -305,8 +291,8 @@ window.__ModuleLoader__.load({
               // 지금 단계를 고르면 지금 카드가 그 설명이다. 다른 단계를 고를 때만 아래 설명이 붙는다.
               h(NowCard, { snapshot, facts, running, inputActions: props.inputActions, id: selected === snapshot.current ? detailId : undefined }),
               h(Stepper, { snapshot, selected, onSelect: setPicked, detailId }),
-              selected === snapshot.current ? null : h(StageDetail, { stage: snapshot.stages[selected], index: selected, id: detailId })),
-          snapshot.kind === 'ok' ? h(CodeMapSummary, { code: facts?.code }) : null,
+              selected === snapshot.current ? null : h(StageDetail, { stage: snapshot.stages[selected], index: selected, id: detailId }),
+              h(Glossary)),
           snapshot.kind === 'ok' ? h(Foot, { source, refresh }) : null))
     }
 
@@ -396,7 +382,7 @@ window.__ModuleLoader__.load({
           h(Context, { facts: source.facts }),
           h(NowCard, { snapshot, facts: source.facts, running, inputActions: props.inputActions }),
           h('ol', { className: 'dgs-compact' }, snapshot.stages.map((stage, i) =>
-            h('li', { key: stage.key, className: 'dgs-compact-row', 'data-status': stage.status, 'aria-current': stage.status === 'current' ? 'step' : undefined },
+            h('li', { key: stage.key, className: 'dgs-compact-row', 'data-status': stage.status, 'aria-current': stage.status === 'current' ? 'step' : undefined, title: STAGE_TEXT[stage.key].tip },
               h(StageIcon, { status: stage.status }),
               h('span', { className: 'dgs-compact-title' }, `${i + 1}. ${STAGE_TEXT[stage.key].step}`),
               h('span', { className: 'dgs-step-status' }, STATUS_TEXT[stage.status]),
@@ -408,9 +394,9 @@ window.__ModuleLoader__.load({
     // ── 등록 ──────────────────────────────────────────────────
 
     return {
-      // 미리보기 틀(test/preview.html)이 쓰는 부품. DSH는 읽지 않는다.
+      // 미리 보기 틀(test/preview.html)이 쓰는 부품. DSH는 읽지 않는다.
       internals: { StageView, StageChip, stagesOf, sources, createStageSource },
-      inject: ['slots'],
+      inject: ['slots', 'uiConversation'],
       apply(ctx) {
         ctx.effect(() => {
           const tag = document.createElement('style')
@@ -421,8 +407,35 @@ window.__ModuleLoader__.load({
           return () => tag.remove()
         }, 'dsh-git-stage: styles')
 
+        if (ctx.uiConversation) {
+          ctx.effect(() => ctx.uiConversation.events.register({
+            kind: ACTIVITY_KIND,
+            target: ACTIVITY_TARGET,
+            match: matchActivity,
+            start: (_context, match) => ({
+              seq: typeof match.event?.seq === 'number' ? match.event.seq : 0,
+              at: typeof match.event?.time === 'number' ? match.event.time : Date.now(),
+              name: typeof match.event?.data?.name === 'string' ? match.event.data.name : 'edit',
+            }),
+            update: context => context.state,
+            buildViewNode: activityNodeOf,
+          }), 'dsh-git-stage: activity events')
+          ctx.effect(() => ctx.uiConversation.views.register({
+            target: ACTIVITY_TARGET, create: createActivityBuilder,
+          }), 'dsh-git-stage: activity view')
+        }
+
+        const activityState = sessionId => {
+          const target = ctx.uiConversation.binding(sessionId).target(ACTIVITY_TARGET)
+          return {
+            getSnapshot: () => target.getSnapshot() ?? EMPTY_ACTIVITY,
+            subscribe: listener => target.subscribe(listener),
+          }
+        }
+        const inject = sessionId => (ctx.uiConversation ? { hooks: { activity: activityState(sessionId) } } : {})
+
         ctx.slots.inject('conversation.view', () => ctx.slots.register({
-          name: 'conversation.view', id: VIEW_ID, order: 30, label: () => '작업 단계',
+          name: 'conversation.view', id: VIEW_ID, order: 30, label: () => '작업 단계', inject,
         }, StageView))
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities', id: VIEW_ID, order: -20,

@@ -1,4 +1,4 @@
-# dsh-git-stage 작업 지침
+# dsh-view-stages 작업 지침
 
 DeepSeek Harness(DSH) Desktop 대화 머리의 보기 탭에 **작업 단계** 보기를, 채팅 머리 오른쪽에 **단계 칩**을 더하는 플러그인입니다(DeepSeek 공식 플러그인이 아님). 서버 쪽(`lib/index.js`)이 세션 작업 폴더의 Git 상태를 읽어 라우트 `/api/dsh-git-stage`로 내주고, 화면 쪽 번들(`lib/client.js`)이 그것과 할 일 목록으로 여섯 단계를 그립니다.
 
@@ -15,7 +15,6 @@ DeepSeek Harness(DSH) Desktop 대화 머리의 보기 탭에 **작업 단계** �
 - `@deepseek-ai/dsh-client-ui-primitives` 같은 Harness Client 패키지를 `require`하지 않습니다. 공용 모듈로 받는 것은 `react`·`react-dom`뿐입니다.
 - `lib/client.js`는 빌드 결과물입니다. `src/` 파일을 고친 뒤 `node scripts/build.mjs`로 다시 만듭니다.
 - npm 의존성을 들이지 않습니다.
-- 코드는 여기서 분석하지 않습니다. 코드 지도 플러그인(`/api/dsh-code-map`, `src/code-summary.js`)이 읽은 숫자만 빌려 보입니다. 지도가 읽지 못한 범위(미인덱스·부분 파싱·파싱 불가)는 0이어도 늘 보이고, 값을 모르면 0이 아니라 "확인 안 됨"으로 씁니다. 그 라우트가 없거나 실패해도 작업 단계 읽기는 실패하지 않습니다. — 2026-11-18 사용자 — 지키는 방법: `test/code-summary.test.mjs`, `test/client.test.mjs`
 - 화면 글자는 한국어 해요체, `word-break: keep-all`입니다. 단계 칸은 같은 폭 격자(넓으면 6칸, 좁으면 3칸 두 줄)입니다.
 - 화면을 바꾸면 `test/preview.html`을 `ui-visual-qa`로 320·375·1280, 밝음·어두움에서 잽니다(`--theme-attr data-theme --open ".dgs-chip"`).
 - 플러그인 카드 아이콘·한국어 설명과 이름 규칙은 키트 루트 `AGENTS.md`를 따릅니다.
@@ -59,3 +58,4 @@ DeepSeek Harness(DSH) Desktop 대화 머리의 보기 탭에 **작업 단계** �
 - 칩 창은 자리를 잰 뒤에 그려지므로, 여는 순간 `panel.focus()`를 부르면 아직 없는 창이라 초점이 칩에 남습니다. 창이 그려진 다음(`place`가 생긴 뒤) 초점을 옮깁니다. — 처음 2026-11-15 — 지키는 방법: `src/client.template.js`의 `StageChip`
 - DSH 셸 도구 결과에는 종료 코드 칸이 없습니다. 0이 아니면 결과 글 끝에 `[exit code: N]`이 붙고, 0이면 아무것도 붙지 않습니다(0.2.x 세션 기록 40개에서 확인). `run_in_background` 실행은 결과가 "시작함"이라 성공으로 세지 않습니다. 파이프(`| tail`)·세미콜론 뒤 종료 코드는 마지막 명령 것이라 검증으로 세지 않습니다. — 처음 2026-11-16 — 지키는 방법: `lib/index.js`의 `resultOkOf`, `lib/git-read.js`의 `verifyCommandOf`, `test/git-read.test.mjs`
 - 시안에서 점 클래스(`.now`)와 카드 클래스(`.now`)가 겹쳐 점이 카드 모양으로 커졌습니다. 칩 점은 `data-status`, 지금 카드는 `dgs-now`처럼 상태와 부품 이름을 다른 축으로 나눕니다. — 처음 2026-11-16 — 지키는 방법: `src/style.css`
+- 화면 번들은 순수 모듈을 한 함수 범위에 이어 붙입니다. 모듈마다 같은 이름의 `const`(예: `count`)를 쓰면 `Identifier ... has already been declared`로 번들이 죽습니다. 새 모듈은 `countOf`처럼 고유한 이름을 씁니다. — 처음 2026-11-18 — 지키는 방법: `test/client.test.mjs`가 `lib/client.js`를 vm에서 읽습니다.

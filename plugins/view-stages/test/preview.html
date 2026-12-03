@@ -3,30 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>작업 단계 미리보기</title>
+<title>작업 단계 미리 보기</title>
 <!-- 실제 DSH 없이 lib/client.js의 작업 단계 탭과 채팅 머리 칩을 올려 보는 틀.
-     ?theme=dark 어두운 테마, ?stage=0~6 단계 고정(0 원본 브랜치 … 6 모두 끝), ?blocked=gh GitHub 로그인 만료, ?repo=0 저장소 아님, ?within=1 저장소 묶음 폴더(~/Dev처럼), ?left=1 저장 안 된 변경 2개, ?fail=1 읽기 실패, ?code=ready|clean|off|indexing|missing 코드 지도 요약. -->
+     ?theme=dark 어두운 테마, ?stage=0~6 단계 고정(0 원본 브랜치 … 6 모두 끝), ?blocked=gh GitHub 로그인 만료, ?repo=0 저장소 아님, ?within=1 저장소 묶음 폴더(~/Dev처럼), ?left=1 저장 안 된 변경 2개, ?fail=1 읽기 실패. -->
 <style>
   :root {
-    --dsw-alias-label-primary: #1f1f1f; --dsw-alias-label-secondary: #5f5f5f; --dsw-alias-label-tertiary: #8a8a8a;
-    --dsw-alias-state-business-primary: #3964fe; --dsw-alias-state-business-tertiary: rgba(57, 100, 254, .12);
-    --dsw-alias-state-warning-primary: #a35c00; --dsw-alias-state-danger-primary: #c9302c;
-    --dsw-alias-border-l1: rgba(0, 0, 0, .12); --dsw-alias-card-fill: #fff; --dsw-alias-card-fill-hover: #f2f3f5;
-    --dsw-focus-ring-color: #3964fe; --dsw-focus-ring-width: 2px; --dsw-radius-lg: 12px; --dsw-radius-sm: 6px;
-    --dsw-specific-menu: #fff; --page: #fafafa; color-scheme: light;
+    --dsw-alias-label-primary: #181c23; --dsw-alias-label-secondary: #4b5563; --dsw-alias-label-tertiary: #76808f;
+    --dsw-alias-state-business-primary: #2563eb; --dsw-alias-state-business-tertiary: rgba(37, 99, 235, .12);
+    --dsw-alias-state-warning-primary: #7c470b; --dsw-alias-state-danger-primary: #b91c1c;
+    --dsw-alias-border-l1: #c5cdd9; --dsw-alias-card-fill: #fff; --dsw-alias-card-fill-hover: #f2f4f8;
+    --dsw-focus-ring-color: #1d4ed8; --dsw-focus-ring-width: 2px; --dsw-radius-lg: 12px; --dsw-radius-sm: 6px;
+    --dsw-specific-menu: #fff; --page: #f4f6f9; color-scheme: light;
   }
   :root[data-theme='dark'] {
-    --dsw-alias-label-primary: #ececec; --dsw-alias-label-secondary: #b4b4b4; --dsw-alias-label-tertiary: #8d8d8d;
-    --dsw-alias-state-business-primary: #7b9bff; --dsw-alias-state-business-tertiary: rgba(123, 155, 255, .18);
-    --dsw-alias-state-warning-primary: #f0b45a; --dsw-alias-state-danger-primary: #ff7b72;
-    --dsw-alias-border-l1: rgba(255, 255, 255, .14); --dsw-alias-card-fill: #24252a; --dsw-alias-card-fill-hover: #2f3036;
-    --dsw-focus-ring-color: #7b9bff; --dsw-specific-menu: #2a2b30; --page: #18191c; color-scheme: dark;
+    --dsw-alias-label-primary: #f0f2f6; --dsw-alias-label-secondary: #b0b9c7; --dsw-alias-label-tertiary: #8692a8;
+    --dsw-alias-state-business-primary: #7ba4ff; --dsw-alias-state-business-tertiary: rgba(123, 164, 255, .18);
+    --dsw-alias-state-warning-primary: #ecc98e; --dsw-alias-state-danger-primary: #fda4a8;
+    --dsw-alias-border-l1: #434a59; --dsw-alias-card-fill: #22252c; --dsw-alias-card-fill-hover: #2a2e38;
+    --dsw-focus-ring-color: #93b4ff; --dsw-specific-menu: #262a33; --page: #16181d; color-scheme: dark;
   }
   body { margin: 0; font: 14px/22px -apple-system, BlinkMacSystemFont, sans-serif; background: var(--page); color: var(--dsw-alias-label-primary); }
   .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; background: var(--page); border-bottom: .5px solid var(--dsw-alias-border-l1); }
   .bar-title { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .draft { display: flex; flex-direction: column; gap: 4px; max-width: 792px; margin: 0 auto; padding: 0 16px 24px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
   .draft textarea { font: inherit; font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid var(--dsw-alias-label-tertiary, #8f959e); background: transparent; color: var(--dsw-alias-label-primary); }
+  html { scrollbar-width: thin; scrollbar-color: #8a8f98 transparent; }
 </style>
 </head>
 <body>
@@ -61,19 +62,7 @@
   // ?checks=fail: 열린 PR의 검사 하나가 실패하고 검토를 기다린다.
   if (params.get('checks') === 'fail' && facts.pr) facts.pr = { ...facts.pr, draft: false, review: 'required', checks: { passing: 3, failing: 1, pending: 1, failed: ['lint'] } }
   const REPOS = ['DiscordActions', 'dsh-korean', 'worktrees/summarize-feed/claude-fix-localized-search-all-languages', 'summarize-meta']
-  // ?code=ready 코드 지도 켜짐(읽지 못한 범위 있음), clean 읽지 못한 범위 0, off 꺼짐, indexing 준비 중, missing 분석 도구 없음. 없으면 코드 지도 플러그인이 없는 것처럼 404.
-  const CODE = {
-    ready: { state: 'ready', enabled: true, requestImpact: { status: 'ready', files: ['src/cache.js', 'src/user.js'], candidates: [{ name: 'loadUser' }, { name: 'render' }], partial: true }, coverage: { notIndexed: 88, partial: 8, unusable: 2, skipped: 0, unknownFormats: [{ ext: '.gs', files: 28 }, { ext: '.xyz', files: 2 }, { ext: '.sh', files: 1 }, { ext: '.abc', files: 1 }], unmapped: { look: 33, tests: 76, quiet: 13, lookTop: [{ ext: '.gs', files: 28 }, { ext: '.xyz', files: 2 }, { ext: '.sh', files: 1 }] } } },
-    clean: { state: 'ready', enabled: true, requestImpact: { status: 'ready', files: [], candidates: [] }, coverage: { notIndexed: 0, partial: 0, unusable: 0, skipped: 0 } },
-    off: { state: 'off', enabled: false },
-    indexing: { state: 'indexing', enabled: true, coverage: null },
-    missing: { state: 'engine-missing', enabled: true },
-  }
   window.fetch = async url => {
-    if (String(url).startsWith('api/dsh-code-map')) {
-      const code = CODE[params.get('code')]
-      return code ? new Response(JSON.stringify(code), { headers: { 'content-type': 'application/json' } }) : new Response('{}', { status: 404 })
-    }
     if (params.get('fail') === '1') return new Response('{}', { status: 500 })
     let body = facts
     if (params.get('within') === '1' && facts.repo) {
