@@ -7,9 +7,9 @@ export const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 /** [원본, 사본] — 원본만 고치고 이 스크립트로 맞춘다. */
 export const COPIES = [
-  ['plugins/git-stage/src/stages.js', 'plugins/handheld/web/src/lib/stages.js'],
-  ['plugins/git-stage/src/stages.js', 'plugins/handheld/server/gateway/stages.js'],
-  ['plugins/git-stage/lib/git-read.js', 'plugins/handheld/server/gateway/git-read.js'],
+  ['plugins/view-stages/src/stages.js', 'plugins/handheld/web/src/lib/stages.js'],
+  ['plugins/view-stages/src/stages.js', 'plugins/handheld/server/gateway/stages.js'],
+  ['plugins/view-stages/lib/git-read.js', 'plugins/handheld/server/gateway/git-read.js'],
 ]
 
 export function syncCopies(root = ROOT) {
