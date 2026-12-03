@@ -8,12 +8,13 @@ import { ROOT } from '../scripts/dictionary.mjs'
 
 const template = readFileSync(join(ROOT, 'src/client.template.js'), 'utf8')
 
-function load(source) {
+function load(source, globals = {}) {
   let plugin
   const warnings = []
   const sandbox = {
     window: { __ModuleLoader__: { load: (module) => { plugin = module } } },
-    console: { warn: (message) => warnings.push(message) }
+    console: { warn: (message) => warnings.push(message) },
+    ...globals
   }
   vm.runInNewContext(source, sandbox)
   return { plugin, warnings }
@@ -34,7 +35,7 @@ test('언어를 추가하고 네임스페이스마다 한국어 사전을 등록
     register: (namespace, id, dictionary) => { calls.push([namespace, id, dictionary]); return () => {} }
   })
   const module = plugin.factory()
-  assert.equal(plugin.id, '@lyngmn/dsh-korean')
+  assert.equal(plugin.id, '@dsh-korean/korean')
   assert.deepEqual([...module.inject], ['locale'])
   module.apply(context)
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
@@ -186,4 +187,21 @@ test('lib/client.js가 지금의 ko/*.json과 틀로 만든 것과 같다', { sk
   const result = build({ allowIncomplete: true })
   assert.equal(result.ok, true, '검사를 통과해야 빌드할 수 있습니다')
   assert.equal(readFileSync(join(ROOT, 'lib/client.js'), 'utf8'), result.output, 'node scripts/build.mjs 를 다시 실행하세요')
+})
+
+test('플러그인 상세 화면 설명의 빈 줄(공식 아님 문장 앞)이 보이게 줄바꿈 스타일을 붙이고, 끌 때 뗀다', () => {
+  const head = []
+  const document = {
+    head: { append: (node) => head.push(node) },
+    createElement: (tag) => ({ tag, dataset: {}, textContent: '', remove() { head.splice(head.indexOf(this), 1) } })
+  }
+  const { plugin, warnings } = load(sample, { document })
+  const context = fakeContext({ addLanguage: () => () => {}, register: () => () => {} })
+  plugin.factory().apply(context)
+  assert.equal(head.length, 1)
+  assert.equal(head[0].tag, 'style')
+  assert.match(head[0].textContent, /\[data-plugin-detail\] p\[class\$="_detailDesc"\]\{white-space:pre-line\}/)
+  for (const dispose of context.disposers) dispose()
+  assert.equal(head.length, 0)
+  assert.deepEqual(warnings, [])
 })

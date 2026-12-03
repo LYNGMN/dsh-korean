@@ -1,9 +1,9 @@
 // DeepSeek Harness 한국어 언어팩의 화면 쪽 번들.
 // 이 파일(lib/client.js)은 scripts/build.mjs가 src/client.template.js와 ko/*.json으로 만든다. 직접 고치지 않는다.
 window.__ModuleLoader__.load({
-  id: '@lyngmn/dsh-korean',
+  id: '@dsh-korean/korean',
   factory(require) {
-    const PACK = {"version":"1.0.1","appVersion":"0.2.2-rc.2"}
+    const PACK = {"version":"1.0.0","appVersion":"0.2.2-rc.2"}
     const LANGUAGE = { id: 'ko', label: '한국어', fallback: 'en' }
     const DICTIONARIES = {
       "account.notifications": {
@@ -4439,7 +4439,7 @@ window.__ModuleLoader__.load({
       "Provide speech transcription for browser clients.": "브라우저 클라이언트에 음성 받아쓰기를 제공해요.",
       "Speech transcription API": "음성 받아쓰기 API",
       "Adds an Auto review access mode: before each tool call, a model checks it against what you asked for, runs allowed calls at once, and holds denied calls for your approval.": "접근 모드에 자동 검토를 추가해요. 도구 호출마다 실행 전에 모델이 요청하신 내용과 맞는지 확인해서, 허용한 호출은 바로 실행하고 거부한 호출은 승인을 기다려요.",
-      "Auto authorization review": "자동 승인 검토",
+      "Auto authorization review": "자동 검토",
       "Let agents add a “powered by dsh” badge to documents, pull requests, and other outputs.": "에이전트가 문서, 풀 리퀘스트 같은 결과물에 “powered by dsh” 배지를 넣을 수 있게 해요.",
       "DSH badge skill": "DSH 배지 스킬",
       "Display expanded reasoning in another language using machine translation.": "펼친 추론 내용을 기계 번역해 다른 언어로 보여 줘요.",
@@ -4592,6 +4592,18 @@ window.__ModuleLoader__.load({
         if (previous) Object.defineProperty(locale, 'resolveText', previous)
         else delete locale.resolveText
       }
+    }
+
+    // 플러그인 상세 화면의 설명 칸은 줄바꿈을 공백으로 합친다. 설명 끝 "공식 플러그인이 아니에요." 앞의
+    // 빈 줄이 보이게 그 칸만 줄바꿈을 살린다. 4줄로 잘리는 카드 칸은 그대로 둔다.
+    const DETAIL_BREAKS = '[data-plugin-detail] p[class$="_detailDesc"]{white-space:pre-line}'
+    function showDetailBreaks() {
+      if (typeof document === 'undefined') return () => {}
+      const style = document.createElement('style')
+      style.dataset.dshKorean = 'detail-breaks'
+      style.textContent = DETAIL_BREAKS
+      document.head.append(style)
+      return () => style.remove()
     }
 
     // 글꼴 고르기(src/font-picker.js). 빌드할 때 아래 자리에 함수가 통째로 들어온다.
@@ -4802,6 +4814,7 @@ window.__ModuleLoader__.load({
         const BASES = ['monospace', 'sans-serif', 'serif']
         const cache = new Map()
         let context
+        let baseWidths = null
         const width = (font) => {
           context.font = `72px ${font}`
           return context.measureText(SAMPLE).width
@@ -4811,7 +4824,8 @@ window.__ModuleLoader__.load({
           let found = false
           try {
             context ??= createCanvas().getContext('2d')
-            found = BASES.some((base) => width(`"${family}", ${base}`) !== width(base))
+            baseWidths ??= BASES.map((base) => [base, width(base)])
+            found = baseWidths.some(([base, baseWidth]) => width(`"${family}", ${base}`) !== baseWidth)
           } catch (error) {
             found = false
           }
@@ -4918,7 +4932,7 @@ window.__ModuleLoader__.load({
           }, 'font-picker: styles')
           // 화면이 다시 그려질 때마다 구독을 새로 걸지 않도록 같은 함수를 계속 넘긴다.
           const face = {
-            getFamilies: () => theme.getTheme().fontFamilies,
+            getFamilies: () => theme.getTheme()?.fontFamilies ?? {},
             subscribe: (listener) => {
               listeners.add(listener)
               return () => listeners.delete(listener)
@@ -4927,9 +4941,11 @@ window.__ModuleLoader__.load({
             platform: platformOf(globalThis.navigator)
           }
           ctx.effect(() => {
-            const memory = createMemory(globalThis.localStorage)
+            let storage
+            try { storage = globalThis.localStorage } catch { storage = undefined }
+            const memory = createMemory(storage)
             const handled = applyRecommended({
-              families: theme.getTheme().fontFamilies ?? {},
+              families: face.getFamilies(),
               installed: createDetector(() => document.createElement('canvas')),
               setFontFamily: face.setFontFamily,
               done: memory.read()
@@ -4978,6 +4994,7 @@ window.__ModuleLoader__.load({
 
         // 사전 등록보다 먼저 걸어 두면, 등록이 화면을 다시 그릴 때 카드 문구도 함께 바뀐다.
         own('plugin cards', () => translatePackageText(locale))
+        own('detail breaks', showDetailBreaks)
         own('language', () => locale.addLanguage(LANGUAGE))
         for (const [namespace, dictionary] of Object.entries(DICTIONARIES)) {
           own(namespace, () => locale.register(namespace, LANGUAGE.id, dictionary))

@@ -1,4 +1,4 @@
-# dsh-korean
+# 한국어 언어팩
 
 DeepSeek Harness(DSH) 화면을 한국어로 보여 주는 언어팩입니다. DeepSeek 공식 언어팩이 아닙니다.
 
